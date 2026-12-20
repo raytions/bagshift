@@ -1,0 +1,5 @@
+extends: nsclc_transmil_views.yaml
+seed: 2027
+output:
+  checkpoint_dir: artifacts/checkpoints/nsclc_transmil_views_ref512_s2027
+  log_dir: artifacts/logs/nsclc_transmil_views_ref512_s2027

@@ -1,0 +1,7 @@
+extends: camelyon16_base.yaml
+train:
+  selection_metric: auroc_then_loss
+  min_epoch: 5
+output:
+  checkpoint_dir: artifacts/checkpoints/c16_valloss_reference
+  log_dir: artifacts/logs/c16_valloss_reference

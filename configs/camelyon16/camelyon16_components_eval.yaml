@@ -1,0 +1,24 @@
+seed: 3407
+paths:
+  feature_dir: ${BAGSHIFT_DATA_ROOT:-./data}/CAMELYON/CAMELYON16_features_bagshift/features
+  test_csv: ${BAGSHIFT_DATA_ROOT:-./data}/CAMELYON/CAMELYON16_features_bagshift/splits/test.csv
+data:
+  # Component topology is defined on the complete tissue-patch candidate pool.
+  max_instances: 100000
+  reference_seed: 1129
+  selector_seed: 2718
+batch_size: 1
+num_workers: 4
+policies:
+  - {name: full}
+  - {name: tissue_components, components: 1}
+  - {name: component_matched_random, components: 1}
+  - {name: tissue_components, components: 2}
+  - {name: component_matched_random, components: 2}
+  - {name: tissue_components, components: 3}
+  - {name: component_matched_random, components: 3}
+  - {name: tissue_components, components: 5}
+  - {name: component_matched_random, components: 5}
+  - {name: tissue_components, components: 10}
+  - {name: component_matched_random, components: 10}
+output: artifacts/results/camelyon16/components/placeholder.json

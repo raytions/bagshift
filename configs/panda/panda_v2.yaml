@@ -1,0 +1,6 @@
+extends: panda_v2_cvar.yaml
+loss:
+  ema_consistency_weight: 0.2
+output:
+  checkpoint_dir: artifacts/checkpoints/panda_v2
+  log_dir: artifacts/logs/panda_v2

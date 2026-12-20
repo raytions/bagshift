@@ -1,0 +1,20 @@
+# Python build & caches
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.venv/
+.venv*/
+
+# Local experiment outputs & datasets
+artifacts/
+data/
+reproduce/output/
+
+# Editor / OS
+.DS_Store
+Thumbs.db

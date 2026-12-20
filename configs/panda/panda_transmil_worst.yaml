@@ -1,0 +1,8 @@
+extends: panda_transmil_views.yaml
+policy_supervision:
+  clean_weight: 1.0
+  mean_policy_weight: 0.0
+  worst_policy_weight: 0.5
+output:
+  checkpoint_dir: artifacts/checkpoints/panda_transmil_worst
+  log_dir: artifacts/logs/panda_transmil_worst

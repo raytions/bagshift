@@ -1,0 +1,10 @@
+extends: nsclc_objective_base.yaml
+policy:
+  views:
+    full: {name: full}
+    random: {name: random_keep, min_keep: 0.5, max_keep: 1.0}
+    budget: {name: random_budget, budget: 128}
+    spatial: {name: spatial_window, budget: 128}
+output:
+  checkpoint_dir: artifacts/checkpoints/nsclc_objective_matched
+  log_dir: artifacts/logs/nsclc_objective_matched

@@ -1,0 +1,5 @@
+extends: panda_attention.yaml
+seed: 17
+output:
+  checkpoint_dir: artifacts/checkpoints/panda_attention_s17
+  log_dir: artifacts/logs/panda_attention_s17

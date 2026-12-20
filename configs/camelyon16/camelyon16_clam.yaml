@@ -1,0 +1,18 @@
+# Reference-only clam on CAMELYON16 under the ABMIL protocol of camelyon16_base.yaml
+# (20 epochs, batch 1, AdamW 1e-4, val-AUROC selection); model block as configs/panda/panda_clam.yaml.
+# Trained with python -m bagshift.train_strong; outputs under artifacts/.
+extends: camelyon16_base.yaml
+benchmark: camelyon
+architecture: clam_sb
+strong_model:
+  visual_dim: 1536
+  hidden_dim: 512
+  embedding_dim: 128
+  attention_dim: 256
+  num_classes: 2
+  dropout: 0.25
+  k_sample: 8
+strong_loss: {bag_weight: 0.7}
+output:
+  checkpoint_dir: ${BAGSHIFT_ARTIFACT_ROOT:-artifacts/coverage_selectors_arch}/checkpoints/camelyon16_clam
+  log_dir: ${BAGSHIFT_ARTIFACT_ROOT:-artifacts/coverage_selectors_arch}/logs/camelyon16_clam

@@ -1,0 +1,10 @@
+# Plan C (P0-c): per-epoch dynamic random 512-patch training resampling, full-bag validation (Slideflow/STAMP default for 512).
+extends: ../camelyon17/camelyon17_loco2_reference.yaml
+data:
+  max_instances: 100000
+policy:
+  views:
+    full: {name: random_budget, budget: 512}
+output:
+  checkpoint_dir: artifacts/checkpoints/frontend_c17_loco2_cap512_dyn
+  log_dir: artifacts/logs/frontend_c17_loco2_cap512_dyn

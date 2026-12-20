@@ -1,0 +1,15 @@
+extends: panda_attention.yaml
+benchmark: panda
+architecture: clam_sb
+strong_model:
+  visual_dim: 1536
+  hidden_dim: 512
+  embedding_dim: 128
+  attention_dim: 256
+  num_classes: 6
+  dropout: 0.25
+  k_sample: 8
+strong_loss: {bag_weight: 0.7}
+output:
+  checkpoint_dir: artifacts/checkpoints/panda_clam
+  log_dir: artifacts/logs/panda_clam

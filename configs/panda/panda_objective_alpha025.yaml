@@ -1,0 +1,7 @@
+extends: panda_objective_matched.yaml
+loss:
+  mean_policy_weight: 0.25
+  worst_policy_weight: 0.0
+output:
+  checkpoint_dir: artifacts/checkpoints/panda_objective_alpha025
+  log_dir: artifacts/logs/panda_objective_alpha025

@@ -1,0 +1,6 @@
+extends: panda_bagshift.yaml
+loss:
+  count_adversary_weight: 0.0
+output:
+  checkpoint_dir: artifacts/checkpoints/panda_core
+  log_dir: artifacts/logs/panda_core

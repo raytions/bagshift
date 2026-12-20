@@ -1,0 +1,9 @@
+extends: ../camelyon16/camelyon16_clam.yaml
+paths:
+  feature_dir: ${BAGSHIFT_DATA_ROOT:-./data}/CAMELYON17/features_bagshift/features
+  train_csv: ${BAGSHIFT_DATA_ROOT:-./data}/CAMELYON17/features_bagshift/splits/loco_center2/train.csv
+  val_csv: ${BAGSHIFT_DATA_ROOT:-./data}/CAMELYON17/features_bagshift/splits/loco_center2/val.csv
+  test_csv: ${BAGSHIFT_DATA_ROOT:-./data}/CAMELYON17/features_bagshift/splits/loco_center2/test.csv
+output:
+  checkpoint_dir: ${BAGSHIFT_ARTIFACT_ROOT:-artifacts/coverage_selectors_arch}/checkpoints/camelyon17_loco2_clam
+  log_dir: ${BAGSHIFT_ARTIFACT_ROOT:-artifacts/coverage_selectors_arch}/logs/camelyon17_loco2_clam

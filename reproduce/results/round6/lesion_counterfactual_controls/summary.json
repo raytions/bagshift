@@ -1,0 +1,2879 @@
+{
+  "without_replacement": {
+    "CAMELYON16": {
+      "n_slides": 128,
+      "n_annotated_pos": 48,
+      "n_neg": 80,
+      "stage_counts": {
+        "micro": 27,
+        "macro": 21
+      },
+      "n_slides_lesion_gt_benign": 2,
+      "wr_mean_cosine": 0.612940676510334,
+      "wr_mean_unique_ratio": 0.5002793986183863,
+      "wr_median_unique_ratio": 0.4956140350877193,
+      "wr_max_mult_max": 3419,
+      "wr_max_mult_median": 16.5,
+      "wor_mean_cosine": 0.5609373499949774,
+      "wor_mean_unique_ratio": 0.9636738537575678,
+      "wor_median_unique_ratio": 1.0,
+      "wor_max_mult_max": 9,
+      "wor_max_mult_median": 1.0,
+      "levels": {
+        "0%": {
+          "auroc": {
+            "estimate": 85.85937500000007,
+            "ci_low": 78.94778645833331,
+            "ci_high": 91.76054687499997,
+            "n_boot": 10000
+          },
+          "d_auroc_vs_full": {
+            "estimate": -13.979166666666615,
+            "ci_low": -20.859505208333335,
+            "ci_high": -8.067708333333357,
+            "n_boot": 10000
+          },
+          "bacc": {
+            "estimate": 63.333333333333336,
+            "ci_low": 57.708333333333336,
+            "ci_high": 69.16666666666666,
+            "n_boot": 10000
+          },
+          "sens": {
+            "estimate": 26.666666666666668,
+            "ci_low": 15.416666666666666,
+            "ci_high": 38.33333333333333,
+            "n_boot": 10000
+          },
+          "d_sens_vs_full": {
+            "estimate": -68.33333333333333,
+            "ci_low": -80.0,
+            "ci_high": -55.833333333333336,
+            "n_boot": 10000
+          },
+          "spec": {
+            "estimate": 100.0,
+            "ci_low": 100.0,
+            "ci_high": 100.0,
+            "n_boot": 10000
+          },
+          "small_sens": {
+            "estimate": 14.074074074074074,
+            "ci_low": 3.8461538461538463,
+            "ci_high": 26.666666666666668,
+            "n_boot": 10000
+          },
+          "d_small_vs_full": {
+            "estimate": -77.03703703703704,
+            "ci_low": -90.0,
+            "ci_high": -62.220238095238116,
+            "n_boot": 10000
+          },
+          "mean_prob_pos": 0.2767423433329289,
+          "mean_prob_neg": 0.020346862711012364,
+          "mean_prob_macro": 0.4319704489693755,
+          "mean_prob_micro": 0.15600937228235934,
+          "mean_actual_retention": 0.0,
+          "frac_ge1_lesion": 0.0
+        },
+        "10%": {
+          "auroc": {
+            "estimate": 96.00677083333342,
+            "ci_low": 92.70761718750008,
+            "ci_high": 98.48544270833338,
+            "n_boot": 10000
+          },
+          "d_auroc_vs_full": {
+            "estimate": -3.831770833333266,
+            "ci_low": -7.113697916666661,
+            "ci_high": -1.3796744791666404,
+            "n_boot": 10000
+          },
+          "bacc": {
+            "estimate": 87.08333333333334,
+            "ci_low": 81.64583333333334,
+            "ci_high": 92.1875,
+            "n_boot": 10000
+          },
+          "sens": {
+            "estimate": 74.16666666666667,
+            "ci_low": 63.29166666666668,
+            "ci_high": 84.375,
+            "n_boot": 10000
+          },
+          "d_sens_vs_full": {
+            "estimate": -20.83333333333333,
+            "ci_low": -30.499999999999986,
+            "ci_high": -12.041666666666657,
+            "n_boot": 10000
+          },
+          "spec": {
+            "estimate": 100.0,
+            "ci_low": 100.0,
+            "ci_high": 100.0,
+            "n_boot": 10000
+          },
+          "small_sens": {
+            "estimate": 54.074074074074076,
+            "ci_low": 39.49886363636364,
+            "ci_high": 69.25977777777777,
+            "n_boot": 10000
+          },
+          "d_small_vs_full": {
+            "estimate": -37.03703703703704,
+            "ci_low": -50.909801136363654,
+            "ci_high": -23.38448275862069,
+            "n_boot": 10000
+          },
+          "mean_prob_pos": 0.7301900281803683,
+          "mean_prob_neg": 0.020346862711012364,
+          "mean_prob_macro": 0.9782080542473567,
+          "mean_prob_micro": 0.5372871190171551,
+          "mean_actual_retention": 0.09891357653209497,
+          "frac_ge1_lesion": 0.9583333333333334
+        },
+        "25%": {
+          "auroc": {
+            "estimate": 98.08593750000007,
+            "ci_low": 96.19369791666672,
+            "ci_high": 99.47710937500001,
+            "n_boot": 10000
+          },
+          "d_auroc_vs_full": {
+            "estimate": -1.7526041666666146,
+            "ci_low": -3.601067708333257,
+            "ci_high": -0.4031119791666695,
+            "n_boot": 10000
+          },
+          "bacc": {
+            "estimate": 92.47916666666666,
+            "ci_low": 88.27083333333333,
+            "ci_high": 96.29166666666666,
+            "n_boot": 10000
+          },
+          "sens": {
+            "estimate": 84.95833333333333,
+            "ci_low": 76.54166666666666,
+            "ci_high": 92.58333333333333,
+            "n_boot": 10000
+          },
+          "d_sens_vs_full": {
+            "estimate": -10.041666666666671,
+            "ci_low": -16.166666666666657,
+            "ci_high": -4.75,
+            "n_boot": 10000
+          },
+          "spec": {
+            "estimate": 100.0,
+            "ci_low": 100.0,
+            "ci_high": 100.0,
+            "n_boot": 10000
+          },
+          "small_sens": {
+            "estimate": 73.25925925925925,
+            "ci_low": 60.31570723684211,
+            "ci_high": 85.70370370370371,
+            "n_boot": 10000
+          },
+          "d_small_vs_full": {
+            "estimate": -17.851851851851862,
+            "ci_low": -27.429064039408868,
+            "ci_high": -9.040000000000006,
+            "n_boot": 10000
+          },
+          "mean_prob_pos": 0.8331690262638342,
+          "mean_prob_neg": 0.020346862711012364,
+          "mean_prob_macro": 0.9782454063211168,
+          "mean_prob_micro": 0.7203318417748369,
+          "mean_actual_retention": 0.24570502929646382,
+          "frac_ge1_lesion": 1.0
+        },
+        "50%": {
+          "auroc": {
+            "estimate": 99.2989583333336,
+            "ci_low": 98.48020833333338,
+            "ci_high": 99.89532552083334,
+            "n_boot": 10000
+          },
+          "d_auroc_vs_full": {
+            "estimate": -0.5395833333330842,
+            "ci_low": -1.2588671875000117,
+            "ci_high": -0.04010416666666572,
+            "n_boot": 10000
+          },
+          "bacc": {
+            "estimate": 95.54166666666669,
+            "ci_low": 92.0203125,
+            "ci_high": 98.5,
+            "n_boot": 10000
+          },
+          "sens": {
+            "estimate": 91.08333333333336,
+            "ci_low": 84.04062499999999,
+            "ci_high": 97.0,
+            "n_boot": 10000
+          },
+          "d_sens_vs_full": {
+            "estimate": -3.916666666666643,
+            "ci_low": -6.958333333333329,
+            "ci_high": -1.3333333333333428,
+            "n_boot": 10000
+          },
+          "spec": {
+            "estimate": 100.0,
+            "ci_low": 100.0,
+            "ci_high": 100.0,
+            "n_boot": 10000
+          },
+          "small_sens": {
+            "estimate": 84.14814814814817,
+            "ci_low": 72.12874762808349,
+            "ci_high": 94.20698729582577,
+            "n_boot": 10000
+          },
+          "d_small_vs_full": {
+            "estimate": -6.962962962962948,
+            "ci_low": -11.93103448275862,
+            "ci_high": -2.53833333333333,
+            "n_boot": 10000
+          },
+          "mean_prob_pos": 0.8913350452374047,
+          "mean_prob_neg": 0.020346862711012364,
+          "mean_prob_macro": 0.9782491465409597,
+          "mean_prob_micro": 0.823735188667973,
+          "mean_actual_retention": 0.49591296324385487,
+          "frac_ge1_lesion": 1.0
+        },
+        "75%": {
+          "auroc": {
+            "estimate": 99.68177083333349,
+            "ci_low": 99.14891927083339,
+            "ci_high": 99.9984375,
+            "n_boot": 10000
+          },
+          "d_auroc_vs_full": {
+            "estimate": -0.15677083333319786,
+            "ci_low": -0.5166796874999974,
+            "ci_high": 0.0,
+            "n_boot": 10000
+          },
+          "bacc": {
+            "estimate": 96.875,
+            "ci_low": 93.47916666666666,
+            "ci_high": 99.58333333333334,
+            "n_boot": 10000
+          },
+          "sens": {
+            "estimate": 93.75000000000001,
+            "ci_low": 86.95833333333333,
+            "ci_high": 99.16666666666667,
+            "n_boot": 10000
+          },
+          "d_sens_vs_full": {
+            "estimate": -1.2499999999999858,
+            "ci_low": -2.875,
+            "ci_high": 0.0,
+            "n_boot": 10000
+          },
+          "spec": {
+            "estimate": 100.0,
+            "ci_low": 100.0,
+            "ci_high": 100.0,
+            "n_boot": 10000
+          },
+          "small_sens": {
+            "estimate": 88.88888888888887,
+            "ci_low": 77.12,
+            "ci_high": 98.33333333333333,
+            "n_boot": 10000
+          },
+          "d_small_vs_full": {
+            "estimate": -2.2222222222222427,
+            "ci_low": -5.0,
+            "ci_high": 0.0,
+            "n_boot": 10000
+          },
+          "mean_prob_pos": 0.9181868343699412,
+          "mean_prob_neg": 0.020346862711012364,
+          "mean_prob_macro": 0.9782503580479395,
+          "mean_prob_micro": 0.871470760398165,
+          "mean_actual_retention": 0.7542949707035362,
+          "frac_ge1_lesion": 1.0
+        },
+        "100%": {
+          "auroc": {
+            "estimate": 99.83854166666669,
+            "ci_low": 99.40104166666667,
+            "ci_high": 100.0,
+            "n_boot": 10000
+          },
+          "d_auroc_vs_full": {
+            "estimate": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.0,
+            "n_boot": 10000
+          },
+          "bacc": {
+            "estimate": 97.5,
+            "ci_low": 94.375,
+            "ci_high": 100.0,
+            "n_boot": 10000
+          },
+          "sens": {
+            "estimate": 95.0,
+            "ci_low": 88.75,
+            "ci_high": 100.0,
+            "n_boot": 10000
+          },
+          "d_sens_vs_full": {
+            "estimate": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.0,
+            "n_boot": 10000
+          },
+          "spec": {
+            "estimate": 100.0,
+            "ci_low": 100.0,
+            "ci_high": 100.0,
+            "n_boot": 10000
+          },
+          "small_sens": {
+            "estimate": 91.11111111111111,
+            "ci_low": 80.0,
+            "ci_high": 100.0,
+            "n_boot": 10000
+          },
+          "d_small_vs_full": {
+            "estimate": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.0,
+            "n_boot": 10000
+          },
+          "mean_prob_pos": 0.9310434471582995,
+          "mean_prob_neg": 0.020346862711012364,
+          "mean_prob_macro": 0.9782506573767888,
+          "mean_prob_micro": 0.8943267280994741,
+          "mean_actual_retention": 1.0,
+          "frac_ge1_lesion": 1.0
+        }
+      }
+    },
+    "CAMELYON17": {
+      "n_slides": 368,
+      "n_annotated_pos": 50,
+      "n_neg": 318,
+      "stage_counts": {
+        "micro": 17,
+        "macro": 17,
+        "itc": 16
+      },
+      "n_slides_lesion_gt_benign": 1,
+      "wr_mean_cosine": 0.6116064095497131,
+      "wr_mean_unique_ratio": 0.6478312651667943,
+      "wr_median_unique_ratio": 0.75,
+      "wr_max_mult_max": 4417,
+      "wr_max_mult_median": 3.0,
+      "wor_mean_cosine": 0.5907200676202774,
+      "wor_mean_unique_ratio": 0.9875435736677116,
+      "wor_median_unique_ratio": 1.0,
+      "wor_max_mult_max": 3,
+      "wor_max_mult_median": 1.0,
+      "levels": {
+        "0%": {
+          "auroc": {
+            "estimate": 55.94779874214091,
+            "ci_low": 49.900019666652305,
+            "ci_high": 61.803280486460366,
+            "n_boot": 10000
+          },
+          "d_auroc_vs_full": {
+            "estimate": -34.11761006288949,
+            "ci_low": -40.91819985632615,
+            "ci_high": -27.714349524744268,
+            "n_boot": 10000
+          },
+          "loco_mean_auroc": {
+            "estimate": 56.693155337290364,
+            "ci_low": 48.973356124181244,
+            "ci_high": 63.74230765342902,
+            "n_boot": 9995
+          },
+          "d_loco_mean_auroc_vs_full": {
+            "estimate": -33.7261286743923,
+            "ci_low": -41.669582487579675,
+            "ci_high": -27.16802271508607,
+            "n_boot": 9995
+          },
+          "loco_mean_sens": {
+            "estimate": 16.8,
+            "ci_low": 8.027972027972028,
+            "ci_high": 25.732113997113984,
+            "n_boot": 9995
+          },
+          "d_loco_mean_sens_vs_full": {
+            "estimate": -65.60000000000001,
+            "ci_low": -78.0520389414507,
+            "ci_high": -54.764322344322345,
+            "n_boot": 9995
+          },
+          "loco_mean_small_sens": {
+            "estimate": 12.38095238095238,
+            "ci_low": 4.0,
+            "ci_high": 22.36833333333333,
+            "n_boot": 9934
+          },
+          "d_loco_mean_small_sens_vs_full": {
+            "estimate": -61.23809523809524,
+            "ci_low": -76.0370634920635,
+            "ci_high": -48.534126984127,
+            "n_boot": 9934
+          },
+          "bacc": {
+            "estimate": 55.884276729559765,
+            "ci_low": 51.59707769644687,
+            "ci_high": 60.29769323418518,
+            "n_boot": 10000
+          },
+          "sens": {
+            "estimate": 16.8,
+            "ci_low": 8.444444444444445,
+            "ci_high": 25.66037735849057,
+            "n_boot": 10000
+          },
+          "d_sens_vs_full": {
+            "estimate": -65.60000000000001,
+            "ci_low": -77.2736013986014,
+            "ci_high": -54.2857142857143,
+            "n_boot": 10000
+          },
+          "spec": {
+            "estimate": 94.96855345911953,
+            "ci_low": 93.04075235109718,
+            "ci_high": 96.80012779552717,
+            "n_boot": 10000
+          },
+          "small_sens": {
+            "estimate": 12.727272727272727,
+            "ci_low": 4.3478260869565215,
+            "ci_high": 22.666666666666668,
+            "n_boot": 10000
+          },
+          "d_small_vs_full": {
+            "estimate": -60.6060606060606,
+            "ci_low": -74.07516339869281,
+            "ci_high": -47.3170731707317,
+            "n_boot": 10000
+          },
+          "micro_sens": 14.117647058823529,
+          "itc_sens": 11.249999999999998,
+          "macro_sens": 24.705882352941178,
+          "mean_prob_pos": 0.18916584714502094,
+          "mean_prob_neg": 0.08548348182578032,
+          "mean_prob_macro": 0.262395899107351,
+          "mean_prob_micro": 0.1699000265777987,
+          "mean_prob_itc": 0.13182885128771885,
+          "mean_actual_retention": 0.0,
+          "frac_ge1_lesion": 0.0
+        },
+        "10%": {
+          "auroc": {
+            "estimate": 78.982641509433,
+            "ci_low": 72.10755382886076,
+            "ci_high": 85.4745723673642,
+            "n_boot": 10000
+          },
+          "d_auroc_vs_full": {
+            "estimate": -11.082767295597407,
+            "ci_low": -16.2644138274036,
+            "ci_high": -6.636678000667951,
+            "n_boot": 10000
+          },
+          "loco_mean_auroc": {
+            "estimate": 77.60814145468241,
+            "ci_low": 68.94459348581647,
+            "ci_high": 85.58957933004761,
+            "n_boot": 9995
+          },
+          "d_loco_mean_auroc_vs_full": {
+            "estimate": -12.811142557000252,
+            "ci_low": -19.315962330279483,
+            "ci_high": -7.564849257681925,
+            "n_boot": 9995
+          },
+          "loco_mean_sens": {
+            "estimate": 61.959999999999994,
+            "ci_low": 49.14375541125541,
+            "ci_high": 74.3172435897436,
+            "n_boot": 9995
+          },
+          "d_loco_mean_sens_vs_full": {
+            "estimate": -20.440000000000012,
+            "ci_low": -30.411666666666658,
+            "ci_high": -12.469975024975023,
+            "n_boot": 9995
+          },
+          "loco_mean_small_sens": {
+            "estimate": 42.304761904761904,
+            "ci_low": 27.341277777777776,
+            "ci_high": 58.06891197691195,
+            "n_boot": 9934
+          },
+          "d_loco_mean_small_sens_vs_full": {
+            "estimate": -31.314285714285717,
+            "ci_low": -45.93314285714286,
+            "ci_high": -20.301547619047632,
+            "n_boot": 9934
+          },
+          "bacc": {
+            "estimate": 78.46427672955977,
+            "ci_low": 72.19346619742058,
+            "ci_high": 84.35801310266534,
+            "n_boot": 10000
+          },
+          "sens": {
+            "estimate": 61.959999999999994,
+            "ci_low": 49.191431857389304,
+            "ci_high": 73.78723404255317,
+            "n_boot": 10000
+          },
+          "d_sens_vs_full": {
+            "estimate": -20.440000000000012,
+            "ci_low": -30.083522727272708,
+            "ci_high": -12.384558823529387,
+            "n_boot": 10000
+          },
+          "spec": {
+            "estimate": 94.96855345911953,
+            "ci_low": 93.04075235109718,
+            "ci_high": 96.80012779552717,
+            "n_boot": 10000
+          },
+          "small_sens": {
+            "estimate": 42.363636363636374,
+            "ci_low": 28.856403940886704,
+            "ci_high": 56.71484962406014,
+            "n_boot": 10000
+          },
+          "d_small_vs_full": {
+            "estimate": -30.969696969696955,
+            "ci_low": -43.476242236024845,
+            "ci_high": -20.0,
+            "n_boot": 10000
+          },
+          "micro_sens": 62.0,
+          "itc_sens": 21.500000000000004,
+          "macro_sens": 100.0,
+          "mean_prob_pos": 0.6103994989212602,
+          "mean_prob_neg": 0.08548348182578035,
+          "mean_prob_macro": 0.9638662177674912,
+          "mean_prob_micro": 0.614669763043742,
+          "mean_prob_itc": 0.23030395451700314,
+          "mean_actual_retention": 0.08260749389214618,
+          "frac_ge1_lesion": 0.82
+        },
+        "25%": {
+          "auroc": {
+            "estimate": 83.74352201257727,
+            "ci_low": 77.85776266399729,
+            "ci_high": 89.27646020693611,
+            "n_boot": 10000
+          },
+          "d_auroc_vs_full": {
+            "estimate": -6.321886792453128,
+            "ci_low": -9.988666146703599,
+            "ci_high": -3.3514100089014653,
+            "n_boot": 10000
+          },
+          "loco_mean_auroc": {
+            "estimate": 83.1156712832108,
+            "ci_low": 76.01516415171542,
+            "ci_high": 89.76971555871557,
+            "n_boot": 9995
+          },
+          "d_loco_mean_auroc_vs_full": {
+            "estimate": -7.303612728471862,
+            "ci_low": -11.635577428536411,
+            "ci_high": -3.853012214008719,
+            "n_boot": 9995
+          },
+          "loco_mean_sens": {
+            "estimate": 71.0,
+            "ci_low": 59.77538772338772,
+            "ci_high": 81.66747252747253,
+            "n_boot": 9995
+          },
+          "d_loco_mean_sens_vs_full": {
+            "estimate": -11.400000000000006,
+            "ci_low": -18.86257359307359,
+            "ci_high": -5.68399611499612,
+            "n_boot": 9995
+          },
+          "loco_mean_small_sens": {
+            "estimate": 56.32380952380953,
+            "ci_low": 41.667896103896105,
+            "ci_high": 71.2340476190476,
+            "n_boot": 9934
+          },
+          "d_loco_mean_small_sens_vs_full": {
+            "estimate": -17.29523809523809,
+            "ci_low": -29.17138095238095,
+            "ci_high": -8.81853571428571,
+            "n_boot": 9934
+          },
+          "bacc": {
+            "estimate": 82.98427672955975,
+            "ci_low": 77.39050007936115,
+            "ci_high": 88.1125921110609,
+            "n_boot": 10000
+          },
+          "sens": {
+            "estimate": 70.99999999999999,
+            "ci_low": 59.92152941176471,
+            "ci_high": 81.38784383318544,
+            "n_boot": 10000
+          },
+          "d_sens_vs_full": {
+            "estimate": -11.40000000000002,
+            "ci_low": -18.47396331738438,
+            "ci_high": -5.764705882352955,
+            "n_boot": 10000
+          },
+          "spec": {
+            "estimate": 94.96855345911953,
+            "ci_low": 93.04075235109718,
+            "ci_high": 96.80012779552717,
+            "n_boot": 10000
+          },
+          "small_sens": {
+            "estimate": 56.06060606060606,
+            "ci_low": 42.31969230769231,
+            "ci_high": 70.0,
+            "n_boot": 10000
+          },
+          "d_small_vs_full": {
+            "estimate": -17.272727272727266,
+            "ci_low": -27.001000000000012,
+            "ci_high": -9.103134796238244,
+            "n_boot": 10000
+          },
+          "micro_sens": 74.58823529411764,
+          "itc_sens": 36.375,
+          "macro_sens": 100.0,
+          "mean_prob_pos": 0.6942548300251364,
+          "mean_prob_neg": 0.08548348182578035,
+          "mean_prob_macro": 0.96392708049101,
+          "mean_prob_micro": 0.7286101932571653,
+          "mean_prob_itc": 0.3712254904711153,
+          "mean_actual_retention": 0.2311142438645733,
+          "frac_ge1_lesion": 0.92
+        },
+        "50%": {
+          "auroc": {
+            "estimate": 87.27949685534514,
+            "ci_low": 81.9978596307878,
+            "ci_high": 92.23821645342525,
+            "n_boot": 10000
+          },
+          "d_auroc_vs_full": {
+            "estimate": -2.785911949685257,
+            "ci_low": -4.606586269030148,
+            "ci_high": -1.3219853765313854,
+            "n_boot": 10000
+          },
+          "loco_mean_auroc": {
+            "estimate": 87.20515856887125,
+            "ci_low": 80.92008527912186,
+            "ci_high": 93.28221177371869,
+            "n_boot": 9995
+          },
+          "d_loco_mean_auroc_vs_full": {
+            "estimate": -3.214125442811408,
+            "ci_low": -5.496964323026017,
+            "ci_high": -1.3631402911200319,
+            "n_boot": 9995
+          },
+          "loco_mean_sens": {
+            "estimate": 77.68,
+            "ci_low": 67.63281468531468,
+            "ci_high": 87.4997802197802,
+            "n_boot": 9995
+          },
+          "d_loco_mean_sens_vs_full": {
+            "estimate": -4.719999999999999,
+            "ci_low": -8.495122655122643,
+            "ci_high": -1.9140659340659423,
+            "n_boot": 9995
+          },
+          "loco_mean_small_sens": {
+            "estimate": 66.37142857142857,
+            "ci_low": 52.58454761904762,
+            "ci_high": 80.62480086580085,
+            "n_boot": 9934
+          },
+          "d_loco_mean_small_sens_vs_full": {
+            "estimate": -7.247619047619054,
+            "ci_low": -13.582972222222216,
+            "ci_high": -2.8776774891774988,
+            "n_boot": 9934
+          },
+          "bacc": {
+            "estimate": 86.32427672955977,
+            "ci_low": 81.37592034722725,
+            "ci_high": 91.00040704614541,
+            "n_boot": 10000
+          },
+          "sens": {
+            "estimate": 77.68,
+            "ci_low": 67.52625313283208,
+            "ci_high": 87.0213260761999,
+            "n_boot": 10000
+          },
+          "d_sens_vs_full": {
+            "estimate": -4.719999999999999,
+            "ci_low": -8.296335697399535,
+            "ci_high": -1.923039215686258,
+            "n_boot": 10000
+          },
+          "spec": {
+            "estimate": 94.96855345911953,
+            "ci_low": 93.04075235109718,
+            "ci_high": 96.80012779552717,
+            "n_boot": 10000
+          },
+          "small_sens": {
+            "estimate": 66.18181818181817,
+            "ci_low": 52.75658783783785,
+            "ci_high": 79.42857142857143,
+            "n_boot": 10000
+          },
+          "d_small_vs_full": {
+            "estimate": -7.151515151515156,
+            "ci_low": -12.285978835978842,
+            "ci_high": -3.083333333333343,
+            "n_boot": 10000
+          },
+          "micro_sens": 80.47058823529412,
+          "itc_sens": 51.0,
+          "macro_sens": 100.0,
+          "mean_prob_pos": 0.7561820678174496,
+          "mean_prob_neg": 0.08548348182578035,
+          "mean_prob_macro": 0.9639485880907844,
+          "mean_prob_micro": 0.7838344289077556,
+          "mean_prob_itc": 0.5060495063685813,
+          "mean_actual_retention": 0.49517717236719866,
+          "frac_ge1_lesion": 0.98
+        },
+        "75%": {
+          "auroc": {
+            "estimate": 89.0543396226398,
+            "ci_low": 84.02199492020569,
+            "ci_high": 93.7999070051684,
+            "n_boot": 10000
+          },
+          "d_auroc_vs_full": {
+            "estimate": -1.0110691823905995,
+            "ci_low": -2.0199291323233632,
+            "ci_high": -0.2967359322258969,
+            "n_boot": 10000
+          },
+          "loco_mean_auroc": {
+            "estimate": 89.08436416996418,
+            "ci_low": 83.27071287386623,
+            "ci_high": 94.72071796247411,
+            "n_boot": 9995
+          },
+          "d_loco_mean_auroc_vs_full": {
+            "estimate": -1.334919841718488,
+            "ci_low": -2.7817391000391845,
+            "ci_high": -0.3129007664913723,
+            "n_boot": 9995
+          },
+          "loco_mean_sens": {
+            "estimate": 80.52,
+            "ci_low": 70.97089826839826,
+            "ci_high": 89.9879090909091,
+            "n_boot": 9995
+          },
+          "d_loco_mean_sens_vs_full": {
+            "estimate": -1.8800000000000097,
+            "ci_low": -4.036746031746025,
+            "ci_high": -0.3910158730158772,
+            "n_boot": 9995
+          },
+          "loco_mean_small_sens": {
+            "estimate": 70.74285714285713,
+            "ci_low": 57.45132034632035,
+            "ci_high": 84.4226507936508,
+            "n_boot": 9934
+          },
+          "d_loco_mean_small_sens_vs_full": {
+            "estimate": -2.8761904761904873,
+            "ci_low": -6.693535714285724,
+            "ci_high": -0.5714285714285717,
+            "n_boot": 9934
+          },
+          "bacc": {
+            "estimate": 87.74427672955977,
+            "ci_low": 82.97236681801199,
+            "ci_high": 92.25765424515427,
+            "n_boot": 10000
+          },
+          "sens": {
+            "estimate": 80.52,
+            "ci_low": 70.85701058201059,
+            "ci_high": 89.62289179822872,
+            "n_boot": 10000
+          },
+          "d_sens_vs_full": {
+            "estimate": -1.8800000000000097,
+            "ci_low": -4.0,
+            "ci_high": -0.4081443688586474,
+            "n_boot": 10000
+          },
+          "spec": {
+            "estimate": 94.96855345911953,
+            "ci_low": 93.04075235109718,
+            "ci_high": 96.80012779552717,
+            "n_boot": 10000
+          },
+          "small_sens": {
+            "estimate": 70.48484848484848,
+            "ci_low": 57.6214656964657,
+            "ci_high": 83.3552534562212,
+            "n_boot": 10000
+          },
+          "d_small_vs_full": {
+            "estimate": -2.848484848484844,
+            "ci_low": -5.939393939393938,
+            "ci_high": -0.6451036866359275,
+            "n_boot": 10000
+          },
+          "micro_sens": 82.58823529411765,
+          "itc_sens": 57.62500000000001,
+          "macro_sens": 100.0,
+          "mean_prob_pos": 0.7854070125155151,
+          "mean_prob_neg": 0.08548348182578035,
+          "mean_prob_macro": 0.9639461885480318,
+          "mean_prob_micro": 0.8110685980955467,
+          "mean_prob_itc": 0.5684437033021823,
+          "mean_actual_retention": 0.7688857561354268,
+          "frac_ge1_lesion": 1.0
+        },
+        "100%": {
+          "auroc": {
+            "estimate": 90.0654088050304,
+            "ci_low": 85.02739080716906,
+            "ci_high": 94.73348305213622,
+            "n_boot": 10000
+          },
+          "d_auroc_vs_full": {
+            "estimate": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.0,
+            "n_boot": 10000
+          },
+          "loco_mean_auroc": {
+            "estimate": 90.41928401168266,
+            "ci_low": 84.77027914675722,
+            "ci_high": 95.88013696663441,
+            "n_boot": 9995
+          },
+          "d_loco_mean_auroc_vs_full": {
+            "estimate": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.0,
+            "n_boot": 9995
+          },
+          "loco_mean_sens": {
+            "estimate": 82.4,
+            "ci_low": 72.9291847041847,
+            "ci_high": 91.70675019425019,
+            "n_boot": 9995
+          },
+          "d_loco_mean_sens_vs_full": {
+            "estimate": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.0,
+            "n_boot": 9995
+          },
+          "loco_mean_small_sens": {
+            "estimate": 73.61904761904762,
+            "ci_low": 60.6718253968254,
+            "ci_high": 87.14285714285714,
+            "n_boot": 9934
+          },
+          "d_loco_mean_small_sens_vs_full": {
+            "estimate": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.0,
+            "n_boot": 9934
+          },
+          "bacc": {
+            "estimate": 88.68427672955977,
+            "ci_low": 84.02696624248853,
+            "ci_high": 93.08861178730824,
+            "n_boot": 10000
+          },
+          "sens": {
+            "estimate": 82.4,
+            "ci_low": 72.91597222222222,
+            "ci_high": 91.30434782608695,
+            "n_boot": 10000
+          },
+          "d_sens_vs_full": {
+            "estimate": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.0,
+            "n_boot": 10000
+          },
+          "spec": {
+            "estimate": 94.96855345911953,
+            "ci_low": 93.04075235109718,
+            "ci_high": 96.80012779552717,
+            "n_boot": 10000
+          },
+          "small_sens": {
+            "estimate": 73.33333333333333,
+            "ci_low": 60.000000000000014,
+            "ci_high": 86.00116279069766,
+            "n_boot": 10000
+          },
+          "d_small_vs_full": {
+            "estimate": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.0,
+            "n_boot": 10000
+          },
+          "micro_sens": 83.52941176470587,
+          "itc_sens": 62.5,
+          "macro_sens": 100.0,
+          "mean_prob_pos": 0.8036211836747824,
+          "mean_prob_neg": 0.08548348182578032,
+          "mean_prob_macro": 0.9639493570608252,
+          "mean_prob_micro": 0.82047383029233,
+          "mean_prob_itc": 0.6153665624209679,
+          "mean_actual_retention": 1.0,
+          "frac_ge1_lesion": 1.0
+        }
+      }
+    }
+  },
+  "deletion": {
+    "CAMELYON16": {
+      "n_slides": 128,
+      "n_annotated_pos": 48,
+      "n_neg": 80,
+      "stage_counts": {
+        "micro": 27,
+        "macro": 21
+      },
+      "n_slides_lesion_gt_benign": 2,
+      "wr_mean_cosine": 0.612940676510334,
+      "wr_mean_unique_ratio": 0.5002793986183863,
+      "wr_median_unique_ratio": 0.4956140350877193,
+      "wr_max_mult_max": 3419,
+      "wr_max_mult_median": 16.5,
+      "wor_mean_cosine": 0.5609373499949774,
+      "wor_mean_unique_ratio": 0.9636738537575678,
+      "wor_median_unique_ratio": 1.0,
+      "wor_max_mult_max": 9,
+      "wor_max_mult_median": 1.0,
+      "levels": {
+        "0%": {
+          "auroc": {
+            "estimate": 85.34375000000003,
+            "ci_low": 78.31236979166663,
+            "ci_high": 91.34374999999996,
+            "n_boot": 10000
+          },
+          "d_auroc_vs_full": {
+            "estimate": -14.494791666666657,
+            "ci_low": -21.52096354166673,
+            "ci_high": -8.473828125000011,
+            "n_boot": 10000
+          },
+          "bacc": {
+            "estimate": 62.291666666666664,
+            "ci_low": 56.875,
+            "ci_high": 68.125,
+            "n_boot": 10000
+          },
+          "sens": {
+            "estimate": 24.583333333333332,
+            "ci_low": 13.75,
+            "ci_high": 36.24999999999999,
+            "n_boot": 10000
+          },
+          "d_sens_vs_full": {
+            "estimate": -70.41666666666667,
+            "ci_low": -82.08333333333333,
+            "ci_high": -57.91666666666667,
+            "n_boot": 10000
+          },
+          "spec": {
+            "estimate": 100.0,
+            "ci_low": 100.0,
+            "ci_high": 100.0,
+            "n_boot": 10000
+          },
+          "small_sens": {
+            "estimate": 11.111111111111112,
+            "ci_low": 2.307692307692308,
+            "ci_high": 22.06896551724138,
+            "n_boot": 10000
+          },
+          "d_small_vs_full": {
+            "estimate": -80.0,
+            "ci_low": -92.0,
+            "ci_high": -65.99814814814818,
+            "n_boot": 10000
+          },
+          "mean_prob_pos": 0.25431100598846873,
+          "mean_prob_neg": 0.020346862711012364,
+          "mean_prob_macro": 0.41879930278020244,
+          "mean_prob_micro": 0.1263756640393425,
+          "mean_actual_retention": 0.0,
+          "frac_ge1_lesion": 0.0
+        },
+        "10%": {
+          "auroc": {
+            "estimate": 95.96614583333343,
+            "ci_low": 92.65134114583337,
+            "ci_high": 98.45208333333342,
+            "n_boot": 10000
+          },
+          "d_auroc_vs_full": {
+            "estimate": -3.8723958333332575,
+            "ci_low": -7.168307291666619,
+            "ci_high": -1.4088281249999473,
+            "n_boot": 10000
+          },
+          "bacc": {
+            "estimate": 86.625,
+            "ci_low": 81.16666666666667,
+            "ci_high": 91.72916666666666,
+            "n_boot": 10000
+          },
+          "sens": {
+            "estimate": 73.24999999999999,
+            "ci_low": 62.333333333333336,
+            "ci_high": 83.45833333333333,
+            "n_boot": 10000
+          },
+          "d_sens_vs_full": {
+            "estimate": -21.750000000000014,
+            "ci_low": -31.45833333333333,
+            "ci_high": -12.958333333333343,
+            "n_boot": 10000
+          },
+          "spec": {
+            "estimate": 100.0,
+            "ci_low": 100.0,
+            "ci_high": 100.0,
+            "n_boot": 10000
+          },
+          "small_sens": {
+            "estimate": 52.444444444444436,
+            "ci_low": 38.153571428571425,
+            "ci_high": 67.07156593406593,
+            "n_boot": 10000
+          },
+          "d_small_vs_full": {
+            "estimate": -38.66666666666668,
+            "ci_low": -52.25020161290323,
+            "ci_high": -25.407004830917877,
+            "n_boot": 10000
+          },
+          "mean_prob_pos": 0.7212835530773738,
+          "mean_prob_neg": 0.020346862711012364,
+          "mean_prob_macro": 0.978209972949255,
+          "mean_prob_micro": 0.5214518931770213,
+          "mean_actual_retention": 0.09891357653209497,
+          "frac_ge1_lesion": 0.9583333333333334
+        },
+        "25%": {
+          "auroc": {
+            "estimate": 98.08333333333343,
+            "ci_low": 96.19308593750004,
+            "ci_high": 99.47450520833335,
+            "n_boot": 10000
+          },
+          "d_auroc_vs_full": {
+            "estimate": -1.7552083333332575,
+            "ci_low": -3.603671875000025,
+            "ci_high": -0.40877604166665804,
+            "n_boot": 10000
+          },
+          "bacc": {
+            "estimate": 92.27083333333334,
+            "ci_low": 88.0625,
+            "ci_high": 96.08333333333334,
+            "n_boot": 10000
+          },
+          "sens": {
+            "estimate": 84.54166666666667,
+            "ci_low": 76.125,
+            "ci_high": 92.16666666666667,
+            "n_boot": 10000
+          },
+          "d_sens_vs_full": {
+            "estimate": -10.458333333333329,
+            "ci_low": -16.583333333333343,
+            "ci_high": -5.166666666666671,
+            "n_boot": 10000
+          },
+          "spec": {
+            "estimate": 100.0,
+            "ci_low": 100.0,
+            "ci_high": 100.0,
+            "n_boot": 10000
+          },
+          "small_sens": {
+            "estimate": 72.51851851851853,
+            "ci_low": 59.61538461538461,
+            "ci_high": 84.82772988505748,
+            "n_boot": 10000
+          },
+          "d_small_vs_full": {
+            "estimate": -18.59259259259258,
+            "ci_low": -28.08728260869566,
+            "ci_high": -9.851851851851848,
+            "n_boot": 10000
+          },
+          "mean_prob_pos": 0.8296655410365202,
+          "mean_prob_neg": 0.020346862711012364,
+          "mean_prob_macro": 0.9782454484984987,
+          "mean_prob_micro": 0.7141033907883146,
+          "mean_actual_retention": 0.24570502929646382,
+          "frac_ge1_lesion": 1.0
+        },
+        "50%": {
+          "auroc": {
+            "estimate": 99.29947916666694,
+            "ci_low": 98.48122395833342,
+            "ci_high": 99.89584635416666,
+            "n_boot": 10000
+          },
+          "d_auroc_vs_full": {
+            "estimate": -0.5390624999997442,
+            "ci_low": -1.2567708333332792,
+            "ci_high": -0.04010416666666572,
+            "n_boot": 10000
+          },
+          "bacc": {
+            "estimate": 95.41666666666666,
+            "ci_low": 91.875,
+            "ci_high": 98.35416666666666,
+            "n_boot": 10000
+          },
+          "sens": {
+            "estimate": 90.83333333333333,
+            "ci_low": 83.75000000000001,
+            "ci_high": 96.70833333333333,
+            "n_boot": 10000
+          },
+          "d_sens_vs_full": {
+            "estimate": -4.166666666666671,
+            "ci_low": -7.25,
+            "ci_high": -1.5833333333333286,
+            "n_boot": 10000
+          },
+          "spec": {
+            "estimate": 100.0,
+            "ci_low": 100.0,
+            "ci_high": 100.0,
+            "n_boot": 10000
+          },
+          "small_sens": {
+            "estimate": 83.70370370370372,
+            "ci_low": 71.83333333333334,
+            "ci_high": 93.78973684210526,
+            "n_boot": 10000
+          },
+          "d_small_vs_full": {
+            "estimate": -7.407407407407391,
+            "ci_low": -12.400344827586212,
+            "ci_high": -2.9655172413793025,
+            "n_boot": 10000
+          },
+          "mean_prob_pos": 0.8897009116504342,
+          "mean_prob_neg": 0.020346862711012364,
+          "mean_prob_macro": 0.9782491037391481,
+          "mean_prob_micro": 0.8208300955814344,
+          "mean_actual_retention": 0.49591296324385487,
+          "frac_ge1_lesion": 1.0
+        },
+        "75%": {
+          "auroc": {
+            "estimate": 99.68177083333349,
+            "ci_low": 99.14891927083339,
+            "ci_high": 99.9984375,
+            "n_boot": 10000
+          },
+          "d_auroc_vs_full": {
+            "estimate": -0.15677083333319786,
+            "ci_low": -0.5166796874999974,
+            "ci_high": 0.0,
+            "n_boot": 10000
+          },
+          "bacc": {
+            "estimate": 96.875,
+            "ci_low": 93.47916666666666,
+            "ci_high": 99.58333333333334,
+            "n_boot": 10000
+          },
+          "sens": {
+            "estimate": 93.75000000000001,
+            "ci_low": 86.95833333333333,
+            "ci_high": 99.16666666666667,
+            "n_boot": 10000
+          },
+          "d_sens_vs_full": {
+            "estimate": -1.2499999999999858,
+            "ci_low": -2.875,
+            "ci_high": 0.0,
+            "n_boot": 10000
+          },
+          "spec": {
+            "estimate": 100.0,
+            "ci_low": 100.0,
+            "ci_high": 100.0,
+            "n_boot": 10000
+          },
+          "small_sens": {
+            "estimate": 88.88888888888887,
+            "ci_low": 77.12,
+            "ci_high": 98.33333333333333,
+            "n_boot": 10000
+          },
+          "d_small_vs_full": {
+            "estimate": -2.2222222222222427,
+            "ci_low": -5.0,
+            "ci_high": 0.0,
+            "n_boot": 10000
+          },
+          "mean_prob_pos": 0.9181957547397662,
+          "mean_prob_neg": 0.020346862711012364,
+          "mean_prob_macro": 0.978250365257263,
+          "mean_prob_micro": 0.8714866132261576,
+          "mean_actual_retention": 0.7542949707035362,
+          "frac_ge1_lesion": 1.0
+        },
+        "100%": {
+          "auroc": {
+            "estimate": 99.83854166666669,
+            "ci_low": 99.40104166666667,
+            "ci_high": 100.0,
+            "n_boot": 10000
+          },
+          "d_auroc_vs_full": {
+            "estimate": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.0,
+            "n_boot": 10000
+          },
+          "bacc": {
+            "estimate": 97.5,
+            "ci_low": 94.375,
+            "ci_high": 100.0,
+            "n_boot": 10000
+          },
+          "sens": {
+            "estimate": 95.0,
+            "ci_low": 88.75,
+            "ci_high": 100.0,
+            "n_boot": 10000
+          },
+          "d_sens_vs_full": {
+            "estimate": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.0,
+            "n_boot": 10000
+          },
+          "spec": {
+            "estimate": 100.0,
+            "ci_low": 100.0,
+            "ci_high": 100.0,
+            "n_boot": 10000
+          },
+          "small_sens": {
+            "estimate": 91.11111111111111,
+            "ci_low": 80.0,
+            "ci_high": 100.0,
+            "n_boot": 10000
+          },
+          "d_small_vs_full": {
+            "estimate": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.0,
+            "n_boot": 10000
+          },
+          "mean_prob_pos": 0.9310434471582995,
+          "mean_prob_neg": 0.020346862711012364,
+          "mean_prob_macro": 0.9782506573767888,
+          "mean_prob_micro": 0.8943267280994741,
+          "mean_actual_retention": 1.0,
+          "frac_ge1_lesion": 1.0
+        }
+      }
+    },
+    "CAMELYON17": {
+      "n_slides": 368,
+      "n_annotated_pos": 50,
+      "n_neg": 318,
+      "stage_counts": {
+        "micro": 17,
+        "macro": 17,
+        "itc": 16
+      },
+      "n_slides_lesion_gt_benign": 1,
+      "wr_mean_cosine": 0.6116064095497131,
+      "wr_mean_unique_ratio": 0.6478312651667943,
+      "wr_median_unique_ratio": 0.75,
+      "wr_max_mult_max": 4417,
+      "wr_max_mult_median": 3.0,
+      "wor_mean_cosine": 0.5907200676202774,
+      "wor_mean_unique_ratio": 0.9875435736677116,
+      "wor_median_unique_ratio": 1.0,
+      "wor_max_mult_max": 3,
+      "wor_max_mult_median": 1.0,
+      "levels": {
+        "0%": {
+          "auroc": {
+            "estimate": 54.776100628934294,
+            "ci_low": 48.98343234779516,
+            "ci_high": 60.522744045291375,
+            "n_boot": 10000
+          },
+          "d_auroc_vs_full": {
+            "estimate": -35.28930817609611,
+            "ci_low": -41.90264027596651,
+            "ci_high": -28.970402687963997,
+            "n_boot": 10000
+          },
+          "loco_mean_auroc": {
+            "estimate": 55.619973808177875,
+            "ci_low": 48.21185999302931,
+            "ci_high": 62.40015393334378,
+            "n_boot": 9995
+          },
+          "d_loco_mean_auroc_vs_full": {
+            "estimate": -34.79931020350479,
+            "ci_low": -42.530788824077476,
+            "ci_high": -28.407683732012252,
+            "n_boot": 9995
+          },
+          "loco_mean_sens": {
+            "estimate": 15.2,
+            "ci_low": 6.9573448773448785,
+            "ci_high": 24.116262626262614,
+            "n_boot": 9995
+          },
+          "d_loco_mean_sens_vs_full": {
+            "estimate": -67.2,
+            "ci_low": -79.27348484848484,
+            "ci_high": -56.21251082251083,
+            "n_boot": 9995
+          },
+          "loco_mean_small_sens": {
+            "estimate": 10.0,
+            "ci_low": 2.4,
+            "ci_high": 19.46666666666667,
+            "n_boot": 9934
+          },
+          "d_loco_mean_small_sens_vs_full": {
+            "estimate": -63.61904761904762,
+            "ci_low": -78.16988095238095,
+            "ci_high": -50.86866883116885,
+            "n_boot": 9934
+          },
+          "bacc": {
+            "estimate": 55.08427672955977,
+            "ci_low": 50.98165491225195,
+            "ci_high": 59.443253699916454,
+            "n_boot": 10000
+          },
+          "sens": {
+            "estimate": 15.2,
+            "ci_low": 7.3068181818181825,
+            "ci_high": 23.928717798594846,
+            "n_boot": 10000
+          },
+          "d_sens_vs_full": {
+            "estimate": -67.2,
+            "ci_low": -78.69565217391305,
+            "ci_high": -56.00000000000001,
+            "n_boot": 10000
+          },
+          "spec": {
+            "estimate": 94.96855345911953,
+            "ci_low": 93.04075235109718,
+            "ci_high": 96.80012779552717,
+            "n_boot": 10000
+          },
+          "small_sens": {
+            "estimate": 10.303030303030303,
+            "ci_low": 2.5,
+            "ci_high": 20.0,
+            "n_boot": 10000
+          },
+          "d_small_vs_full": {
+            "estimate": -63.030303030303024,
+            "ci_low": -76.55172413793103,
+            "ci_high": -49.99390243902447,
+            "n_boot": 10000
+          },
+          "micro_sens": 10.588235294117647,
+          "itc_sens": 10.0,
+          "macro_sens": 24.705882352941178,
+          "mean_prob_pos": 0.17390536188334227,
+          "mean_prob_neg": 0.08548348182578032,
+          "mean_prob_macro": 0.2596637424081564,
+          "mean_prob_micro": 0.1336048180675682,
+          "mean_prob_itc": 0.12560641037998715,
+          "mean_actual_retention": 0.0,
+          "frac_ge1_lesion": 0.0
+        },
+        "10%": {
+          "auroc": {
+            "estimate": 78.88358490565952,
+            "ci_low": 72.04943329723568,
+            "ci_high": 85.35180432750205,
+            "n_boot": 10000
+          },
+          "d_auroc_vs_full": {
+            "estimate": -11.181823899370883,
+            "ci_low": -16.334647893063266,
+            "ci_high": -6.758170773910891,
+            "n_boot": 10000
+          },
+          "loco_mean_auroc": {
+            "estimate": 77.55864276898428,
+            "ci_low": 68.9241272183029,
+            "ci_high": 85.52421891279779,
+            "n_boot": 9995
+          },
+          "d_loco_mean_auroc_vs_full": {
+            "estimate": -12.860641242698378,
+            "ci_low": -19.342462410044504,
+            "ci_high": -7.644486281386447,
+            "n_boot": 9995
+          },
+          "loco_mean_sens": {
+            "estimate": 61.52,
+            "ci_low": 48.82054948646126,
+            "ci_high": 73.76751137751137,
+            "n_boot": 9995
+          },
+          "d_loco_mean_sens_vs_full": {
+            "estimate": -20.880000000000003,
+            "ci_low": -30.70403921568627,
+            "ci_high": -12.87128968253968,
+            "n_boot": 9995
+          },
+          "loco_mean_small_sens": {
+            "estimate": 41.67619047619048,
+            "ci_low": 26.995595238095238,
+            "ci_high": 57.31261111111112,
+            "n_boot": 9934
+          },
+          "d_loco_mean_small_sens_vs_full": {
+            "estimate": -31.942857142857143,
+            "ci_low": -46.57057142857142,
+            "ci_high": -21.008571428571443,
+            "n_boot": 9934
+          },
+          "bacc": {
+            "estimate": 78.24427672955976,
+            "ci_low": 72.0362810278841,
+            "ci_high": 84.12590973332327,
+            "n_boot": 10000
+          },
+          "sens": {
+            "estimate": 61.51999999999999,
+            "ci_low": 48.92999261720192,
+            "ci_high": 73.31820599613154,
+            "n_boot": 10000
+          },
+          "d_sens_vs_full": {
+            "estimate": -20.880000000000017,
+            "ci_low": -30.50996204933587,
+            "ci_high": -12.884451219512199,
+            "n_boot": 10000
+          },
+          "spec": {
+            "estimate": 94.96855345911953,
+            "ci_low": 93.04075235109718,
+            "ci_high": 96.80012779552717,
+            "n_boot": 10000
+          },
+          "small_sens": {
+            "estimate": 41.6969696969697,
+            "ci_low": 28.315211810012844,
+            "ci_high": 56.00156249999998,
+            "n_boot": 10000
+          },
+          "d_small_vs_full": {
+            "estimate": -31.636363636363626,
+            "ci_low": -44.16016666666666,
+            "ci_high": -20.585205391527595,
+            "n_boot": 10000
+          },
+          "micro_sens": 60.82352941176471,
+          "itc_sens": 21.375,
+          "macro_sens": 100.0,
+          "mean_prob_pos": 0.6058446846414357,
+          "mean_prob_neg": 0.08548348182578035,
+          "mean_prob_macro": 0.9638683162016025,
+          "mean_prob_micro": 0.6022213379951085,
+          "mean_prob_itc": 0.22929438192048107,
+          "mean_actual_retention": 0.08260749389214618,
+          "frac_ge1_lesion": 0.82
+        },
+        "25%": {
+          "auroc": {
+            "estimate": 83.7188679245273,
+            "ci_low": 77.83956050938447,
+            "ci_high": 89.23850932035758,
+            "n_boot": 10000
+          },
+          "d_auroc_vs_full": {
+            "estimate": -6.346540880503099,
+            "ci_low": -10.014565609448118,
+            "ci_high": -3.3775979386747252,
+            "n_boot": 10000
+          },
+          "loco_mean_auroc": {
+            "estimate": 83.0940771622385,
+            "ci_low": 75.99817093108592,
+            "ci_high": 89.74238633097923,
+            "n_boot": 9995
+          },
+          "d_loco_mean_auroc_vs_full": {
+            "estimate": -7.325206849444157,
+            "ci_low": -11.675248564258425,
+            "ci_high": -3.880458016756776,
+            "n_boot": 9995
+          },
+          "loco_mean_sens": {
+            "estimate": 70.92,
+            "ci_low": 59.704745310245315,
+            "ci_high": 81.58833333333334,
+            "n_boot": 9995
+          },
+          "d_loco_mean_sens_vs_full": {
+            "estimate": -11.480000000000004,
+            "ci_low": -18.9069292929293,
+            "ci_high": -5.799999999999997,
+            "n_boot": 9995
+          },
+          "loco_mean_small_sens": {
+            "estimate": 56.20952380952381,
+            "ci_low": 41.543329365079366,
+            "ci_high": 71.09996428571428,
+            "n_boot": 9934
+          },
+          "d_loco_mean_small_sens_vs_full": {
+            "estimate": -17.40952380952381,
+            "ci_low": -29.277730158730158,
+            "ci_high": -9.017249999999986,
+            "n_boot": 9934
+          },
+          "bacc": {
+            "estimate": 82.94427672955976,
+            "ci_low": 77.3730979792159,
+            "ci_high": 88.06387578737133,
+            "n_boot": 10000
+          },
+          "sens": {
+            "estimate": 70.91999999999999,
+            "ci_low": 59.86636363636364,
+            "ci_high": 81.24552349241583,
+            "n_boot": 10000
+          },
+          "d_sens_vs_full": {
+            "estimate": -11.480000000000018,
+            "ci_low": -18.541850490196076,
+            "ci_high": -5.85163398692809,
+            "n_boot": 10000
+          },
+          "spec": {
+            "estimate": 94.96855345911953,
+            "ci_low": 93.04075235109718,
+            "ci_high": 96.80012779552717,
+            "n_boot": 10000
+          },
+          "small_sens": {
+            "estimate": 55.93939393939394,
+            "ci_low": 42.230357142857144,
+            "ci_high": 69.81867321867318,
+            "n_boot": 10000
+          },
+          "d_small_vs_full": {
+            "estimate": -17.39393939393939,
+            "ci_low": -27.15384615384614,
+            "ci_high": -9.242717717717738,
+            "n_boot": 10000
+          },
+          "micro_sens": 74.3529411764706,
+          "itc_sens": 36.375,
+          "macro_sens": 100.0,
+          "mean_prob_pos": 0.6931639211256057,
+          "mean_prob_neg": 0.08548348182578035,
+          "mean_prob_macro": 0.963927589444553,
+          "mean_prob_micro": 0.7257757226585904,
+          "mean_prob_itc": 0.3708274844079278,
+          "mean_actual_retention": 0.2311142438645733,
+          "frac_ge1_lesion": 0.92
+        },
+        "50%": {
+          "auroc": {
+            "estimate": 87.27987421383571,
+            "ci_low": 81.99774766477954,
+            "ci_high": 92.2388655801785,
+            "n_boot": 10000
+          },
+          "d_auroc_vs_full": {
+            "estimate": -2.78553459119469,
+            "ci_low": -4.606023427872502,
+            "ci_high": -1.3218629851009351,
+            "n_boot": 10000
+          },
+          "loco_mean_auroc": {
+            "estimate": 87.20537925852642,
+            "ci_low": 80.92079464001202,
+            "ci_high": 93.28209974007702,
+            "n_boot": 9995
+          },
+          "d_loco_mean_auroc_vs_full": {
+            "estimate": -3.2139047531562426,
+            "ci_low": -5.4935055973932725,
+            "ci_high": -1.3645645462987739,
+            "n_boot": 9995
+          },
+          "loco_mean_sens": {
+            "estimate": 77.68,
+            "ci_low": 67.63281468531468,
+            "ci_high": 87.4997802197802,
+            "n_boot": 9995
+          },
+          "d_loco_mean_sens_vs_full": {
+            "estimate": -4.719999999999999,
+            "ci_low": -8.495122655122643,
+            "ci_high": -1.9140659340659423,
+            "n_boot": 9995
+          },
+          "loco_mean_small_sens": {
+            "estimate": 66.37142857142857,
+            "ci_low": 52.58454761904762,
+            "ci_high": 80.62480086580085,
+            "n_boot": 9934
+          },
+          "d_loco_mean_small_sens_vs_full": {
+            "estimate": -7.247619047619054,
+            "ci_low": -13.582972222222216,
+            "ci_high": -2.8776774891774988,
+            "n_boot": 9934
+          },
+          "bacc": {
+            "estimate": 86.32427672955977,
+            "ci_low": 81.37592034722725,
+            "ci_high": 91.00040704614541,
+            "n_boot": 10000
+          },
+          "sens": {
+            "estimate": 77.68,
+            "ci_low": 67.52625313283208,
+            "ci_high": 87.0213260761999,
+            "n_boot": 10000
+          },
+          "d_sens_vs_full": {
+            "estimate": -4.719999999999999,
+            "ci_low": -8.296335697399535,
+            "ci_high": -1.923039215686258,
+            "n_boot": 10000
+          },
+          "spec": {
+            "estimate": 94.96855345911953,
+            "ci_low": 93.04075235109718,
+            "ci_high": 96.80012779552717,
+            "n_boot": 10000
+          },
+          "small_sens": {
+            "estimate": 66.18181818181817,
+            "ci_low": 52.75658783783785,
+            "ci_high": 79.42857142857143,
+            "n_boot": 10000
+          },
+          "d_small_vs_full": {
+            "estimate": -7.151515151515156,
+            "ci_low": -12.285978835978842,
+            "ci_high": -3.083333333333343,
+            "n_boot": 10000
+          },
+          "micro_sens": 80.47058823529412,
+          "itc_sens": 51.0,
+          "macro_sens": 100.0,
+          "mean_prob_pos": 0.756198255800456,
+          "mean_prob_neg": 0.08548348182578035,
+          "mean_prob_macro": 0.963948711086722,
+          "mean_prob_micro": 0.7838755367290887,
+          "mean_prob_itc": 0.5060562860721256,
+          "mean_actual_retention": 0.49517717236719866,
+          "frac_ge1_lesion": 0.98
+        },
+        "75%": {
+          "auroc": {
+            "estimate": 89.05471698113034,
+            "ci_low": 84.0256276132329,
+            "ci_high": 93.7999070051684,
+            "n_boot": 10000
+          },
+          "d_auroc_vs_full": {
+            "estimate": -1.0106918239000606,
+            "ci_low": -2.019215965826697,
+            "ci_high": -0.2962859064998057,
+            "n_boot": 10000
+          },
+          "loco_mean_auroc": {
+            "estimate": 89.08633138307894,
+            "ci_low": 83.27512789395892,
+            "ci_high": 94.72071796247411,
+            "n_boot": 9995
+          },
+          "d_loco_mean_auroc_vs_full": {
+            "estimate": -1.3329526286037208,
+            "ci_low": -2.7798810517356913,
+            "ci_high": -0.31096611290773596,
+            "n_boot": 9995
+          },
+          "loco_mean_sens": {
+            "estimate": 80.52,
+            "ci_low": 70.97089826839826,
+            "ci_high": 89.9879090909091,
+            "n_boot": 9995
+          },
+          "d_loco_mean_sens_vs_full": {
+            "estimate": -1.8800000000000097,
+            "ci_low": -4.036746031746025,
+            "ci_high": -0.3910158730158772,
+            "n_boot": 9995
+          },
+          "loco_mean_small_sens": {
+            "estimate": 70.74285714285713,
+            "ci_low": 57.45132034632035,
+            "ci_high": 84.4226507936508,
+            "n_boot": 9934
+          },
+          "d_loco_mean_small_sens_vs_full": {
+            "estimate": -2.8761904761904873,
+            "ci_low": -6.693535714285724,
+            "ci_high": -0.5714285714285717,
+            "n_boot": 9934
+          },
+          "bacc": {
+            "estimate": 87.74427672955977,
+            "ci_low": 82.97236681801199,
+            "ci_high": 92.25765424515427,
+            "n_boot": 10000
+          },
+          "sens": {
+            "estimate": 80.52,
+            "ci_low": 70.85701058201059,
+            "ci_high": 89.62289179822872,
+            "n_boot": 10000
+          },
+          "d_sens_vs_full": {
+            "estimate": -1.8800000000000097,
+            "ci_low": -4.0,
+            "ci_high": -0.4081443688586474,
+            "n_boot": 10000
+          },
+          "spec": {
+            "estimate": 94.96855345911953,
+            "ci_low": 93.04075235109718,
+            "ci_high": 96.80012779552717,
+            "n_boot": 10000
+          },
+          "small_sens": {
+            "estimate": 70.48484848484848,
+            "ci_low": 57.6214656964657,
+            "ci_high": 83.3552534562212,
+            "n_boot": 10000
+          },
+          "d_small_vs_full": {
+            "estimate": -2.848484848484844,
+            "ci_low": -5.939393939393938,
+            "ci_high": -0.6451036866359275,
+            "n_boot": 10000
+          },
+          "micro_sens": 82.58823529411765,
+          "itc_sens": 57.62500000000001,
+          "macro_sens": 100.0,
+          "mean_prob_pos": 0.7854172598831356,
+          "mean_prob_neg": 0.08548348182578035,
+          "mean_prob_macro": 0.9639462386860567,
+          "mean_prob_micro": 0.8110959730198717,
+          "mean_prob_itc": 0.5684465871972497,
+          "mean_actual_retention": 0.7688857561354268,
+          "frac_ge1_lesion": 1.0
+        },
+        "100%": {
+          "auroc": {
+            "estimate": 90.0654088050304,
+            "ci_low": 85.02739080716906,
+            "ci_high": 94.73348305213622,
+            "n_boot": 10000
+          },
+          "d_auroc_vs_full": {
+            "estimate": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.0,
+            "n_boot": 10000
+          },
+          "loco_mean_auroc": {
+            "estimate": 90.41928401168266,
+            "ci_low": 84.77027914675722,
+            "ci_high": 95.88013696663441,
+            "n_boot": 9995
+          },
+          "d_loco_mean_auroc_vs_full": {
+            "estimate": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.0,
+            "n_boot": 9995
+          },
+          "loco_mean_sens": {
+            "estimate": 82.4,
+            "ci_low": 72.9291847041847,
+            "ci_high": 91.70675019425019,
+            "n_boot": 9995
+          },
+          "d_loco_mean_sens_vs_full": {
+            "estimate": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.0,
+            "n_boot": 9995
+          },
+          "loco_mean_small_sens": {
+            "estimate": 73.61904761904762,
+            "ci_low": 60.6718253968254,
+            "ci_high": 87.14285714285714,
+            "n_boot": 9934
+          },
+          "d_loco_mean_small_sens_vs_full": {
+            "estimate": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.0,
+            "n_boot": 9934
+          },
+          "bacc": {
+            "estimate": 88.68427672955977,
+            "ci_low": 84.02696624248853,
+            "ci_high": 93.08861178730824,
+            "n_boot": 10000
+          },
+          "sens": {
+            "estimate": 82.4,
+            "ci_low": 72.91597222222222,
+            "ci_high": 91.30434782608695,
+            "n_boot": 10000
+          },
+          "d_sens_vs_full": {
+            "estimate": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.0,
+            "n_boot": 10000
+          },
+          "spec": {
+            "estimate": 94.96855345911953,
+            "ci_low": 93.04075235109718,
+            "ci_high": 96.80012779552717,
+            "n_boot": 10000
+          },
+          "small_sens": {
+            "estimate": 73.33333333333333,
+            "ci_low": 60.000000000000014,
+            "ci_high": 86.00116279069766,
+            "n_boot": 10000
+          },
+          "d_small_vs_full": {
+            "estimate": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.0,
+            "n_boot": 10000
+          },
+          "micro_sens": 83.52941176470587,
+          "itc_sens": 62.5,
+          "macro_sens": 100.0,
+          "mean_prob_pos": 0.8036211836747824,
+          "mean_prob_neg": 0.08548348182578032,
+          "mean_prob_macro": 0.9639493570608252,
+          "mean_prob_micro": 0.82047383029233,
+          "mean_prob_itc": 0.6153665624209679,
+          "mean_actual_retention": 1.0,
+          "frac_ge1_lesion": 1.0
+        }
+      }
+    }
+  },
+  "with_replacement": {
+    "CAMELYON16": {
+      "n_slides": 128,
+      "n_annotated_pos": 48,
+      "n_neg": 80,
+      "stage_counts": {
+        "micro": 27,
+        "macro": 21
+      },
+      "n_slides_lesion_gt_benign": 2,
+      "wr_mean_cosine": 0.612940676510334,
+      "wr_mean_unique_ratio": 0.5002793986183863,
+      "wr_median_unique_ratio": 0.4956140350877193,
+      "wr_max_mult_max": 3419,
+      "wr_max_mult_median": 16.5,
+      "wor_mean_cosine": 0.5609373499949774,
+      "wor_mean_unique_ratio": 0.9636738537575678,
+      "wor_median_unique_ratio": 1.0,
+      "wor_max_mult_max": 9,
+      "wor_max_mult_median": 1.0,
+      "levels": {
+        "0%": {
+          "auroc": {
+            "estimate": 88.26041666666661,
+            "ci_low": 82.1145833333333,
+            "ci_high": 93.50013020833336,
+            "n_boot": 10000
+          },
+          "d_auroc_vs_full": {
+            "estimate": -11.578125000000071,
+            "ci_low": -17.713671875000003,
+            "ci_high": -6.359244791666696,
+            "n_boot": 10000
+          },
+          "bacc": {
+            "estimate": 69.58333333333333,
+            "ci_low": 63.125,
+            "ci_high": 76.04166666666667,
+            "n_boot": 10000
+          },
+          "sens": {
+            "estimate": 39.166666666666664,
+            "ci_low": 26.25,
+            "ci_high": 52.083333333333336,
+            "n_boot": 10000
+          },
+          "d_sens_vs_full": {
+            "estimate": -55.833333333333336,
+            "ci_low": -68.75,
+            "ci_high": -42.916666666666664,
+            "n_boot": 10000
+          },
+          "spec": {
+            "estimate": 100.0,
+            "ci_low": 100.0,
+            "ci_high": 100.0,
+            "n_boot": 10000
+          },
+          "small_sens": {
+            "estimate": 17.77777777777778,
+            "ci_low": 5.2933436532507745,
+            "ci_high": 32.30769230769231,
+            "n_boot": 10000
+          },
+          "d_small_vs_full": {
+            "estimate": -73.33333333333334,
+            "ci_low": -87.85714285714286,
+            "ci_high": -57.03535353535355,
+            "n_boot": 10000
+          },
+          "mean_prob_pos": 0.3940049267606809,
+          "mean_prob_neg": 0.020346862711012364,
+          "mean_prob_macro": 0.6541525574134928,
+          "mean_prob_micro": 0.1916678806973828,
+          "mean_actual_retention": 0.0,
+          "frac_ge1_lesion": 0.0
+        },
+        "10%": {
+          "auroc": {
+            "estimate": 96.0380208333334,
+            "ci_low": 92.74113281250001,
+            "ci_high": 98.51772135416667,
+            "n_boot": 10000
+          },
+          "d_auroc_vs_full": {
+            "estimate": -3.8005208333332803,
+            "ci_low": -7.075078124999958,
+            "ci_high": -1.355716145833343,
+            "n_boot": 10000
+          },
+          "bacc": {
+            "estimate": 87.27083333333334,
+            "ci_low": 81.79166666666667,
+            "ci_high": 92.375,
+            "n_boot": 10000
+          },
+          "sens": {
+            "estimate": 74.54166666666667,
+            "ci_low": 63.583333333333336,
+            "ci_high": 84.75000000000001,
+            "n_boot": 10000
+          },
+          "d_sens_vs_full": {
+            "estimate": -20.45833333333333,
+            "ci_low": -30.083333333333336,
+            "ci_high": -11.625,
+            "n_boot": 10000
+          },
+          "spec": {
+            "estimate": 100.0,
+            "ci_low": 100.0,
+            "ci_high": 100.0,
+            "n_boot": 10000
+          },
+          "small_sens": {
+            "estimate": 54.74074074074074,
+            "ci_low": 39.92857142857143,
+            "ci_high": 70.18262987012986,
+            "n_boot": 10000
+          },
+          "d_small_vs_full": {
+            "estimate": -36.370370370370374,
+            "ci_low": -50.400000000000006,
+            "ci_high": -22.615217391304355,
+            "n_boot": 10000
+          },
+          "mean_prob_pos": 0.7338734361397413,
+          "mean_prob_neg": 0.020346862711012364,
+          "mean_prob_macro": 0.9781574660255795,
+          "mean_prob_micro": 0.5438747462285337,
+          "mean_actual_retention": 0.09891357653209497,
+          "frac_ge1_lesion": 0.9583333333333334
+        },
+        "25%": {
+          "auroc": {
+            "estimate": 98.08593750000007,
+            "ci_low": 96.19369791666672,
+            "ci_high": 99.47710937500001,
+            "n_boot": 10000
+          },
+          "d_auroc_vs_full": {
+            "estimate": -1.7526041666666146,
+            "ci_low": -3.601067708333257,
+            "ci_high": -0.4031119791666695,
+            "n_boot": 10000
+          },
+          "bacc": {
+            "estimate": 92.47916666666666,
+            "ci_low": 88.27083333333333,
+            "ci_high": 96.29166666666666,
+            "n_boot": 10000
+          },
+          "sens": {
+            "estimate": 84.95833333333333,
+            "ci_low": 76.54166666666666,
+            "ci_high": 92.58333333333333,
+            "n_boot": 10000
+          },
+          "d_sens_vs_full": {
+            "estimate": -10.041666666666671,
+            "ci_low": -16.166666666666657,
+            "ci_high": -4.75,
+            "n_boot": 10000
+          },
+          "spec": {
+            "estimate": 100.0,
+            "ci_low": 100.0,
+            "ci_high": 100.0,
+            "n_boot": 10000
+          },
+          "small_sens": {
+            "estimate": 73.25925925925925,
+            "ci_low": 60.31570723684211,
+            "ci_high": 85.70370370370371,
+            "n_boot": 10000
+          },
+          "d_small_vs_full": {
+            "estimate": -17.851851851851862,
+            "ci_low": -27.429064039408868,
+            "ci_high": -9.040000000000006,
+            "n_boot": 10000
+          },
+          "mean_prob_pos": 0.833417084380053,
+          "mean_prob_neg": 0.020346862711012364,
+          "mean_prob_macro": 0.9782337539536612,
+          "mean_prob_micro": 0.7207818969339131,
+          "mean_actual_retention": 0.24570502929646382,
+          "frac_ge1_lesion": 1.0
+        },
+        "50%": {
+          "auroc": {
+            "estimate": 99.2989583333336,
+            "ci_low": 98.48020833333338,
+            "ci_high": 99.89532552083334,
+            "n_boot": 10000
+          },
+          "d_auroc_vs_full": {
+            "estimate": -0.5395833333330842,
+            "ci_low": -1.2588671875000117,
+            "ci_high": -0.04010416666666572,
+            "n_boot": 10000
+          },
+          "bacc": {
+            "estimate": 95.52083333333334,
+            "ci_low": 91.97916666666667,
+            "ci_high": 98.47916666666666,
+            "n_boot": 10000
+          },
+          "sens": {
+            "estimate": 91.04166666666667,
+            "ci_low": 83.95833333333334,
+            "ci_high": 96.95833333333333,
+            "n_boot": 10000
+          },
+          "d_sens_vs_full": {
+            "estimate": -3.9583333333333286,
+            "ci_low": -7.041666666666643,
+            "ci_high": -1.375,
+            "n_boot": 10000
+          },
+          "spec": {
+            "estimate": 100.0,
+            "ci_low": 100.0,
+            "ci_high": 100.0,
+            "n_boot": 10000
+          },
+          "small_sens": {
+            "estimate": 84.07407407407409,
+            "ci_low": 72.07685185185184,
+            "ci_high": 94.14285714285714,
+            "n_boot": 10000
+          },
+          "d_small_vs_full": {
+            "estimate": -7.037037037037024,
+            "ci_low": -12.00161290322582,
+            "ci_high": -2.5833333333333144,
+            "n_boot": 10000
+          },
+          "mean_prob_pos": 0.8913305085074777,
+          "mean_prob_neg": 0.020346862711012364,
+          "mean_prob_macro": 0.978248349144345,
+          "mean_prob_micro": 0.8237277435676919,
+          "mean_actual_retention": 0.49591296324385487,
+          "frac_ge1_lesion": 1.0
+        },
+        "75%": {
+          "auroc": {
+            "estimate": 99.68177083333349,
+            "ci_low": 99.14891927083339,
+            "ci_high": 99.9984375,
+            "n_boot": 10000
+          },
+          "d_auroc_vs_full": {
+            "estimate": -0.15677083333319786,
+            "ci_low": -0.5166796874999974,
+            "ci_high": 0.0,
+            "n_boot": 10000
+          },
+          "bacc": {
+            "estimate": 96.875,
+            "ci_low": 93.47916666666666,
+            "ci_high": 99.58333333333334,
+            "n_boot": 10000
+          },
+          "sens": {
+            "estimate": 93.75000000000001,
+            "ci_low": 86.95833333333333,
+            "ci_high": 99.16666666666667,
+            "n_boot": 10000
+          },
+          "d_sens_vs_full": {
+            "estimate": -1.2499999999999858,
+            "ci_low": -2.875,
+            "ci_high": 0.0,
+            "n_boot": 10000
+          },
+          "spec": {
+            "estimate": 100.0,
+            "ci_low": 100.0,
+            "ci_high": 100.0,
+            "n_boot": 10000
+          },
+          "small_sens": {
+            "estimate": 88.88888888888887,
+            "ci_low": 77.12,
+            "ci_high": 98.33333333333333,
+            "n_boot": 10000
+          },
+          "d_small_vs_full": {
+            "estimate": -2.2222222222222427,
+            "ci_low": -5.0,
+            "ci_high": 0.0,
+            "n_boot": 10000
+          },
+          "mean_prob_pos": 0.9181860364763997,
+          "mean_prob_neg": 0.020346862711012364,
+          "mean_prob_macro": 0.9782511520385742,
+          "mean_prob_micro": 0.8714687243724862,
+          "mean_actual_retention": 0.7542949707035362,
+          "frac_ge1_lesion": 1.0
+        },
+        "100%": {
+          "auroc": {
+            "estimate": 99.83854166666669,
+            "ci_low": 99.40104166666667,
+            "ci_high": 100.0,
+            "n_boot": 10000
+          },
+          "d_auroc_vs_full": {
+            "estimate": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.0,
+            "n_boot": 10000
+          },
+          "bacc": {
+            "estimate": 97.5,
+            "ci_low": 94.375,
+            "ci_high": 100.0,
+            "n_boot": 10000
+          },
+          "sens": {
+            "estimate": 95.0,
+            "ci_low": 88.75,
+            "ci_high": 100.0,
+            "n_boot": 10000
+          },
+          "d_sens_vs_full": {
+            "estimate": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.0,
+            "n_boot": 10000
+          },
+          "spec": {
+            "estimate": 100.0,
+            "ci_low": 100.0,
+            "ci_high": 100.0,
+            "n_boot": 10000
+          },
+          "small_sens": {
+            "estimate": 91.11111111111111,
+            "ci_low": 80.0,
+            "ci_high": 100.0,
+            "n_boot": 10000
+          },
+          "d_small_vs_full": {
+            "estimate": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.0,
+            "n_boot": 10000
+          },
+          "mean_prob_pos": 0.9310434471582995,
+          "mean_prob_neg": 0.020346862711012364,
+          "mean_prob_macro": 0.9782506573767888,
+          "mean_prob_micro": 0.8943267280994741,
+          "mean_actual_retention": 1.0,
+          "frac_ge1_lesion": 1.0
+        }
+      }
+    },
+    "CAMELYON17": {
+      "n_slides": 368,
+      "n_annotated_pos": 50,
+      "n_neg": 318,
+      "stage_counts": {
+        "micro": 17,
+        "macro": 17,
+        "itc": 16
+      },
+      "n_slides_lesion_gt_benign": 1,
+      "wr_mean_cosine": 0.6116064095497131,
+      "wr_mean_unique_ratio": 0.6478312651667943,
+      "wr_median_unique_ratio": 0.75,
+      "wr_max_mult_max": 4417,
+      "wr_max_mult_median": 3.0,
+      "wor_mean_cosine": 0.5907200676202774,
+      "wor_mean_unique_ratio": 0.9875435736677116,
+      "wor_median_unique_ratio": 1.0,
+      "wor_max_mult_max": 3,
+      "wor_max_mult_median": 1.0,
+      "levels": {
+        "0%": {
+          "auroc": {
+            "estimate": 59.739622641513165,
+            "ci_low": 53.147338486677576,
+            "ci_high": 66.1529792721285,
+            "n_boot": 10000
+          },
+          "d_auroc_vs_full": {
+            "estimate": -30.325786163517236,
+            "ci_low": -37.245615692941385,
+            "ci_high": -23.910968692165852,
+            "n_boot": 10000
+          },
+          "loco_mean_auroc": {
+            "estimate": 60.16432876389674,
+            "ci_low": 51.858547997325736,
+            "ci_high": 68.01531076172871,
+            "n_boot": 9995
+          },
+          "d_loco_mean_auroc_vs_full": {
+            "estimate": -30.254955247785922,
+            "ci_low": -38.506004855790856,
+            "ci_high": -23.37083723158645,
+            "n_boot": 9995
+          },
+          "loco_mean_sens": {
+            "estimate": 24.8,
+            "ci_low": 14.408760683760685,
+            "ci_high": 35.51812049062049,
+            "n_boot": 9995
+          },
+          "d_loco_mean_sens_vs_full": {
+            "estimate": -57.60000000000001,
+            "ci_low": -70.34011655011655,
+            "ci_high": -46.10863636363638,
+            "n_boot": 9995
+          },
+          "loco_mean_small_sens": {
+            "estimate": 15.333333333333334,
+            "ci_low": 5.643116883116884,
+            "ci_high": 26.79706349206347,
+            "n_boot": 9934
+          },
+          "d_loco_mean_small_sens_vs_full": {
+            "estimate": -58.285714285714285,
+            "ci_low": -73.86357142857143,
+            "ci_high": -45.06261183261185,
+            "n_boot": 9934
+          },
+          "bacc": {
+            "estimate": 59.88427672955977,
+            "ci_low": 54.92144582564325,
+            "ci_high": 64.98262558776767,
+            "n_boot": 10000
+          },
+          "sens": {
+            "estimate": 24.800000000000004,
+            "ci_low": 14.883720930232558,
+            "ci_high": 35.09433962264151,
+            "n_boot": 10000
+          },
+          "d_sens_vs_full": {
+            "estimate": -57.6,
+            "ci_low": -69.41176470588235,
+            "ci_high": -45.90842245989303,
+            "n_boot": 10000
+          },
+          "spec": {
+            "estimate": 94.96855345911953,
+            "ci_low": 93.04075235109718,
+            "ci_high": 96.80012779552717,
+            "n_boot": 10000
+          },
+          "small_sens": {
+            "estimate": 15.757575757575758,
+            "ci_low": 6.4,
+            "ci_high": 26.363636363636363,
+            "n_boot": 10000
+          },
+          "d_small_vs_full": {
+            "estimate": -57.57575757575757,
+            "ci_low": -71.61290322580645,
+            "ci_high": -44.0,
+            "n_boot": 10000
+          },
+          "micro_sens": 20.0,
+          "itc_sens": 11.249999999999998,
+          "macro_sens": 42.35294117647059,
+          "mean_prob_pos": 0.26433316832408305,
+          "mean_prob_neg": 0.08548348182578032,
+          "mean_prob_macro": 0.42698686957797577,
+          "mean_prob_micro": 0.22360560090883685,
+          "mean_prob_itc": 0.13478665112052107,
+          "mean_actual_retention": 0.0,
+          "frac_ge1_lesion": 0.0
+        },
+        "10%": {
+          "auroc": {
+            "estimate": 78.98566037735755,
+            "ci_low": 72.11057802545697,
+            "ci_high": 85.4738903972411,
+            "n_boot": 10000
+          },
+          "d_auroc_vs_full": {
+            "estimate": -11.079748427672854,
+            "ci_low": -16.262353441112673,
+            "ci_high": -6.625125232124795,
+            "n_boot": 10000
+          },
+          "loco_mean_auroc": {
+            "estimate": 77.61541498963625,
+            "ci_low": 68.94853985819157,
+            "ci_high": 85.58556532835502,
+            "n_boot": 9995
+          },
+          "d_loco_mean_auroc_vs_full": {
+            "estimate": -12.803869022046413,
+            "ci_low": -19.316775508346257,
+            "ci_high": -7.554974982635213,
+            "n_boot": 9995
+          },
+          "loco_mean_sens": {
+            "estimate": 61.959999999999994,
+            "ci_low": 49.14375541125541,
+            "ci_high": 74.3172435897436,
+            "n_boot": 9995
+          },
+          "d_loco_mean_sens_vs_full": {
+            "estimate": -20.440000000000012,
+            "ci_low": -30.411666666666658,
+            "ci_high": -12.469975024975023,
+            "n_boot": 9995
+          },
+          "loco_mean_small_sens": {
+            "estimate": 42.304761904761904,
+            "ci_low": 27.341277777777776,
+            "ci_high": 58.06891197691195,
+            "n_boot": 9934
+          },
+          "d_loco_mean_small_sens_vs_full": {
+            "estimate": -31.314285714285717,
+            "ci_low": -45.93314285714286,
+            "ci_high": -20.301547619047632,
+            "n_boot": 9934
+          },
+          "bacc": {
+            "estimate": 78.46427672955977,
+            "ci_low": 72.19346619742058,
+            "ci_high": 84.35801310266534,
+            "n_boot": 10000
+          },
+          "sens": {
+            "estimate": 61.959999999999994,
+            "ci_low": 49.191431857389304,
+            "ci_high": 73.78723404255317,
+            "n_boot": 10000
+          },
+          "d_sens_vs_full": {
+            "estimate": -20.440000000000012,
+            "ci_low": -30.083522727272708,
+            "ci_high": -12.384558823529387,
+            "n_boot": 10000
+          },
+          "spec": {
+            "estimate": 94.96855345911953,
+            "ci_low": 93.04075235109718,
+            "ci_high": 96.80012779552717,
+            "n_boot": 10000
+          },
+          "small_sens": {
+            "estimate": 42.363636363636374,
+            "ci_low": 28.856403940886704,
+            "ci_high": 56.71484962406014,
+            "n_boot": 10000
+          },
+          "d_small_vs_full": {
+            "estimate": -30.969696969696955,
+            "ci_low": -43.476242236024845,
+            "ci_high": -20.0,
+            "n_boot": 10000
+          },
+          "micro_sens": 62.0,
+          "itc_sens": 21.500000000000004,
+          "macro_sens": 100.0,
+          "mean_prob_pos": 0.6104773707386106,
+          "mean_prob_neg": 0.08548348182578035,
+          "mean_prob_macro": 0.9637958939636455,
+          "mean_prob_micro": 0.614601889983477,
+          "mean_prob_itc": 0.23069413811434059,
+          "mean_actual_retention": 0.08260749389214618,
+          "frac_ge1_lesion": 0.82
+        },
+        "25%": {
+          "auroc": {
+            "estimate": 83.76088050314344,
+            "ci_low": 77.87307971655818,
+            "ci_high": 89.28282479501873,
+            "n_boot": 10000
+          },
+          "d_auroc_vs_full": {
+            "estimate": -6.304528301886961,
+            "ci_low": -9.975753962296945,
+            "ci_high": -3.3345265051328994,
+            "n_boot": 10000
+          },
+          "loco_mean_auroc": {
+            "estimate": 83.11826031656298,
+            "ci_low": 76.01563103532087,
+            "ci_high": 89.77283990375228,
+            "n_boot": 9995
+          },
+          "d_loco_mean_auroc_vs_full": {
+            "estimate": -7.301023695119682,
+            "ci_low": -11.629103296142274,
+            "ci_high": -3.848201504744417,
+            "n_boot": 9995
+          },
+          "loco_mean_sens": {
+            "estimate": 71.0,
+            "ci_low": 59.77538772338772,
+            "ci_high": 81.66747252747253,
+            "n_boot": 9995
+          },
+          "d_loco_mean_sens_vs_full": {
+            "estimate": -11.400000000000006,
+            "ci_low": -18.86257359307359,
+            "ci_high": -5.68399611499612,
+            "n_boot": 9995
+          },
+          "loco_mean_small_sens": {
+            "estimate": 56.32380952380953,
+            "ci_low": 41.667896103896105,
+            "ci_high": 71.2340476190476,
+            "n_boot": 9934
+          },
+          "d_loco_mean_small_sens_vs_full": {
+            "estimate": -17.29523809523809,
+            "ci_low": -29.17138095238095,
+            "ci_high": -8.81853571428571,
+            "n_boot": 9934
+          },
+          "bacc": {
+            "estimate": 82.98427672955975,
+            "ci_low": 77.39050007936115,
+            "ci_high": 88.1125921110609,
+            "n_boot": 10000
+          },
+          "sens": {
+            "estimate": 70.99999999999999,
+            "ci_low": 59.92152941176471,
+            "ci_high": 81.38784383318544,
+            "n_boot": 10000
+          },
+          "d_sens_vs_full": {
+            "estimate": -11.40000000000002,
+            "ci_low": -18.47396331738438,
+            "ci_high": -5.764705882352955,
+            "n_boot": 10000
+          },
+          "spec": {
+            "estimate": 94.96855345911953,
+            "ci_low": 93.04075235109718,
+            "ci_high": 96.80012779552717,
+            "n_boot": 10000
+          },
+          "small_sens": {
+            "estimate": 56.06060606060606,
+            "ci_low": 42.31969230769231,
+            "ci_high": 70.0,
+            "n_boot": 10000
+          },
+          "d_small_vs_full": {
+            "estimate": -17.272727272727266,
+            "ci_low": -27.001000000000012,
+            "ci_high": -9.103134796238244,
+            "n_boot": 10000
+          },
+          "micro_sens": 74.58823529411764,
+          "itc_sens": 36.375,
+          "macro_sens": 100.0,
+          "mean_prob_pos": 0.6943042507164181,
+          "mean_prob_neg": 0.08548348182578035,
+          "mean_prob_macro": 0.9639000171773574,
+          "mean_prob_micro": 0.7285510554241347,
+          "mean_prob_itc": 0.3714715188497211,
+          "mean_actual_retention": 0.2311142438645733,
+          "frac_ge1_lesion": 0.92
+        },
+        "50%": {
+          "auroc": {
+            "estimate": 87.27962264150867,
+            "ci_low": 81.99797159679608,
+            "ci_high": 92.23821977789333,
+            "n_boot": 10000
+          },
+          "d_auroc_vs_full": {
+            "estimate": -2.7857861635217347,
+            "ci_low": -4.606574622163155,
+            "ci_high": -1.3219853765313854,
+            "n_boot": 10000
+          },
+          "loco_mean_auroc": {
+            "estimate": 87.20515856887125,
+            "ci_low": 80.92008527912186,
+            "ci_high": 93.28221177371869,
+            "n_boot": 9995
+          },
+          "d_loco_mean_auroc_vs_full": {
+            "estimate": -3.214125442811408,
+            "ci_low": -5.496964323026017,
+            "ci_high": -1.3631402911200319,
+            "n_boot": 9995
+          },
+          "loco_mean_sens": {
+            "estimate": 77.68,
+            "ci_low": 67.63281468531468,
+            "ci_high": 87.4997802197802,
+            "n_boot": 9995
+          },
+          "d_loco_mean_sens_vs_full": {
+            "estimate": -4.719999999999999,
+            "ci_low": -8.495122655122643,
+            "ci_high": -1.9140659340659423,
+            "n_boot": 9995
+          },
+          "loco_mean_small_sens": {
+            "estimate": 66.37142857142857,
+            "ci_low": 52.58454761904762,
+            "ci_high": 80.62480086580085,
+            "n_boot": 9934
+          },
+          "d_loco_mean_small_sens_vs_full": {
+            "estimate": -7.247619047619054,
+            "ci_low": -13.582972222222216,
+            "ci_high": -2.8776774891774988,
+            "n_boot": 9934
+          },
+          "bacc": {
+            "estimate": 86.32427672955977,
+            "ci_low": 81.37592034722725,
+            "ci_high": 91.00040704614541,
+            "n_boot": 10000
+          },
+          "sens": {
+            "estimate": 77.68,
+            "ci_low": 67.52625313283208,
+            "ci_high": 87.0213260761999,
+            "n_boot": 10000
+          },
+          "d_sens_vs_full": {
+            "estimate": -4.719999999999999,
+            "ci_low": -8.296335697399535,
+            "ci_high": -1.923039215686258,
+            "n_boot": 10000
+          },
+          "spec": {
+            "estimate": 94.96855345911953,
+            "ci_low": 93.04075235109718,
+            "ci_high": 96.80012779552717,
+            "n_boot": 10000
+          },
+          "small_sens": {
+            "estimate": 66.18181818181817,
+            "ci_low": 52.75658783783785,
+            "ci_high": 79.42857142857143,
+            "n_boot": 10000
+          },
+          "d_small_vs_full": {
+            "estimate": -7.151515151515156,
+            "ci_low": -12.285978835978842,
+            "ci_high": -3.083333333333343,
+            "n_boot": 10000
+          },
+          "micro_sens": 80.47058823529412,
+          "itc_sens": 51.0,
+          "macro_sens": 100.0,
+          "mean_prob_pos": 0.7561785183645785,
+          "mean_prob_neg": 0.08548348182578035,
+          "mean_prob_macro": 0.9639417561362772,
+          "mean_prob_micro": 0.7838338371223825,
+          "mean_prob_itc": 0.5060463020519819,
+          "mean_actual_retention": 0.49517717236719866,
+          "frac_ge1_lesion": 0.98
+        },
+        "75%": {
+          "auroc": {
+            "estimate": 89.0543396226398,
+            "ci_low": 84.02199492020569,
+            "ci_high": 93.7999070051684,
+            "n_boot": 10000
+          },
+          "d_auroc_vs_full": {
+            "estimate": -1.0110691823905995,
+            "ci_low": -2.0199291323233632,
+            "ci_high": -0.2967359322258969,
+            "n_boot": 10000
+          },
+          "loco_mean_auroc": {
+            "estimate": 89.08436416996418,
+            "ci_low": 83.27071287386623,
+            "ci_high": 94.72071796247411,
+            "n_boot": 9995
+          },
+          "d_loco_mean_auroc_vs_full": {
+            "estimate": -1.334919841718488,
+            "ci_low": -2.7817391000391845,
+            "ci_high": -0.3129007664913723,
+            "n_boot": 9995
+          },
+          "loco_mean_sens": {
+            "estimate": 80.52,
+            "ci_low": 70.97089826839826,
+            "ci_high": 89.9879090909091,
+            "n_boot": 9995
+          },
+          "d_loco_mean_sens_vs_full": {
+            "estimate": -1.8800000000000097,
+            "ci_low": -4.036746031746025,
+            "ci_high": -0.3910158730158772,
+            "n_boot": 9995
+          },
+          "loco_mean_small_sens": {
+            "estimate": 70.74285714285713,
+            "ci_low": 57.45132034632035,
+            "ci_high": 84.4226507936508,
+            "n_boot": 9934
+          },
+          "d_loco_mean_small_sens_vs_full": {
+            "estimate": -2.8761904761904873,
+            "ci_low": -6.693535714285724,
+            "ci_high": -0.5714285714285717,
+            "n_boot": 9934
+          },
+          "bacc": {
+            "estimate": 87.74427672955977,
+            "ci_low": 82.97236681801199,
+            "ci_high": 92.25765424515427,
+            "n_boot": 10000
+          },
+          "sens": {
+            "estimate": 80.52,
+            "ci_low": 70.85701058201059,
+            "ci_high": 89.62289179822872,
+            "n_boot": 10000
+          },
+          "d_sens_vs_full": {
+            "estimate": -1.8800000000000097,
+            "ci_low": -4.0,
+            "ci_high": -0.4081443688586474,
+            "n_boot": 10000
+          },
+          "spec": {
+            "estimate": 94.96855345911953,
+            "ci_low": 93.04075235109718,
+            "ci_high": 96.80012779552717,
+            "n_boot": 10000
+          },
+          "small_sens": {
+            "estimate": 70.48484848484848,
+            "ci_low": 57.6214656964657,
+            "ci_high": 83.3552534562212,
+            "n_boot": 10000
+          },
+          "d_small_vs_full": {
+            "estimate": -2.848484848484844,
+            "ci_low": -5.939393939393938,
+            "ci_high": -0.6451036866359275,
+            "n_boot": 10000
+          },
+          "micro_sens": 82.58823529411765,
+          "itc_sens": 57.62500000000001,
+          "macro_sens": 100.0,
+          "mean_prob_pos": 0.7854064562395214,
+          "mean_prob_neg": 0.08548348182578035,
+          "mean_prob_macro": 0.9639449225453769,
+          "mean_prob_micro": 0.8110687471093501,
+          "mean_prob_itc": 0.5684431517403572,
+          "mean_actual_retention": 0.7688857561354268,
+          "frac_ge1_lesion": 1.0
+        },
+        "100%": {
+          "auroc": {
+            "estimate": 90.0654088050304,
+            "ci_low": 85.02739080716906,
+            "ci_high": 94.73348305213622,
+            "n_boot": 10000
+          },
+          "d_auroc_vs_full": {
+            "estimate": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.0,
+            "n_boot": 10000
+          },
+          "loco_mean_auroc": {
+            "estimate": 90.41928401168266,
+            "ci_low": 84.77027914675722,
+            "ci_high": 95.88013696663441,
+            "n_boot": 9995
+          },
+          "d_loco_mean_auroc_vs_full": {
+            "estimate": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.0,
+            "n_boot": 9995
+          },
+          "loco_mean_sens": {
+            "estimate": 82.4,
+            "ci_low": 72.9291847041847,
+            "ci_high": 91.70675019425019,
+            "n_boot": 9995
+          },
+          "d_loco_mean_sens_vs_full": {
+            "estimate": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.0,
+            "n_boot": 9995
+          },
+          "loco_mean_small_sens": {
+            "estimate": 73.61904761904762,
+            "ci_low": 60.6718253968254,
+            "ci_high": 87.14285714285714,
+            "n_boot": 9934
+          },
+          "d_loco_mean_small_sens_vs_full": {
+            "estimate": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.0,
+            "n_boot": 9934
+          },
+          "bacc": {
+            "estimate": 88.68427672955977,
+            "ci_low": 84.02696624248853,
+            "ci_high": 93.08861178730824,
+            "n_boot": 10000
+          },
+          "sens": {
+            "estimate": 82.4,
+            "ci_low": 72.91597222222222,
+            "ci_high": 91.30434782608695,
+            "n_boot": 10000
+          },
+          "d_sens_vs_full": {
+            "estimate": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.0,
+            "n_boot": 10000
+          },
+          "spec": {
+            "estimate": 94.96855345911953,
+            "ci_low": 93.04075235109718,
+            "ci_high": 96.80012779552717,
+            "n_boot": 10000
+          },
+          "small_sens": {
+            "estimate": 73.33333333333333,
+            "ci_low": 60.000000000000014,
+            "ci_high": 86.00116279069766,
+            "n_boot": 10000
+          },
+          "d_small_vs_full": {
+            "estimate": 0.0,
+            "ci_low": 0.0,
+            "ci_high": 0.0,
+            "n_boot": 10000
+          },
+          "micro_sens": 83.52941176470587,
+          "itc_sens": 62.5,
+          "macro_sens": 100.0,
+          "mean_prob_pos": 0.8036211836747824,
+          "mean_prob_neg": 0.08548348182578032,
+          "mean_prob_macro": 0.9639493570608252,
+          "mean_prob_micro": 0.82047383029233,
+          "mean_prob_itc": 0.6153665624209679,
+          "mean_actual_retention": 1.0,
+          "frac_ge1_lesion": 1.0
+        }
+      }
+    }
+  }
+}

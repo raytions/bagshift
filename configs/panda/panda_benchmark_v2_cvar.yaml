@@ -1,0 +1,6 @@
+extends: panda_v2_cvar.yaml
+train:
+  epochs: 1
+output:
+  checkpoint_dir: artifacts/checkpoints/benchmark_panda_v2_cvar
+  log_dir: artifacts/logs/benchmark_panda_v2_cvar

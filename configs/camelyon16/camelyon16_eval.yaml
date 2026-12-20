@@ -1,0 +1,17 @@
+seed: 3407
+paths:
+  feature_dir: ${BAGSHIFT_DATA_ROOT:-./data}/CAMELYON/CAMELYON16_features_bagshift/features
+  test_csv: ${BAGSHIFT_DATA_ROOT:-./data}/CAMELYON/CAMELYON16_features_bagshift/splits/test.csv
+data:
+  max_instances: 100000
+  reference_seed: 1129
+  selector_seed: 2718
+batch_size: 1
+num_workers: 4
+policies:
+  - {name: full}
+  - {name: random_keep, keep_fraction: 0.75}
+  - {name: random_keep, keep_fraction: 0.5}
+  - {name: random_budget, budget: 128}
+  - {name: spatial_window, budget: 128}
+output: artifacts/results/camelyon16/placeholder.json

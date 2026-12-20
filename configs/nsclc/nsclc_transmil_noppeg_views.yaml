@@ -1,0 +1,6 @@
+extends: nsclc_transmil_views.yaml
+strong_model:
+  use_ppeg: false
+output:
+  checkpoint_dir: artifacts/checkpoints/nsclc_transmil_noppeg_views_ref512
+  log_dir: artifacts/logs/nsclc_transmil_noppeg_views_ref512

@@ -1,0 +1,4 @@
+extends: panda_eval_strong.yaml
+paths:
+  test_csv: splits/panda/val_0.csv
+output: artifacts/results/panda/validation_placeholder.json

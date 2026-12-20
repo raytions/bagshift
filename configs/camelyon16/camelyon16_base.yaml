@@ -1,0 +1,42 @@
+seed: 3407
+paths:
+  feature_dir: ${BAGSHIFT_DATA_ROOT:-./data}/CAMELYON/CAMELYON16_features_bagshift/features
+  train_csv: ${BAGSHIFT_DATA_ROOT:-./data}/CAMELYON/CAMELYON16_features_bagshift/splits/train.csv
+  val_csv: ${BAGSHIFT_DATA_ROOT:-./data}/CAMELYON/CAMELYON16_features_bagshift/splits/val.csv
+  test_csv: ${BAGSHIFT_DATA_ROOT:-./data}/CAMELYON/CAMELYON16_features_bagshift/splits/test.csv
+data:
+  # Effectively uncapped for CAMELYON16; the feature audit verifies the maximum.
+  max_instances: 100000
+  reference_seed: 1129
+model:
+  visual_dim: 1536
+  hidden_dim: 256
+  embedding_dim: 128
+  attention_dim: 128
+  num_classes: 2
+  dropout: 0.1
+policy:
+  views:
+    full: {name: full}
+loss:
+  clean_weight: 1.0
+  mean_policy_weight: 0.0
+  worst_policy_weight: 0.0
+  student_consistency_weight: 0.0
+  consistency_temperature: 1.0
+  cvar_weight: 0.0
+  cvar_tail_fraction: 0.25
+  ema_consistency_weight: 0.0
+  ema_decay: 0.99
+  ema_temperature: 1.0
+train:
+  epochs: 20
+  batch_size: 1
+  num_workers: 4
+  learning_rate: 0.0001
+  weight_decay: 0.0001
+  grad_clip_norm: 5.0
+  device: cuda
+output:
+  checkpoint_dir: artifacts/checkpoints/camelyon16_reference
+  log_dir: artifacts/logs/camelyon16_reference

@@ -1,0 +1,9 @@
+# MIL-Dropout baseline on the reference-only CAMELYON16 protocol.
+extends: camelyon16_base.yaml
+instance_masking:
+  name: mi_dropout
+  topk: 3    # authors' abmil.py default
+  kernel: 4  # G, authors' abmil.py default
+output:
+  checkpoint_dir: artifacts/checkpoints/camelyon16_midropout
+  log_dir: artifacts/logs/camelyon16_midropout

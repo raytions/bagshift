@@ -1,0 +1,11 @@
+# MHIM-MIL baseline on the reference-only CAMELYON16 protocol.
+extends: camelyon16_base.yaml
+instance_masking:
+  name: mhim
+  high_fraction: 0.10
+  high_mask_fraction: 0.5
+  consistency_weight: 0.5
+  init_checkpoint: artifacts/checkpoints/camelyon16_reference_s{seed}/best.pt
+output:
+  checkpoint_dir: artifacts/checkpoints/camelyon16_mhim
+  log_dir: artifacts/logs/camelyon16_mhim

@@ -1,0 +1,10 @@
+extends: nsclc_attention.yaml
+policy:
+  view_a: {name: random_keep, min_keep: 0.5, max_keep: 1.0}
+  view_b: {name: random_keep, min_keep: 0.25, max_keep: 0.75}
+loss:
+  consistency_weight: 0.2
+  worst_policy_weight: 0.5
+output:
+  checkpoint_dir: artifacts/checkpoints/nsclc_core_ref512
+  log_dir: artifacts/logs/nsclc_core_ref512

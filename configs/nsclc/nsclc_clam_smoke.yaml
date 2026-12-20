@@ -1,0 +1,5 @@
+extends: nsclc_clam.yaml
+train: {epochs: 1, num_workers: 0}
+output:
+  checkpoint_dir: artifacts/checkpoints/smoke_nsclc_clam
+  log_dir: artifacts/logs/smoke_nsclc_clam

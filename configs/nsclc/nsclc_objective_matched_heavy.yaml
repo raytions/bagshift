@@ -1,0 +1,7 @@
+extends: nsclc_objective_matched.yaml
+loss:
+  mean_policy_weight: 1.0
+  worst_policy_weight: 0.0
+output:
+  checkpoint_dir: artifacts/checkpoints/nsclc_objective_matched_heavy
+  log_dir: artifacts/logs/nsclc_objective_matched_heavy

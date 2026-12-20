@@ -1,0 +1,5 @@
+extends: nsclc_dsmil.yaml
+seed: 2027
+output:
+  checkpoint_dir: artifacts/checkpoints/nsclc_dsmil_ref512_s2027
+  log_dir: artifacts/logs/nsclc_dsmil_ref512_s2027

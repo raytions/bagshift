@@ -1,0 +1,36 @@
+\multicolumn{9}{l}{\emph{Panel A: 50 unified Round-6 C17 ABMIL checkpoints vs.\ legacy checkpoints across 11 conditions}} \\
+Condition & Legacy AUROC & Unified AUROC & $\Delta$AUROC & $p_{\mathrm{Holm}}$ & Legacy Sens. & Unified Sens. & Legacy ECE & Unified ECE \\
+\midrule
+Full bag (ref.) & $95.33$ & $95.26$ & $-0.08$ & $1.00$ & $90.19$ & $91.06$ & $0.0602$ & $0.0651$ \\
+CLAM100 & $95.52$ & $95.38$ & $-0.14$ & $1.00$ & $90.29$ & $91.15$ & $0.0533$ & $0.0569$ \\
+Keep largest (K1) & $87.07$ & $87.78$ & $+0.71$ & $0.56$ & $74.48$ & $75.23$ & $0.1000$ & $0.1011$ \\
+M1 cap-512 (1 draw) & $87.50$ & $87.53$ & $+0.03$ & $1.00$ & $77.05$ & $77.48$ & $0.0935$ & $0.0953$ \\
+M1 cap-2048 (1 draw) & $92.59$ & $92.40$ & $-0.19$ & $1.00$ & $85.77$ & $86.38$ & $0.0689$ & $0.0746$ \\
+M1 cap-512 (10-draw Mean) & $93.65$ & $93.37$ & $-0.28$ & $1.00$ & $75.31$ & $76.38$ & $0.0907$ & $0.0916$ \\
+M1 cap-512 (10-draw Max) & $94.67$ & $94.56$ & $-0.11$ & $1.00$ & $90.12$ & $90.36$ & $0.0834$ & $0.0955$ \\
+M1 cap-512 (10-draw Noisy-OR) & $93.72$ & $93.31$ & $-0.41$ & $1.00$ & $90.98$ & $92.22$ & $0.2024$ & $0.2396$ \\
+M1 k-center 512 & $96.00$ & $95.55$ & $-0.46$ & $0.87$ & $92.04$ & $92.48$ & $0.0948$ & $0.1040$ \\
+M2 dyn-512 $\to$ full & $94.98$ & $95.10$ & $+0.11$ & $1.00$ & $88.14$ & $89.13$ & $0.1032$ & $0.1079$ \\
+M2 dyn-512 $\to$ 512 & $88.67$ & $88.13$ & $-0.55$ & $0.56$ & $78.15$ & $78.65$ & $0.1092$ & $0.1023$ \\
+\midrule\addlinespace[3pt]
+\multicolumn{9}{l}{\emph{Panel B: Three-architecture $2\times 2$ training$\times$inference factorial table \& DiD interaction on CAMELYON17 LOCO}} \\
+Arch.\ / Cell or DiD & AUROC & BAcc & Sens. & Spec. & Small (95) & Micro (59) & ECE & Brier \\
+\midrule
+ABMIL (Unified R6): Full@512 & $87.53$ & $86.06$ & $77.48$ & $94.63$ & $56.30$ & $78.09$ & $0.0953$ & $0.1077$ \\
+\quad Full@Full & $95.26$ & $91.84$ & $91.06$ & $92.63$ & $82.87$ & $93.10$ & $0.0651$ & $0.0701$ \\
+\quad Dyn512@512 & $88.13$ & $84.91$ & $78.65$ & $91.16$ & $58.79$ & $79.37$ & $0.1023$ & $0.1118$ \\
+\quad Dyn512@Full & $95.10$ & $89.97$ & $89.13$ & $90.81$ & $79.08$ & $89.88$ & $0.1079$ & $0.0823$ \\
+\quad DiD interaction (95\% CI) & \begin{tabular}[c]{@{}r@{}}$-0.76$\\[-1.5pt]{\fontsize{5.6}{6.2}\selectfont[$-1.61$, $+0.06$]}\end{tabular} & \begin{tabular}[c]{@{}r@{}}$-0.72$\\[-1.5pt]{\fontsize{5.6}{6.2}\selectfont[$-1.92$, $+0.25$]}\end{tabular} & \begin{tabular}[c]{@{}r@{}}$-3.10$\\[-1.5pt]{\fontsize{5.6}{6.2}\selectfont[$-5.04$, $-1.66$]}\end{tabular} & \begin{tabular}[c]{@{}r@{}}$\mathbf{+1.66}$\\[-1.5pt]{\fontsize{5.6}{6.2}\selectfont[$+0.56$, $+2.81$]}\end{tabular} & \begin{tabular}[c]{@{}r@{}}$\mathbf{-6.28}$\\[-1.5pt]{\fontsize{5.6}{6.2}\selectfont[$-10.81$, $-3.44$]}\end{tabular} & \begin{tabular}[c]{@{}r@{}}$-4.50$\\[-1.5pt]{\fontsize{5.6}{6.2}\selectfont[$-17.54$, $-0.38$]}\end{tabular} & \begin{tabular}[c]{@{}r@{}}$\mathbf{+0.0359}$\\[-1.5pt]{\fontsize{5.6}{6.2}\selectfont[$+0.0168$, $+0.0407$]}\end{tabular} & \begin{tabular}[c]{@{}r@{}}$+0.0081$\\[-1.5pt]{\fontsize{5.6}{6.2}\selectfont[$-0.0002$, $+0.0164$]}\end{tabular} \\
+\midrule
+TransMIL: Full@512 & $87.91$ & $86.81$ & $76.76$ & $96.87$ & $54.91$ & $77.76$ & $0.1016$ & $0.1005$ \\
+\quad Full@Full & $95.42$ & $93.52$ & $91.06$ & $95.97$ & $83.11$ & $93.68$ & $0.0585$ & $0.0542$ \\
+\quad Dyn512@512 & $89.30$ & $85.17$ & $79.27$ & $91.08$ & $59.33$ & $80.10$ & $0.1239$ & $0.1232$ \\
+\quad Dyn512@Full & $95.20$ & $88.79$ & $91.01$ & $86.56$ & $83.79$ & $94.51$ & $0.1180$ & $0.1068$ \\
+\quad DiD interaction (95\% CI) & \begin{tabular}[c]{@{}r@{}}$-1.61$\\[-1.5pt]{\fontsize{5.6}{6.2}\selectfont[$-3.23$, $+0.33$]}\end{tabular} & \begin{tabular}[c]{@{}r@{}}$\mathbf{-3.09}$\\[-1.5pt]{\fontsize{5.6}{6.2}\selectfont[$-4.19$, $-1.99$]}\end{tabular} & \begin{tabular}[c]{@{}r@{}}$-2.56$\\[-1.5pt]{\fontsize{5.6}{6.2}\selectfont[$-4.13$, $-1.07$]}\end{tabular} & \begin{tabular}[c]{@{}r@{}}$\mathbf{-3.61}$\\[-1.5pt]{\fontsize{5.6}{6.2}\selectfont[$-5.13$, $-2.09$]}\end{tabular} & \begin{tabular}[c]{@{}r@{}}$\mathbf{-3.74}$\\[-1.5pt]{\fontsize{5.6}{6.2}\selectfont[$-6.57$, $-1.03$]}\end{tabular} & \begin{tabular}[c]{@{}r@{}}$-1.50$\\[-1.5pt]{\fontsize{5.6}{6.2}\selectfont[$-5.36$, $+2.94$]}\end{tabular} & \begin{tabular}[c]{@{}r@{}}$\mathbf{+0.0372}$\\[-1.5pt]{\fontsize{5.6}{6.2}\selectfont[$+0.0271$, $+0.0471$]}\end{tabular} & \begin{tabular}[c]{@{}r@{}}$\mathbf{+0.0299}$\\[-1.5pt]{\fontsize{5.6}{6.2}\selectfont[$+0.0207$, $+0.0392$]}\end{tabular} \\
+\midrule
+DSMIL (\texttt{bag\_only}): Full@512 & $87.32$ & $86.52$ & $75.81$ & $97.24$ & $53.51$ & $75.50$ & $0.1045$ & $0.1020$ \\
+\quad Full@Full & $95.84$ & $92.39$ & $91.49$ & $93.29$ & $83.55$ & $92.18$ & $0.0700$ & $0.0633$ \\
+\quad Dyn512@512 & $88.99$ & $83.90$ & $79.79$ & $88.01$ & $61.09$ & $81.09$ & $0.1294$ & $0.1259$ \\
+\quad Dyn512@Full & $96.83$ & $87.44$ & $93.93$ & $80.95$ & $88.65$ & $95.70$ & $0.1405$ & $0.1132$ \\
+\quad DiD interaction (95\% CI) & \begin{tabular}[c]{@{}r@{}}$-0.67$\\[-1.5pt]{\fontsize{5.6}{6.2}\selectfont[$-2.02$, $+0.82$]}\end{tabular} & \begin{tabular}[c]{@{}r@{}}$\mathbf{-2.32}$\\[-1.5pt]{\fontsize{5.6}{6.2}\selectfont[$-3.40$, $-1.22$]}\end{tabular} & \begin{tabular}[c]{@{}r@{}}$-1.55$\\[-1.5pt]{\fontsize{5.6}{6.2}\selectfont[$-2.86$, $-0.18$]}\end{tabular} & \begin{tabular}[c]{@{}r@{}}$\mathbf{-3.10}$\\[-1.5pt]{\fontsize{5.6}{6.2}\selectfont[$-4.86$, $-1.33$]}\end{tabular} & \begin{tabular}[c]{@{}r@{}}$-2.48$\\[-1.5pt]{\fontsize{5.6}{6.2}\selectfont[$-5.08$, $+0.65$]}\end{tabular} & \begin{tabular}[c]{@{}r@{}}$-2.06$\\[-1.5pt]{\fontsize{5.6}{6.2}\selectfont[$-5.07$, $+1.63$]}\end{tabular} & \begin{tabular}[c]{@{}r@{}}$\mathbf{+0.0456}$\\[-1.5pt]{\fontsize{5.6}{6.2}\selectfont[$+0.0323$, $+0.0580$]}\end{tabular} & \begin{tabular}[c]{@{}r@{}}$\mathbf{+0.0260}$\\[-1.5pt]{\fontsize{5.6}{6.2}\selectfont[$+0.0171$, $+0.0351$]}\end{tabular} \\
+\midrule\multicolumn{9}{l}{\footnotesize Note: Overall \texttt{Sens.}\ DiD is not part of the primary 3-architecture Holm family and is therefore unbolded.} \\

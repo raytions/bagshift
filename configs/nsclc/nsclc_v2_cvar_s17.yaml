@@ -1,0 +1,5 @@
+extends: nsclc_v2_cvar.yaml
+seed: 17
+output:
+  checkpoint_dir: artifacts/checkpoints/nsclc_v2_cvar_ref512_s17
+  log_dir: artifacts/logs/nsclc_v2_cvar_ref512_s17

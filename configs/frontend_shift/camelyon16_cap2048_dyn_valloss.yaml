@@ -1,0 +1,10 @@
+# Patho-Bench matched cap-2048: per-epoch dynamic random 2048-patch training resampling with val_loss tie-breaking.
+extends: ../camelyon16/camelyon16_reference_valloss.yaml
+data:
+  max_instances: 100000
+policy:
+  views:
+    full: {name: random_budget, budget: 2048}
+output:
+  checkpoint_dir: artifacts/checkpoints/c16_valloss_cap2048_dyn
+  log_dir: artifacts/logs/c16_valloss_cap2048_dyn

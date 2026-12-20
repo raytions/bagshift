@@ -1,0 +1,16 @@
+extends: nsclc_data.yaml
+data:
+  max_instances: 512
+batch_size: 32
+num_workers: 4
+cohorts:
+  - {name: tcga_internal, csv: ${BAGSHIFT_DATA_ROOT:-./data}/NSCLC/features_bagshift/test.csv}
+  - {name: cptac_external, csv: ${BAGSHIFT_DATA_ROOT:-./data}/NSCLC/features_bagshift/external.csv}
+policies:
+  - {name: full}
+  - {name: random_keep, keep_fraction: 0.75}
+  - {name: random_keep, keep_fraction: 0.5}
+  - {name: random_budget, budget: 128}
+  - {name: spatial_window, budget: 128}
+  - {name: top_attention_drop, drop_fraction: 0.5}
+output: artifacts/results/nsclc_placeholder.json

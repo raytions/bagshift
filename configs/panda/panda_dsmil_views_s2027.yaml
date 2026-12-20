@@ -1,0 +1,5 @@
+extends: panda_dsmil_views.yaml
+seed: 2027
+output:
+  checkpoint_dir: artifacts/checkpoints/panda_dsmil_views_s2027
+  log_dir: artifacts/logs/panda_dsmil_views_s2027

@@ -1,0 +1,23 @@
+extends: nsclc_attention.yaml
+policy:
+  views:
+    full: {name: full}
+    random: {name: random_keep, min_keep: 0.5, max_keep: 1.0}
+    budget: {name: random_budget, budget: 128}
+    spatial: {name: spatial_window, budget: 128}
+environment:
+  type: tcga_tss_balanced_groups
+  num_groups: 4
+loss:
+  clean_weight: 1.0
+  mean_policy_weight: 0.5
+  cvar_weight: 0.0
+  cvar_tail_fraction: 0.25
+  ema_consistency_weight: 0.0
+  ema_decay: 0.99
+  ema_temperature: 1.0
+train:
+  batch_size: 8
+output:
+  checkpoint_dir: artifacts/checkpoints/nsclc_v2_views_ref512
+  log_dir: artifacts/logs/nsclc_v2_views_ref512

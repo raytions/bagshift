@@ -1,0 +1,65 @@
+\multicolumn{7}{l}{\emph{Panel A1: CAMELYON16 ($n{=}128$) goodness-of-fit across 20 $(b, K)$ grid points (dev-calibrated vs.\ conditional FPR)}} \\
+Analytical model (CAMELYON16) & $R^2$ (20) & MAE (20) & $r$ (20) & Scope / input & & \\
+\midrule
+Remark 1: Mean AUROC (dev-calibrated) & $0.8061$ & $0.786$ & $0.9896$ & Out-of-sample dev & --- & --- \\
+Remark 1: Mean AUROC (zero-parameter) & $0.7894$ & $0.647$ & $0.9939$ & Zero-param. rank & --- & --- \\
+Remark 1: Mean AUROC (full-anchored) & $0.7599$ & $0.667$ & $0.9905$ & Full-bag upper bound & --- & --- \\
+Corollary 1: Mean Sens.@0.5 (full-anchored) & $0.5590$ & $7.538$ & $0.9860$ & Full-bag upper bound & --- & --- \\
+Corollary 2a: Max FPR (heterogeneous) & $0.9444$ & $0.027$ & $0.9820$ & Cond.\ from $K{=}1$ & --- & --- \\
+Corollary 2b: Noisy-OR mean neg.\ prob. & $1.0000$ & $0.000$ & $1.0000$ & Cond.\ from $K{=}1$ & --- & --- \\
+Corollary 2b: Noisy-OR FPR (mean-field) & $0.8933$ & $0.090$ & $0.9565$ & Cond.\ from $K{=}1$ & --- & --- \\
+\midrule\addlinespace[3pt]
+\multicolumn{7}{l}{\emph{Panel A2: Unified R6 CAMELYON17 LOCO ($n{=}368$) separating strict fold-isolated OOC, conditional $K$-extrapolation ($K{\ge}2$), and full-anchored}} \\
+Regime \& analytical model (C17 LOCO) & $R^2$ (20) & MAE (20) & $r$ (20) & $R^2$ ($K{\ge}2$, 16) & MAE ($K{\ge}2$) & $r$ ($K{\ge}2$) \\
+\midrule
+Regime (i) Fold-iso.\ OOC: Mean AUROC (dev) & $-3.0097$ & $9.65$ & $0.9923$ & $-5.6642$ & $9.91$ & $0.9870$ \\
+Regime (i) Fold-iso.\ OOC: Mean Sens.@0.5 (dev) & $-0.0808$ & $11.28$ & $0.9754$ & $0.0713$ & $10.55$ & $0.9765$ \\
+Regime (i) Fold-iso.\ OOC: Max FPR (heterog.) & $-2.6689$ & $5.50$ & $0.9450$ & $-5.0167$ & $5.99$ & $0.9125$ \\
+Regime (i) Fold-iso.\ OOC: Noisy-OR mean neg. & $0.9172$ & $0.0510$ & $0.9992$ & $0.8869$ & $0.0549$ & $0.9993$ \\
+Regime (i) Fold-iso.\ OOC: Noisy-OR FPR (MF) & $0.9045$ & $5.84$ & $0.9991$ & $0.8949$ & $6.24$ & $0.9992$ \\
+Regime (ii) Cond.\ $K$-extrap.: Max FPR (heterog.) & $0.9474$ & $0.43$ & $0.9937$ & $0.9064$ & $0.54$ & $0.9905$ \\
+Regime (ii) Cond.\ $K$-extrap.: Noisy-OR mean neg. & $0.9997$ & $0.0020$ & $1.0000$ & $0.9996$ & $0.0025$ & $0.9999$ \\
+Regime (ii) Cond.\ $K$-extrap.: Noisy-OR FPR (MF) & $0.9987$ & $0.58$ & $0.9994$ & $0.9989$ & $0.52$ & $0.9995$ \\
+Regime (iii) Full-anchored: Mean AUROC (fold-iso.\ neg.) & $-0.9353$ & $7.31$ & $0.9728$ & $-1.4876$ & $6.86$ & $0.9627$ \\
+Regime (iii) Full-anchored: Mean AUROC (pooled neg.) & $-2.2759$ & $8.34$ & $0.9744$ & $-3.3604$ & $7.69$ & $0.9641$ \\
+Regime (iii) Full-anchored: Mean Sens.@0.5 & $0.4933$ & $7.70$ & $0.9498$ & $0.4788$ & $7.89$ & $0.9417$ \\
+\midrule\addlinespace[3pt]
+\multicolumn{7}{l}{\emph{Panel B: Corollary 1 sub-threshold sensitivity@0.5 collapse ($q_i(b) < q^*(0.5)$) vs.\ overall AUROC}} \\
+Cohort / Budget & Sub $K{=}1$ & Sub $K{=}10$ & Sub $K{=}20$ & Pred.\ $K{=}1/10$ & AUROC $K{=}1$ & AUROC $K{=}10$ \\
+\midrule
+C16 $b{=}128$ ($n_{\mathrm{sub}}{=}14$) & $12.9$ & $0.0$ & $0.0$ & $24.9$ / $7.5$ & $90.13$ & $98.86$ \\
+C16 $b{=}512$ ($n_{\mathrm{sub}}{=}6$) & $26.7$ & $8.3$ & $10.0$ & $40.5$ / $22.1$ & $95.76$ & $99.73$ \\
+C16 $b{=}1000$ ($n_{\mathrm{sub}}{=}2$) & $31.0$ & $25.0$ & $0.0$ & $46.2$ / $28.7$ & $97.39$ & $99.80$ \\
+C17 $b{=}128$ ($n_{\mathrm{sub}}{=}26$) & $11.2$ & $2.7$ & $1.5$ & $21.8$ / $6.1$ & $71.41$ & $83.37$ \\
+C17 $b{=}512$ ($n_{\mathrm{sub}}{=}12$) & $11.4$ & $4.2$ & $3.3$ & $33.5$ / $17.6$ & $79.08$ & $86.52$ \\
+C17 $b{=}1000$ ($n_{\mathrm{sub}}{=}6$) & $14.3$ & $6.7$ & $6.7$ & $34.0$ / $14.6$ & $83.01$ & $88.92$ \\
+C17 $b{=}2048$ ($n_{\mathrm{sub}}{=}2$) & $0.0$ & $0.0$ & $0.0$ & $37.2$ / $26.5$ & $86.04$ & $89.09$ \\
+\midrule\addlinespace[3pt]
+\multicolumn{7}{l}{\emph{Panel C: Corollary 2 FPR inflation at $b{=}512$ across $K\in\{1,2,5,10,20\}$ (C17 shows Fold-iso.\ OOC / Cond.\ $K$-extrap.)}} \\
+Setting ($b{=}512$) & Emp.\ AUROC & Pred.\ AUROC & Emp.\ Max FPR & Pred.\ Max FPR & Emp.\ OR FPR & Pred.\ OR FPR \\
+\midrule
+C16 $b{=}512, K{=}1$ & $95.76$ & $94.03$ & $0.20$ & $0.20$ & $0.20$ & $0.00$ \\
+C16 $b{=}512, K{=}2$ & $97.33$ & $97.08$ & $0.38$ & $0.35$ & $0.38$ & $0.25$ \\
+C16 $b{=}512, K{=}5$ & $99.23$ & $99.21$ & $0.56$ & $0.59$ & $0.56$ & $0.75$ \\
+C16 $b{=}512, K{=}10$ & $99.73$ & $99.68$ & $0.75$ & $0.71$ & $0.75$ & $0.75$ \\
+C16 $b{=}512, K{=}20$ & $99.73$ & $99.81$ & $0.75$ & $0.75$ & $1.25$ & $1.25$ \\
+C17 $b{=}512, K{=}1$ & $79.08$ & $87.76$ & $5.24$ & $1.82$ / $5.24$ & $5.24$ & $0.66$ / $4.34$ \\
+C17 $b{=}512, K{=}2$ & $82.19$ & $92.60$ & $7.06$ & $2.81$ / $6.92$ & $7.32$ & $1.73$ / $6.29$ \\
+C17 $b{=}512, K{=}5$ & $85.42$ & $96.45$ & $9.98$ & $4.71$ / $9.49$ & $10.99$ & $6.08$ / $11.64$ \\
+C17 $b{=}512, K{=}10$ & $86.52$ & $97.82$ & $12.20$ & $6.27$ / $11.41$ & $31.10$ & $24.66$ / $31.95$ \\
+C17 $b{=}512, K{=}20$ & $87.72$ & $98.41$ & $13.96$ & $7.48$ / $12.87$ & $56.67$ & $50.36$ / $56.67$ \\
+\midrule\addlinespace[3pt]
+\multicolumn{7}{l}{\emph{Panel D: Hit-multiplicity dilution at $b{=}512$ (10 draws $\times$ XML positives: C16 Round 6 vs.\ C17 Unified R6)}} \\
+Hit stratum ($k$ / $\sum$TF) & C16 $n$ & C16 $\bar{\hat{y}}$ & C16 Sens.@0.5 & C17 $n$ & C17 $\bar{\hat{y}}$ & C17 Sens.@0.5 \\
+\midrule
+$k{=}0$ tumor patches & $43$ & $0.0582$ & $4.7\%$ & $118$ & $0.0780$ & $0.8\%$ \\
+$k{=}1$ tumor patch & $50$ & $0.3214$ & $30.0\%$ & $82$ & $0.3269$ & $28.0\%$ \\
+$k{=}2$ tumor patches & $33$ & $0.4497$ & $42.4\%$ & $34$ & $0.5024$ & $50.0\%$ \\
+$k\in\{3,4,5\}$ tumor patches & $66$ & $0.7970$ & $81.8\%$ & $53$ & $0.8052$ & $83.0\%$ \\
+$k\ge 6$ tumor patches & $288$ & $0.9741$ & $99.7\%$ & $213$ & $0.9560$ & $99.5\%$ \\
+\midrule
+C16 $\sum\text{TF}=0$ & $43$ & $0.0582$ & $4.7\%$ & --- & --- & --- \\
+C16 $0<\sum\text{TF}\le 0.5$ & $75$ & $0.2629$ & $24.0\%$ & --- & --- & --- \\
+C16 $0.5<\sum\text{TF}\le 1.5$ & $51$ & $0.8099$ & $82.4\%$ & --- & --- & --- \\
+C16 $1.5<\sum\text{TF}\le 3.0$ & $45$ & $0.9777$ & $100.0\%$ & --- & --- & --- \\
+C16 $\sum\text{TF}>10.0$ & $192$ & $0.9782$ & $100.0\%$ & --- & --- & --- \\

@@ -1,0 +1,6 @@
+extends: panda_loo_spatial_views.yaml
+loss:
+  cvar_weight: 0.5
+output:
+  checkpoint_dir: artifacts/checkpoints/panda_loo_spatial_cvar
+  log_dir: artifacts/logs/panda_loo_spatial_cvar

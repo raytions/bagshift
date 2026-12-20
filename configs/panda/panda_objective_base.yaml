@@ -1,0 +1,20 @@
+extends: panda_attention.yaml
+policy:
+  views:
+    full: {name: full}
+loss:
+  clean_weight: 1.0
+  mean_policy_weight: 0.5
+  worst_policy_weight: 0.0
+  student_consistency_weight: 0.0
+  consistency_temperature: 1.0
+  cvar_weight: 0.0
+  cvar_tail_fraction: 0.25
+  ema_consistency_weight: 0.0
+  ema_decay: 0.99
+  ema_temperature: 1.0
+train:
+  batch_size: 8
+output:
+  checkpoint_dir: artifacts/checkpoints/panda_objective_base
+  log_dir: artifacts/logs/panda_objective_base

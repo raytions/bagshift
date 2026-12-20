@@ -1,0 +1,7 @@
+extends: panda_eval.yaml
+policies:
+  - {name: full}
+  - {name: random_budget, budget: 128}
+  - {name: spatial_window, budget: 128}
+  - {name: stripe_window, budget: 128}
+output: artifacts/results/panda/stressor_placeholder.json

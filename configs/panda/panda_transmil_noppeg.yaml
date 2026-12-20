@@ -1,0 +1,6 @@
+extends: panda_transmil.yaml
+strong_model:
+  use_ppeg: false
+output:
+  checkpoint_dir: artifacts/checkpoints/panda_transmil_noppeg
+  log_dir: artifacts/logs/panda_transmil_noppeg

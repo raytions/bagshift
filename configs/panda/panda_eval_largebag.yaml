@@ -1,0 +1,8 @@
+extends: panda_eval.yaml
+data:
+  max_instances: 4096
+batch_size: 2
+policies:
+  - {name: full}
+  - {name: random_budget, budget: 128}
+  - {name: spatial_window, budget: 128}

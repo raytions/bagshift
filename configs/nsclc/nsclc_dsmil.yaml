@@ -1,0 +1,14 @@
+extends: nsclc_attention.yaml
+benchmark: nsclc
+architecture: dsmil
+strong_model:
+  visual_dim: 1536
+  hidden_dim: 512
+  embedding_dim: 128
+  query_dim: 128
+  num_classes: 2
+  dropout: 0.0
+strong_loss: {bag_weight: 0.5}
+output:
+  checkpoint_dir: artifacts/checkpoints/nsclc_dsmil_ref512
+  log_dir: artifacts/logs/nsclc_dsmil_ref512

@@ -1,0 +1,7 @@
+extends: panda_clam_worst.yaml
+train:
+  epochs: 1
+  batch_size: 8
+output:
+  checkpoint_dir: artifacts/checkpoints/smoke_panda_clam_worst
+  log_dir: artifacts/logs/smoke_panda_clam_worst

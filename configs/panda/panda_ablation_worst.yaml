@@ -1,0 +1,4 @@
+extends: panda_core.yaml
+output:
+  checkpoint_dir: artifacts/checkpoints/panda_ablation_worst
+  log_dir: artifacts/logs/panda_ablation_worst

@@ -1,0 +1,35 @@
+extends: nsclc_data.yaml
+paths:
+  train_csv: ${BAGSHIFT_DATA_ROOT:-./data}/NSCLC/features_bagshift/train.csv
+  val_csv: ${BAGSHIFT_DATA_ROOT:-./data}/NSCLC/features_bagshift/val.csv
+  test_csv: ${BAGSHIFT_DATA_ROOT:-./data}/NSCLC/features_bagshift/test.csv
+  external_csv: ${BAGSHIFT_DATA_ROOT:-./data}/NSCLC/features_bagshift/external.csv
+data:
+  max_instances: 512
+model:
+  visual_dim: 1536
+  hidden_dim: 256
+  embedding_dim: 128
+  attention_dim: 128
+  num_classes: 2
+  dropout: 0.1
+policy:
+  view_a: {name: full}
+  view_b: {name: full}
+loss:
+  consistency_weight: 0.0
+  worst_policy_weight: 0.0
+  provider_adversary_weight: 0.0
+  count_adversary_weight: 0.0
+  grl_scale: 1.0
+train:
+  epochs: 20
+  batch_size: 16
+  num_workers: 4
+  learning_rate: 0.0001
+  weight_decay: 0.0001
+  grad_clip_norm: 5.0
+  device: cuda
+output:
+  checkpoint_dir: artifacts/checkpoints/nsclc_attention_ref512
+  log_dir: artifacts/logs/nsclc_attention_ref512

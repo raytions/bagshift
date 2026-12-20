@@ -1,0 +1,12 @@
+extends: camelyon17_loco1_reference.yaml
+policy:
+  views:
+    full: {name: full}
+    random: {name: random_keep, min_keep: 0.5, max_keep: 1.0}
+    budget: {name: random_budget, budget: 128}
+    spatial: {name: spatial_window, budget: 128}
+loss:
+  mean_policy_weight: 1.0
+output:
+  checkpoint_dir: artifacts/checkpoints/camelyon17_loco1_matched
+  log_dir: artifacts/logs/camelyon17_loco1_matched

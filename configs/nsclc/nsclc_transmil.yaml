@@ -1,0 +1,17 @@
+extends: nsclc_attention.yaml
+benchmark: nsclc
+architecture: transmil
+strong_model:
+  visual_dim: 1536
+  hidden_dim: 512
+  embedding_dim: 128
+  num_classes: 2
+  heads: 8
+  num_landmarks: 256
+  dropout: 0.1
+strong_loss: {bag_weight: 1.0}
+train:
+  batch_size: 8
+output:
+  checkpoint_dir: artifacts/checkpoints/nsclc_transmil_ref512
+  log_dir: artifacts/logs/nsclc_transmil_ref512

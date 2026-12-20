@@ -1,0 +1,5 @@
+extends: panda_v2_cvar.yaml
+seed: 17
+output:
+  checkpoint_dir: artifacts/checkpoints/panda_v2_cvar_s17
+  log_dir: artifacts/logs/panda_v2_cvar_s17

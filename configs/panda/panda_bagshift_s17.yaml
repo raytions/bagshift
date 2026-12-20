@@ -1,0 +1,5 @@
+extends: panda_bagshift.yaml
+seed: 17
+output:
+  checkpoint_dir: artifacts/checkpoints/panda_bagshift_s17
+  log_dir: artifacts/logs/panda_bagshift_s17

@@ -1,0 +1,8 @@
+extends: camelyon17_base.yaml
+paths:
+  train_csv: ${BAGSHIFT_DATA_ROOT:-./data}/CAMELYON17/features_bagshift/splits/loco_center2/train.csv
+  val_csv: ${BAGSHIFT_DATA_ROOT:-./data}/CAMELYON17/features_bagshift/splits/loco_center2/val.csv
+  test_csv: ${BAGSHIFT_DATA_ROOT:-./data}/CAMELYON17/features_bagshift/splits/loco_center2/test.csv
+output:
+  checkpoint_dir: artifacts/checkpoints/camelyon17_loco2_reference
+  log_dir: artifacts/logs/camelyon17_loco2_reference

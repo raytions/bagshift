@@ -1,0 +1,7 @@
+extends: panda_objective_matched.yaml
+loss:
+  student_consistency_weight: 0.2
+  consistency_temperature: 1.0
+output:
+  checkpoint_dir: artifacts/checkpoints/panda_objective_kl
+  log_dir: artifacts/logs/panda_objective_kl

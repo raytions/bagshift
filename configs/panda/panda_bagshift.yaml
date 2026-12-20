@@ -1,0 +1,13 @@
+extends: panda_attention.yaml
+policy:
+  view_a: {name: random_keep, min_keep: 0.5, max_keep: 1.0}
+  view_b: {name: random_keep, min_keep: 0.25, max_keep: 0.75}
+loss:
+  consistency_weight: 0.2
+  worst_policy_weight: 0.5
+  provider_adversary_weight: 0.0
+  count_adversary_weight: 0.02
+output:
+  checkpoint_dir: artifacts/checkpoints/panda_bagshift
+  log_dir: artifacts/logs/panda_bagshift
+

@@ -1,0 +1,6 @@
+extends: panda_eval.yaml
+data:
+  max_instances: 4096
+batch_size: 8
+policies:
+  - {name: full}

@@ -1,0 +1,5 @@
+# CAMELYON17 leave-one-center-out (frozen: same model/training as CAMELYON16; folds from
+# bagshift.camelyon.prepare --camelyon17). Fold files override paths/output only.
+extends: ../camelyon16/camelyon16_base.yaml
+paths:
+  feature_dir: ${BAGSHIFT_DATA_ROOT:-./data}/CAMELYON17/features_bagshift/features

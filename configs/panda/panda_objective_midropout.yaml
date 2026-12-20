@@ -1,0 +1,9 @@
+# MIL-Dropout baseline: reference-only objective + drop top-attention instances and their neighbours.
+extends: panda_objective_full.yaml
+instance_masking:
+  name: mi_dropout
+  topk: 3    # authors' abmil.py default
+  kernel: 4  # G, authors' abmil.py default
+output:
+  checkpoint_dir: artifacts/checkpoints/panda_objective_midropout
+  log_dir: artifacts/logs/panda_objective_midropout

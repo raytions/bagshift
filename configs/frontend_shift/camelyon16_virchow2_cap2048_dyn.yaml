@@ -1,0 +1,10 @@
+# Patho-Bench matched cap-2048 on CAMELYON16 Virchow2: per-epoch dynamic random 2048-patch training resampling.
+extends: ../camelyon16/camelyon16_virchow2_base.yaml
+data:
+  max_instances: 100000
+policy:
+  views:
+    full: {name: random_budget, budget: 2048}
+output:
+  checkpoint_dir: artifacts/checkpoints/frontend_c16_virchow2_cap2048_dyn
+  log_dir: artifacts/logs/frontend_c16_virchow2_cap2048_dyn

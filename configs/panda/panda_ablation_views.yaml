@@ -1,0 +1,8 @@
+extends: panda_bagshift.yaml
+loss:
+  consistency_weight: 0.0
+  worst_policy_weight: 0.0
+  count_adversary_weight: 0.0
+output:
+  checkpoint_dir: artifacts/checkpoints/panda_ablation_views
+  log_dir: artifacts/logs/panda_ablation_views

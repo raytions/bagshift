@@ -1,0 +1,7 @@
+extends: nsclc_eval.yaml
+policies:
+  - {name: full}
+  - {name: random_keep, keep_fraction: 0.75}
+  - {name: random_keep, keep_fraction: 0.5}
+  - {name: random_budget, budget: 128}
+  - {name: spatial_window, budget: 128}

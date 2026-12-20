@@ -1,0 +1,6 @@
+extends: nsclc_objective_matched.yaml
+loss:
+  worst_policy_weight: 0.5
+output:
+  checkpoint_dir: artifacts/checkpoints/nsclc_objective_worst
+  log_dir: artifacts/logs/nsclc_objective_worst

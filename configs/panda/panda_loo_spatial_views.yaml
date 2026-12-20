@@ -1,0 +1,19 @@
+extends: panda_attention.yaml
+policy:
+  views:
+    full: {name: full}
+    random: {name: random_keep, min_keep: 0.5, max_keep: 1.0}
+    budget: {name: random_budget, budget: 128}
+loss:
+  clean_weight: 1.0
+  mean_policy_weight: 0.5
+  cvar_weight: 0.0
+  cvar_tail_fraction: 0.25
+  ema_consistency_weight: 0.0
+  ema_decay: 0.99
+  ema_temperature: 1.0
+train:
+  batch_size: 8
+output:
+  checkpoint_dir: artifacts/checkpoints/panda_loo_spatial_views
+  log_dir: artifacts/logs/panda_loo_spatial_views

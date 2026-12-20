@@ -1,0 +1,9 @@
+extends: ../camelyon16/camelyon16_dsmil.yaml
+paths:
+  feature_dir: ${BAGSHIFT_DATA_ROOT:-./data}/CAMELYON17/features_bagshift/features
+  train_csv: ${BAGSHIFT_DATA_ROOT:-./data}/CAMELYON17/features_bagshift/splits/loco_center4/train.csv
+  val_csv: ${BAGSHIFT_DATA_ROOT:-./data}/CAMELYON17/features_bagshift/splits/loco_center4/val.csv
+  test_csv: ${BAGSHIFT_DATA_ROOT:-./data}/CAMELYON17/features_bagshift/splits/loco_center4/test.csv
+output:
+  checkpoint_dir: ${BAGSHIFT_ARTIFACT_ROOT:-artifacts/coverage_selectors_arch}/checkpoints/camelyon17_loco4_dsmil
+  log_dir: ${BAGSHIFT_ARTIFACT_ROOT:-artifacts/coverage_selectors_arch}/logs/camelyon17_loco4_dsmil

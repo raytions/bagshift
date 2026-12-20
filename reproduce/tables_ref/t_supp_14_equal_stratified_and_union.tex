@@ -1,0 +1,49 @@
+\multicolumn{7}{l}{\emph{Panel A: Equal-allocation stratified samplers vs.\ dispersed baseline (10 draws $\times$ 5 seeds; Holm-bolded $\Delta$)}} \\
+Cohort / Sampler & QWK / AUC & $\Delta$Primary & BAcc & $\Delta$BAcc & HG / Micro & $\Delta$Sens. \\
+\midrule
+PANDA ($b{=}128$): Dispersed (ref.) & $92.67$ & --- & $71.40$ & --- & $90.39$ & --- \\
+\quad Spatial stratified (prop.) & $93.08$ & $+0.40$ & $71.86$ & $+0.47$ & $90.62$ & $+0.23$ \\
+\quad Spatial equal-grid & $92.44$ & $-0.24$ & $71.04$ & $-0.36$ & $89.85$ & $-0.54$ \\
+\quad Component equal-stratified & $92.32$ & $-0.36$ & $70.91$ & $-0.48$ & $90.11$ & $-0.28$ \\
+\quad Feature k-center & $91.29$ & $\mathbf{-1.39}$ & $68.55$ & $\mathbf{-2.84}$ & $93.33$ & $\mathbf{+2.94}$ \\
+\midrule
+C16 ($b{=}128$): Dispersed (ref.) & $91.02$ & --- & $81.23$ & --- & $33.41$ & --- \\
+\quad Spatial stratified (prop.) & $91.26$ & $+0.24$ & $83.15$ & $+1.92$ & $39.33$ & $+5.93$ \\
+\quad Spatial equal-grid & $90.92$ & $-0.10$ & $80.14$ & $-1.10$ & $30.30$ & $-3.11$ \\
+\quad Component equal-stratified & $83.33$ & $\mathbf{-7.69}$ & $71.00$ & $\mathbf{-10.23}$ & $11.85$ & $\mathbf{-21.56}$ \\
+\quad Feature k-center & $99.70$ & $\mathbf{+8.68}$ & $97.65$ & $\mathbf{+16.42}$ & $94.52$ & $\mathbf{+61.11}$ \\
+\midrule
+C16 ($b{=}512$): Dispersed (ref.) & $95.83$ & --- & $89.42$ & --- & $61.63$ & --- \\
+\quad Spatial stratified (prop.) & $95.75$ & $-0.07$ & $89.02$ & $-0.39$ & $60.30$ & $-1.33$ \\
+\quad Spatial equal-grid & $95.56$ & $-0.26$ & $88.72$ & $-0.70$ & $59.56$ & $-2.07$ \\
+\quad Component equal-stratified & $93.38$ & $-2.45$ & $82.69$ & $\mathbf{-6.72}$ & $40.52$ & $\mathbf{-21.11}$ \\
+\quad Feature k-center & $99.83$ & $\mathbf{+4.01}$ & $97.31$ & $\mathbf{+7.90}$ & $90.89$ & $\mathbf{+29.26}$ \\
+\midrule\addlinespace[3pt]
+\multicolumn{7}{l}{\emph{Panel B: Union-before-MIL ($K{=}5$ views) on PANDA (QWK) and C16 (AUROC / BAcc)}} \\
+Cohort / Arch. & Late Avg. & Union & Union$-$Avg. & Union$-$Rand. & & \\
+\midrule
+PANDA ABMIL (5 seeds) & $85.52$ & $93.25$ & $+7.72$ {\tiny[$+5.89$, $+9.68$]} & $-0.71$ & --- & --- \\
+PANDA CLAM-SB (3) & $74.96$ & $92.08$ & $+17.11$ {\tiny[$+14.14$, $+20.15$]} & $-1.25$ & --- & --- \\
+PANDA DSMIL (3) & $76.95$ & $92.19$ & $+15.24$ {\tiny[$+12.69$, $+17.93$]} & $-1.93$ & --- & --- \\
+PANDA TransMIL (3) & $78.40$ & $92.06$ & $+13.67$ {\tiny[$+11.33$, $+16.22$]} & $-1.38$ & --- & --- \\
+C16 ABMIL Union (AUROC) & $86.58\pm0.62$ & $87.19\pm0.27$ & $+0.61\pm0.44$ & --- & --- & --- \\
+C16 ABMIL Union (BAcc) & $58.57\pm0.56$ & $77.96\pm0.91$ & $+19.39\pm1.25$ & --- & --- & --- \\
+\midrule\addlinespace[3pt]
+\multicolumn{7}{l}{\emph{Panel C: PANDA policy-matched objective matrix (10-draw) \& locked-protocol replication}} \\
+Training arm & Full & Dispersed & Localized & $\Delta$Disp. & $\Delta$Loc. & Protocol \\
+\midrule
+Reference only (primary) & $94.13\pm0.34$ & $92.71\pm0.10$ & $76.54\pm0.67$ & $-1.42\pm0.29$ & $-17.59\pm0.70$ & Primary (5s) \\
+Matched avg., $\alpha{=}0.5$ & $94.27\pm0.24$ & $93.27\pm0.23$ & $78.55\pm0.47$ & $-1.00\pm0.17$ & $-15.71\pm0.62$ & Primary (5s) \\
+Matched avg., $\alpha{=}1$ (locked) & $94.29\pm0.16$ & $93.32\pm0.30$ & $79.41\pm0.58$ & $-0.96\pm0.16$ & $-14.88\pm0.52$ & Primary (5s) \\
+Matched + within-case max. & $94.41\pm0.33$ & $93.42\pm0.38$ & $80.19\pm0.50$ & $-0.99\pm0.28$ & $-14.22\pm0.47$ & Primary (5s) \\
+Reference only (locked rep.) & $93.93\pm0.18$ & $92.89\pm0.76$ & $76.54\pm1.16$ & $-1.04\pm0.76$ & $-17.39\pm1.15$ & Locked (5s) \\
+Matched $\alpha{=}1$ (locked rep.) & $94.02\pm0.26$ & $92.93\pm0.41$ & $79.07\pm0.93$ & $-1.09\pm0.48$ & $-14.95\pm0.79$ & Locked (5s) \\
+Matched + max.\ (locked rep.) & $93.86\pm0.39$ & $93.24\pm0.20$ & $80.22\pm0.73$ & $-0.63\pm0.43$ & $-13.65\pm0.89$ & Locked (5s) \\
+\midrule\addlinespace[3pt]
+\multicolumn{7}{l}{\emph{Panel D: Robust-training controls (MHIM-MIL \& MIL-Dropout; C16 Round 6 AUROC \& PANDA Ref$\le$512 QWK; Holm-bolded $\Delta$)}} \\
+Cohort / Training arm & Full & Dispersed & Localized & Loc.$-$Disp. & k-ctr$-$Disp. & Arm$-$Ref.\ (Loc.) \\
+\midrule
+C16 Round 6: MHIM-MIL & $98.67$ & $84.07$ & $64.80$ & $\mathbf{-19.26}$ {\tiny[$-24.60$, $-14.09$]} & $\mathbf{+14.54}$ & $\mathbf{-8.43}$ \\
+C16 Round 6: MIL-Dropout & $99.43$ & $84.96$ & $67.41$ & $\mathbf{-17.55}$ {\tiny[$-22.73$, $-12.56$]} & $\mathbf{+14.48}$ & $\mathbf{-5.83}$ \\
+PANDA (Ref$\le$512): MHIM-MIL & $94.16$ & $93.20$ & $78.19$ & $\mathbf{-15.01}$ {\tiny[$-17.09$, $-12.96$]} & $\mathbf{-2.30}$ & $\mathbf{+1.65}$ \\
+PANDA (Ref$\le$512): MIL-Dropout & $93.97$ & $92.88$ & $77.09$ & $\mathbf{-15.79}$ {\tiny[$-18.00$, $-13.71$]} & $\mathbf{-1.70}$ & $\mathbf{+0.55}$ \\

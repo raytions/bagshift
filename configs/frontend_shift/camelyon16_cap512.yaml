@@ -1,0 +1,7 @@
+# Front-end pilot P1 (BagShift protocol): train/val bags capped once to 512 random patches (reference seed 1129).
+extends: ../camelyon16/camelyon16_base.yaml
+data:
+  max_instances: 512
+output:
+  checkpoint_dir: artifacts/checkpoints/frontend_c16_cap512
+  log_dir: artifacts/logs/frontend_c16_cap512

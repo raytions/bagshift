@@ -1,0 +1,6 @@
+extends: panda_attention.yaml
+train:
+  epochs: 1
+output:
+  checkpoint_dir: artifacts/checkpoints/benchmark_panda_attention
+  log_dir: artifacts/logs/benchmark_panda_attention

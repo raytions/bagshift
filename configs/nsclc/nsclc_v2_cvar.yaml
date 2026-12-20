@@ -1,0 +1,6 @@
+extends: nsclc_v2_views.yaml
+loss:
+  cvar_weight: 0.5
+output:
+  checkpoint_dir: artifacts/checkpoints/nsclc_v2_cvar_ref512
+  log_dir: artifacts/logs/nsclc_v2_cvar_ref512

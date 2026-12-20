@@ -1,0 +1,80 @@
+[
+  {
+    "slide_id": "patient_001_node_2",
+    "label": 0,
+    "stage": "negative",
+    "plain_otsu_patches": 0,
+    "fallback_patches": 1006,
+    "plain_in_fallback": 0,
+    "p_fallback": 0.05114146582782268,
+    "p_plain": null,
+    "failed_plain": true,
+    "call_fallback": 0,
+    "call_plain": null
+  },
+  {
+    "slide_id": "patient_007_node_3",
+    "label": 0,
+    "stage": "negative",
+    "plain_otsu_patches": 0,
+    "fallback_patches": 358,
+    "plain_in_fallback": 0,
+    "p_fallback": 0.048655219934880735,
+    "p_plain": null,
+    "failed_plain": true,
+    "call_fallback": 0,
+    "call_plain": null
+  },
+  {
+    "slide_id": "patient_008_node_0",
+    "label": 1,
+    "stage": "micro",
+    "plain_otsu_patches": 13,
+    "fallback_patches": 3517,
+    "plain_in_fallback": 7,
+    "p_fallback": 0.9545344948768616,
+    "p_plain": 0.06176988687366247,
+    "failed_plain": false,
+    "call_fallback": 1,
+    "call_plain": 0
+  },
+  {
+    "slide_id": "patient_009_node_4",
+    "label": 0,
+    "stage": "negative",
+    "plain_otsu_patches": 4,
+    "fallback_patches": 1749,
+    "plain_in_fallback": 1,
+    "p_fallback": 0.047776994109153745,
+    "p_plain": 0.21336792763322593,
+    "failed_plain": false,
+    "call_fallback": 0,
+    "call_plain": 0
+  },
+  {
+    "slide_id": "patient_017_node_0",
+    "label": 0,
+    "stage": "negative",
+    "plain_otsu_patches": 12,
+    "fallback_patches": 1631,
+    "plain_in_fallback": 1,
+    "p_fallback": 0.048018828593194486,
+    "p_plain": 0.05803474597632885,
+    "failed_plain": false,
+    "call_fallback": 0,
+    "call_plain": 0
+  },
+  {
+    "slide_id": "patient_017_node_3",
+    "label": 1,
+    "stage": "macro",
+    "plain_otsu_patches": 44,
+    "fallback_patches": 2946,
+    "plain_in_fallback": 36,
+    "p_fallback": 0.9551976799964905,
+    "p_plain": 0.9548909068107605,
+    "failed_plain": false,
+    "call_fallback": 1,
+    "call_plain": 1
+  }
+]

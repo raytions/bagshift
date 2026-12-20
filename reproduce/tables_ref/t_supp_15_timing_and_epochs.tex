@@ -1,0 +1,33 @@
+\multicolumn{6}{l}{\emph{Panel A: RTX~3090 per-slide latency (MIL in ms; UNI2-h encoding in s; median / p95) and peak VRAM (MB)}} \\
+Pre-enc.\ (UNI2-h) & WSI read/decode ($b{=}512$ / $4{,}856$, s) & 27.91 / 54.57 & 43.27 / 79.88 & --- & OpenSlide CPU I/O \\
+Pre-enc.\ (UNI2-h) & CPU transform ($b{=}512$ / $4{,}856$, s) & 0.77 / 6.83 & 0.79 / 13.66 & --- & 256$\to$224 resize \\
+Pre-enc.\ (UNI2-h) & GPU forward bf16 ($b{=}512$ / $4{,}856$, s) & 3.46 / 31.68 & 3.49 / 31.80 & 3803 & 5,583$\times$ full ABMIL H2D \\
+Pre-enc.\ (UNI2-h) & End-to-end encode ($b{=}512$ / $4{,}856$, s) & 32.19 / 96.82 & 47.49 / 121.86 & 3803 & 17,061$\times$ full ABMIL H2D \\
+Pre-enc.\ (CPU) & Random sampling ($b{=}512$ / $128$, ms) & 0.31 / 0.10 & 0.49 / 0.17 & --- & Coordinates only \\
+Pre-enc.\ (CPU) & Vectorized spatial stratified ($b{=}512$ / $128$) & 1.75 / 1.62 & 4.09 / 3.86 & --- & Neutral vs.\ random \\
+Post-enc.\ (GPU) & Full-bag ABMIL (GPU-resident) & 0.95 & 1.53 & 437 & Fastest full-bag \\
+Post-enc.\ (GPU) & Full-bag ABMIL (incl.\ H2D transfer) & 5.67 & 14.34 & 437 & Recommended default \\
+Post-enc.\ (GPU) & Full-bag DSMIL (C16 / C17) & 1.29 / 1.27 & --- & 156 / 171 & Zero truncation \\
+Post-enc.\ (GPU) & Full-bag TransMIL (C16 / C17) & 8.30 / 8.61 & --- & 1155 / 1254 & Zero truncation \\
+Post-enc.\ (GPU) & Capped ABMIL 1-draw ($b{=}512$ / $128$) & 1.33 / 0.92 & 1.73 / 1.17 & --- & Loses small lesions \\
+Post-enc.\ (GPU) & 10-draw random ABMIL ($b{=}512$) & 15.9 & 20.3 & --- & 2.8$\times$ full H2D \\
+Post-enc.\ (GPU) & Attention top-$k$ selector ($b{=}512$) & 1.21 & 2.39 & --- & Needs full encoded bag \\
+Post-enc.\ (GPU) & Feature k-center ($b{=}128$ / $512$) & 12.3 / 47.3 & 20.6 / 81.2 & --- & 8.3$\times$ slower than full \\
+\midrule
+\multicolumn{6}{l}{\emph{Panel B: Selected checkpoint epochs (Round 6 unified rule: epochs 5--19, max val.\ AUROC $\to$ min val.\ loss)}} \\
+C16 Arm & \multicolumn{1}{r}{Seed 3407} & \multicolumn{1}{r}{Seed 2027} & \multicolumn{1}{r}{Seed 17} & \multicolumn{1}{r}{Seed 101} & \multicolumn{1}{r}{Seed 911} \\
+\midrule
+UNI2-h full & \multicolumn{1}{r}{19} & \multicolumn{1}{r}{18} & \multicolumn{1}{r}{13} & \multicolumn{1}{r}{17} & \multicolumn{1}{r}{19} \\
+Dynamic 512 & \multicolumn{1}{r}{16} & \multicolumn{1}{r}{14} & \multicolumn{1}{r}{19} & \multicolumn{1}{r}{19} & \multicolumn{1}{r}{18} \\
+Dynamic 2,048 & \multicolumn{1}{r}{16} & \multicolumn{1}{r}{14} & \multicolumn{1}{r}{14} & \multicolumn{1}{r}{19} & \multicolumn{1}{r}{19} \\
+Matched & \multicolumn{1}{r}{17} & \multicolumn{1}{r}{19} & \multicolumn{1}{r}{17} & \multicolumn{1}{r}{16} & \multicolumn{1}{r}{19} \\
+MHIM & \multicolumn{1}{r}{19} & \multicolumn{1}{r}{19} & \multicolumn{1}{r}{19} & \multicolumn{1}{r}{9} & \multicolumn{1}{r}{14} \\
+MIL-Dropout & \multicolumn{1}{r}{19} & \multicolumn{1}{r}{19} & \multicolumn{1}{r}{19} & \multicolumn{1}{r}{18} & \multicolumn{1}{r}{15} \\
+Static 128 & \multicolumn{1}{r}{8} & \multicolumn{1}{r}{9} & \multicolumn{1}{r}{11} & \multicolumn{1}{r}{5} & \multicolumn{1}{r}{7} \\
+Static 512 & \multicolumn{1}{r}{13} & \multicolumn{1}{r}{14} & \multicolumn{1}{r}{19} & \multicolumn{1}{r}{16} & \multicolumn{1}{r}{16} \\
+Virchow2 full & \multicolumn{1}{r}{19} & \multicolumn{1}{r}{19} & \multicolumn{1}{r}{19} & \multicolumn{1}{r}{19} & \multicolumn{1}{r}{19} \\
+Virchow2 matched & \multicolumn{1}{r}{15} & \multicolumn{1}{r}{19} & \multicolumn{1}{r}{18} & \multicolumn{1}{r}{18} & \multicolumn{1}{r}{19} \\
+Virchow2 dynamic 2,048 & \multicolumn{1}{r}{19} & \multicolumn{1}{r}{19} & \multicolumn{1}{r}{19} & \multicolumn{1}{r}{19} & \multicolumn{1}{r}{18} \\
+CLAM-SB & \multicolumn{1}{r}{18} & \multicolumn{1}{r}{18} & \multicolumn{1}{r}{19} & \multicolumn{1}{r}{19} & \multicolumn{1}{r}{16} \\
+DSMIL & \multicolumn{1}{r}{18} & \multicolumn{1}{r}{19} & \multicolumn{1}{r}{19} & \multicolumn{1}{r}{19} & \multicolumn{1}{r}{18} \\
+TransMIL & \multicolumn{1}{r}{19} & \multicolumn{1}{r}{19} & \multicolumn{1}{r}{17} & \multicolumn{1}{r}{19} & \multicolumn{1}{r}{19} \\

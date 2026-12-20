@@ -1,0 +1,9 @@
+# Second encoder: Virchow2 (2560-d) on exactly the UNI2-h patches (scripts/run/extract_camelyon16_virchow2.sh).
+extends: camelyon16_base.yaml
+paths:
+  feature_dir: ${BAGSHIFT_DATA_ROOT:-./data}/CAMELYON/CAMELYON16_features_virchow2/features
+model:
+  visual_dim: 2560
+output:
+  checkpoint_dir: artifacts/checkpoints/camelyon16_virchow2_reference
+  log_dir: artifacts/logs/camelyon16_virchow2_reference

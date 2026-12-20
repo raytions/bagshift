@@ -1,0 +1,5 @@
+extends: panda_v2.yaml
+seed: 2027
+output:
+  checkpoint_dir: artifacts/checkpoints/panda_v2_s2027
+  log_dir: artifacts/logs/panda_v2_s2027

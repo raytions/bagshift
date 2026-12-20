@@ -1,0 +1,5 @@
+extends: panda_core.yaml
+seed: 17
+output:
+  checkpoint_dir: artifacts/checkpoints/panda_core_s17
+  log_dir: artifacts/logs/panda_core_s17

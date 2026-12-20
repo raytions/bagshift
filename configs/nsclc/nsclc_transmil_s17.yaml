@@ -1,0 +1,5 @@
+extends: nsclc_transmil.yaml
+seed: 17
+output:
+  checkpoint_dir: artifacts/checkpoints/nsclc_transmil_ref512_s17
+  log_dir: artifacts/logs/nsclc_transmil_ref512_s17

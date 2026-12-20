@@ -1,0 +1,26 @@
+\multicolumn{9}{l}{\emph{Panel A: Round 6 cross-architecture front-end summary (ABMIL / TransMIL / DSMIL; $\Delta$AUROC vs.\ full)}} \\
+C16 TransMIL & $98.37$ & $+0.61$ & $-10.63$ & $-4.83$ & $-1.72$ & $-0.04$ & $+0.87$ & $+0.80$ \\
+C16 DSMIL & $99.76$ & $+0.01$ & $-6.83$ & $\mathbf{-6.31}$ & $-3.01$ & $-1.30$ & $-0.04$ & $-0.02$ \\
+C17 TransMIL & $95.42$ & $+0.32$ & $\mathbf{-7.89}$ & $\mathbf{-7.51}$ & $\mathbf{-4.59}$ & $\mathbf{-2.23}$ & $-0.64$ & $-1.64$ \\
+C17 DSMIL & $95.84$ & $-0.17$ & $\mathbf{-8.26}$ & $\mathbf{-8.51}$ & $\mathbf{-4.95}$ & $\mathbf{-3.18}$ & $+0.02$ & $-2.10$ \\
+\midrule
+\multicolumn{9}{l}{\emph{Panel B: 128-patch cross-architecture selector matrix (C17 fixed on Round 6 unified weights)}} \\
+PANDA QWK (Ref$\le$512, 4-arch) & ABMIL & $93.56$ & $92.28$ & $\mathbf{-16.23}$ & $+0.04$ & $\mathbf{-1.21}$ & $\mathbf{+1.17}$ & --- \\
+ & CLAM-SB & $93.67$ & $92.62$ & $\mathbf{-15.72}$ & $+0.11$ & $\mathbf{-1.75}$ & $+0.72$ & $+0.82$ \\
+ & DSMIL & $94.01$ & $92.70$ & $\mathbf{-16.43}$ & $+0.17$ & $-0.90$ & $+0.41$ & $\mathbf{+0.93}$ \\
+ & TransMIL & $93.60$ & $91.89$ & $\mathbf{-15.47}$ & $+0.19$ & $\mathbf{-1.90}$ & $-0.15$ & --- \\
+\midrule
+CPTAC BAcc (Ref$\le$512, 4-arch) & ABMIL & $89.73$ & $89.59$ & $-0.61$ & $+0.10$ & $\mathbf{-1.58}$ & $\mathbf{-2.76}$ & --- \\
+ & CLAM-SB & $88.61$ & $88.55$ & $-0.52$ & $+0.11$ & $-1.11$ & $\mathbf{-2.78}$ & $-0.48$ \\
+ & DSMIL & $90.53$ & $90.17$ & $\mathbf{-1.02}$ & $-0.03$ & $-0.75$ & $\mathbf{-2.64}$ & $+0.52$ \\
+ & TransMIL & $89.97$ & $89.67$ & $-0.46$ & $-0.02$ & $\mathbf{-2.22}$ & $\mathbf{-4.84}$ & --- \\
+\midrule
+C16 AUROC & ABMIL & $99.84$ & $91.02$ & $\mathbf{-17.78}$ & $+0.24$ & $\mathbf{+8.68}$ & $\mathbf{+8.51}$ & --- \\
+ & CLAM-SB & $99.51$ & $87.63$ & $\mathbf{-18.45}$ & $+0.86$ & $\mathbf{+11.58}$ & $\mathbf{+11.61}$ & $\mathbf{+11.59}$ \\
+ & DSMIL & $99.76$ & $88.57$ & $\mathbf{-17.01}$ & $+0.35$ & $\mathbf{+11.07}$ & $\mathbf{+10.89}$ & $\mathbf{+10.06}$ \\
+ & TransMIL & $98.37$ & $85.27$ & $\mathbf{-20.44}$ & $+0.28$ & $\mathbf{+13.97}$ & $\mathbf{+13.71}$ & --- \\
+\midrule
+C17 AUROC & ABMIL (Unified R6) & $95.26$ & $82.31$ & $\mathbf{-16.62}$ {\tiny(5/5, 5/5)} & $+0.26$ {\tiny(2/5, 0/5)} & $\mathbf{+12.70}$ {\tiny(5/5, 2/5)} & $\mathbf{+13.61}$ {\tiny(5/5, 2/5)} & --- \\
+ & ABMIL (Legacy) & $95.33$ & $82.21$ & $\mathbf{-16.97}$ {\tiny(5/5, 5/5)} & $+0.19$ {\tiny(3/5, 0/5)} & $\mathbf{+13.30}$ {\tiny(5/5, 2/5)} & $\mathbf{+14.02}$ {\tiny(5/5, 2/5)} & --- \\
+ & DSMIL (Round 6) & $95.84$ & $81.89$ & $\mathbf{-15.83}$ {\tiny(5/5, 5/5)} & $+0.65$ {\tiny(4/5, 0/5)} & $\mathbf{+13.06}$ {\tiny(5/5, 2/5)} & $\mathbf{+14.33}$ {\tiny(5/5, 1/5)} & $\mathbf{+8.75}$ {\tiny(4/5, 1/5)} \\
+ & TransMIL (Round 6) & $95.42$ & $82.66$ & $\mathbf{-17.26}$ {\tiny(5/5, 5/5)} & $+0.34$ {\tiny(3/5, 0/5)} & $\mathbf{+11.87}$ {\tiny(5/5, 3/5)} & $\mathbf{+13.64}$ {\tiny(5/5, 3/5)} & --- \\

@@ -1,0 +1,10 @@
+extends: panda_objective_base.yaml
+policy:
+  views:
+    full: {name: full}
+    spatial_a: {name: spatial_window, budget: 128}
+    spatial_b: {name: spatial_window, budget: 128}
+    spatial_c: {name: spatial_window, budget: 128}
+output:
+  checkpoint_dir: artifacts/checkpoints/panda_objective_spatial
+  log_dir: artifacts/logs/panda_objective_spatial

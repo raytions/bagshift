@@ -1,0 +1,3 @@
+extends: camelyon16_eval.yaml
+paths:
+  feature_dir: ${BAGSHIFT_DATA_ROOT:-./data}/CAMELYON/CAMELYON16_features_virchow2/features

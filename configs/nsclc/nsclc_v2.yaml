@@ -1,0 +1,6 @@
+extends: nsclc_v2_cvar.yaml
+loss:
+  ema_consistency_weight: 0.2
+output:
+  checkpoint_dir: artifacts/checkpoints/nsclc_v2_ref512
+  log_dir: artifacts/logs/nsclc_v2_ref512

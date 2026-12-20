@@ -1,0 +1,2095 @@
+{
+  "random_caps": {
+    "CAMELYON16_UNI2": {
+      "full": {
+        "small_tumor_retained_pct": 100.0,
+        "auroc": {
+          "estimate": 99.8418367346939,
+          "ci_low": 99.41836734693878,
+          "ci_high": 100.0,
+          "n_boot": 10000
+        },
+        "d_auroc_vs_full": {
+          "estimate": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "n_boot": 10000
+        },
+        "bacc": {
+          "estimate": 97.55102040816327,
+          "ci_low": 94.48979591836735,
+          "ci_high": 100.0,
+          "n_boot": 10000
+        },
+        "d_bacc_vs_full": {
+          "estimate": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "n_boot": 10000
+        },
+        "sens": {
+          "estimate": 95.10204081632654,
+          "ci_low": 88.9795918367347,
+          "ci_high": 100.0,
+          "n_boot": 10000
+        },
+        "d_sens_vs_full": {
+          "estimate": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "n_boot": 10000
+        },
+        "spec": {
+          "estimate": 100.0,
+          "ci_low": 100.0,
+          "ci_high": 100.0,
+          "n_boot": 10000
+        },
+        "d_spec_vs_full": {
+          "estimate": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "n_boot": 10000
+        },
+        "small_sens": {
+          "estimate": 91.11111111111111,
+          "ci_low": 80.0,
+          "ci_high": 100.0,
+          "n_boot": 10000
+        },
+        "d_small_sens_vs_full": {
+          "estimate": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "n_boot": 10000
+        }
+      },
+      "cap2048": {
+        "small_tumor_retained_pct": 97.77777777777777,
+        "auroc": {
+          "estimate": 98.90051020408177,
+          "ci_low": 97.75752551020409,
+          "ci_high": 99.71126275510211,
+          "n_boot": 10000
+        },
+        "d_auroc_vs_full": {
+          "estimate": -0.9413265306121303,
+          "ci_low": -2.0306249999999215,
+          "ci_high": -0.19081632653053582,
+          "n_boot": 10000
+        },
+        "bacc": {
+          "estimate": 95.0204081632653,
+          "ci_low": 91.46938775510205,
+          "ci_high": 97.9591836734694,
+          "n_boot": 10000
+        },
+        "d_bacc_vs_full": {
+          "estimate": -2.5306122448979664,
+          "ci_low": -4.755102040816325,
+          "ci_high": -0.7551020408163254,
+          "n_boot": 10000
+        },
+        "sens": {
+          "estimate": 90.04081632653062,
+          "ci_low": 82.93877551020408,
+          "ci_high": 95.91836734693878,
+          "n_boot": 10000
+        },
+        "d_sens_vs_full": {
+          "estimate": -5.061224489795919,
+          "ci_low": -9.51020408163265,
+          "ci_high": -1.5102040816326507,
+          "n_boot": 10000
+        },
+        "spec": {
+          "estimate": 100.0,
+          "ci_low": 100.0,
+          "ci_high": 100.0,
+          "n_boot": 10000
+        },
+        "d_spec_vs_full": {
+          "estimate": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "n_boot": 10000
+        },
+        "small_sens": {
+          "estimate": 81.92592592592592,
+          "ci_low": 70.26059782608695,
+          "ci_high": 92.14285714285712,
+          "n_boot": 10000
+        },
+        "d_small_sens_vs_full": {
+          "estimate": -9.18518518518519,
+          "ci_low": -16.800312499999997,
+          "ci_high": -2.956138107416888,
+          "n_boot": 10000
+        }
+      },
+      "cap1000": {
+        "small_tumor_retained_pct": 91.48148148148148,
+        "auroc": {
+          "estimate": 97.87040816326576,
+          "ci_low": 96.14477040816331,
+          "ci_high": 99.16531887755114,
+          "n_boot": 10000
+        },
+        "d_auroc_vs_full": {
+          "estimate": -1.9714285714281345,
+          "ci_low": -3.681198979591753,
+          "ci_high": -0.7122448979591095,
+          "n_boot": 10000
+        },
+        "bacc": {
+          "estimate": 92.43979591836734,
+          "ci_low": 88.26530612244898,
+          "ci_high": 96.0204081632653,
+          "n_boot": 10000
+        },
+        "d_bacc_vs_full": {
+          "estimate": -5.11122448979593,
+          "ci_low": -8.19114795918367,
+          "ci_high": -2.4785714285714273,
+          "n_boot": 10000
+        },
+        "sens": {
+          "estimate": 84.97959183673467,
+          "ci_low": 76.65306122448979,
+          "ci_high": 92.1234693877551,
+          "n_boot": 10000
+        },
+        "d_sens_vs_full": {
+          "estimate": -10.122448979591866,
+          "ci_low": -16.326530612244895,
+          "ci_high": -4.857142857142847,
+          "n_boot": 10000
+        },
+        "spec": {
+          "estimate": 99.9,
+          "ci_low": 99.69999999999999,
+          "ci_high": 100.0,
+          "n_boot": 10000
+        },
+        "d_spec_vs_full": {
+          "estimate": -0.09999999999999432,
+          "ci_low": -0.30000000000001137,
+          "ci_high": 0.0,
+          "n_boot": 10000
+        },
+        "small_sens": {
+          "estimate": 72.74074074074075,
+          "ci_low": 59.866551724137935,
+          "ci_high": 84.52173913043477,
+          "n_boot": 10000
+        },
+        "d_small_sens_vs_full": {
+          "estimate": -18.370370370370367,
+          "ci_low": -28.250201612903226,
+          "ci_high": -9.600000000000009,
+          "n_boot": 10000
+        }
+      },
+      "cap512": {
+        "small_tumor_retained_pct": 84.07407407407408,
+        "auroc": {
+          "estimate": 95.51071428571461,
+          "ci_low": 92.5438520408164,
+          "ci_high": 97.92561224489808,
+          "n_boot": 10000
+        },
+        "d_auroc_vs_full": {
+          "estimate": -4.331122448979286,
+          "ci_low": -7.320612244897867,
+          "ci_high": -1.9443367346938334,
+          "n_boot": 10000
+        },
+        "bacc": {
+          "estimate": 88.98622448979592,
+          "ci_low": 84.10408163265305,
+          "ci_high": 93.35368622448979,
+          "n_boot": 10000
+        },
+        "d_bacc_vs_full": {
+          "estimate": -8.564795918367352,
+          "ci_low": -12.820982142857138,
+          "ci_high": -4.773354591836734,
+          "n_boot": 10000
+        },
+        "sens": {
+          "estimate": 78.12244897959184,
+          "ci_low": 68.40816326530613,
+          "ci_high": 86.85714285714283,
+          "n_boot": 10000
+        },
+        "d_sens_vs_full": {
+          "estimate": -16.9795918367347,
+          "ci_low": -25.469387755102048,
+          "ci_high": -9.42857142857143,
+          "n_boot": 10000
+        },
+        "spec": {
+          "estimate": 99.85000000000001,
+          "ci_low": 99.60000000000001,
+          "ci_high": 100.0,
+          "n_boot": 10000
+        },
+        "d_spec_vs_full": {
+          "estimate": -0.14999999999999147,
+          "ci_low": -0.3999999999999915,
+          "ci_high": 0.0,
+          "n_boot": 10000
+        },
+        "small_sens": {
+          "estimate": 60.2962962962963,
+          "ci_low": 46.59981481481481,
+          "ci_high": 73.56249999999999,
+          "n_boot": 10000
+        },
+        "d_small_sens_vs_full": {
+          "estimate": -30.814814814814817,
+          "ci_low": -43.41958525345622,
+          "ci_high": -18.69989130434783,
+          "n_boot": 10000
+        }
+      },
+      "cap128": {
+        "small_tumor_retained_pct": 49.629629629629626,
+        "auroc": {
+          "estimate": 90.871428571429,
+          "ci_low": 86.3537691326534,
+          "ci_high": 94.68735331632678,
+          "n_boot": 10000
+        },
+        "d_auroc_vs_full": {
+          "estimate": -8.970408163264892,
+          "ci_low": -13.489968112244757,
+          "ci_high": -5.156607142857055,
+          "n_boot": 10000
+        },
+        "bacc": {
+          "estimate": 81.49974489795918,
+          "ci_low": 75.79991709183673,
+          "ci_high": 86.83126275510205,
+          "n_boot": 10000
+        },
+        "d_bacc_vs_full": {
+          "estimate": -16.051275510204093,
+          "ci_low": -21.454993622448974,
+          "ci_high": -11.069349489795918,
+          "n_boot": 10000
+        },
+        "sens": {
+          "estimate": 63.224489795918366,
+          "ci_low": 51.8765306122449,
+          "ci_high": 73.87755102040818,
+          "n_boot": 10000
+        },
+        "d_sens_vs_full": {
+          "estimate": -31.87755102040817,
+          "ci_low": -42.6938775510204,
+          "ci_high": -21.877551020408177,
+          "n_boot": 10000
+        },
+        "spec": {
+          "estimate": 99.77499999999999,
+          "ci_low": 99.54999999999998,
+          "ci_high": 99.95000000000002,
+          "n_boot": 10000
+        },
+        "d_spec_vs_full": {
+          "estimate": -0.22500000000000853,
+          "ci_low": -0.45000000000001705,
+          "ci_high": -0.04999999999998295,
+          "n_boot": 10000
+        },
+        "small_sens": {
+          "estimate": 34.0,
+          "ci_low": 22.89972222222222,
+          "ci_high": 45.77833333333333,
+          "n_boot": 10000
+        },
+        "d_small_sens_vs_full": {
+          "estimate": -57.111111111111114,
+          "ci_low": -69.4,
+          "ci_high": -44.19934782608697,
+          "n_boot": 10000
+        }
+      }
+    },
+    "CAMELYON16_Virchow2": {
+      "full": {
+        "small_tumor_retained_pct": 100.0,
+        "auroc": {
+          "estimate": 99.1683673469389,
+          "ci_low": 97.43367346938786,
+          "ci_high": 100.0,
+          "n_boot": 10000
+        },
+        "d_auroc_vs_full": {
+          "estimate": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "n_boot": 10000
+        },
+        "bacc": {
+          "estimate": 97.17602040816325,
+          "ci_low": 93.91071428571429,
+          "ci_high": 99.625,
+          "n_boot": 10000
+        },
+        "d_bacc_vs_full": {
+          "estimate": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "n_boot": 10000
+        },
+        "sens": {
+          "estimate": 95.10204081632651,
+          "ci_low": 88.57142857142857,
+          "ci_high": 99.59183673469387,
+          "n_boot": 10000
+        },
+        "d_sens_vs_full": {
+          "estimate": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "n_boot": 10000
+        },
+        "spec": {
+          "estimate": 99.25000000000001,
+          "ci_low": 97.75,
+          "ci_high": 100.0,
+          "n_boot": 10000
+        },
+        "d_spec_vs_full": {
+          "estimate": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "n_boot": 10000
+        },
+        "small_sens": {
+          "estimate": 91.11111111111111,
+          "ci_low": 80.0,
+          "ci_high": 99.28571428571429,
+          "n_boot": 10000
+        },
+        "d_small_sens_vs_full": {
+          "estimate": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "n_boot": 10000
+        }
+      },
+      "cap2048": {
+        "small_tumor_retained_pct": 97.77777777777777,
+        "auroc": {
+          "estimate": 98.4742346938779,
+          "ci_low": 96.68517857142857,
+          "ci_high": 99.6714795918368,
+          "n_boot": 10000
+        },
+        "d_auroc_vs_full": {
+          "estimate": -0.6941326530609899,
+          "ci_low": -1.4816326530611554,
+          "ci_high": -0.11070790816320342,
+          "n_boot": 10000
+        },
+        "bacc": {
+          "estimate": 95.06607142857143,
+          "ci_low": 91.81323341836735,
+          "ci_high": 97.74214285714285,
+          "n_boot": 10000
+        },
+        "d_bacc_vs_full": {
+          "estimate": -2.1099489795918203,
+          "ci_low": -3.9620089285714175,
+          "ci_high": -0.5063775510203925,
+          "n_boot": 10000
+        },
+        "sens": {
+          "estimate": 90.85714285714286,
+          "ci_low": 84.40816326530613,
+          "ci_high": 96.12244897959184,
+          "n_boot": 10000
+        },
+        "d_sens_vs_full": {
+          "estimate": -4.244897959183646,
+          "ci_low": -7.8775510204081485,
+          "ci_high": -1.2244897959183585,
+          "n_boot": 10000
+        },
+        "spec": {
+          "estimate": 99.27500000000002,
+          "ci_low": 98.275,
+          "ci_high": 100.0,
+          "n_boot": 10000
+        },
+        "d_spec_vs_full": {
+          "estimate": 0.025000000000005684,
+          "ci_low": -0.799999999999983,
+          "ci_high": 1.0,
+          "n_boot": 10000
+        },
+        "small_sens": {
+          "estimate": 83.4074074074074,
+          "ci_low": 72.74976851851851,
+          "ci_high": 92.45168621700878,
+          "n_boot": 10000
+        },
+        "d_small_sens_vs_full": {
+          "estimate": -7.7037037037037095,
+          "ci_low": -13.793437152391556,
+          "ci_high": -2.3448275862069035,
+          "n_boot": 10000
+        }
+      },
+      "cap1000": {
+        "small_tumor_retained_pct": 91.48148148148148,
+        "auroc": {
+          "estimate": 96.62066326530679,
+          "ci_low": 94.3582844387755,
+          "ci_high": 98.39491071428606,
+          "n_boot": 10000
+        },
+        "d_auroc_vs_full": {
+          "estimate": -2.547704081632105,
+          "ci_low": -4.354119897959004,
+          "ci_high": -1.1196364795917295,
+          "n_boot": 10000
+        },
+        "bacc": {
+          "estimate": 92.4076530612245,
+          "ci_low": 88.42801020408163,
+          "ci_high": 95.81836734693879,
+          "n_boot": 10000
+        },
+        "d_bacc_vs_full": {
+          "estimate": -4.76836734693876,
+          "ci_low": -7.731160714285713,
+          "ci_high": -2.1555739795918303,
+          "n_boot": 10000
+        },
+        "sens": {
+          "estimate": 85.265306122449,
+          "ci_low": 77.30612244897961,
+          "ci_high": 92.04081632653062,
+          "n_boot": 10000
+        },
+        "d_sens_vs_full": {
+          "estimate": -9.836734693877503,
+          "ci_low": -15.51020408163265,
+          "ci_high": -4.938775510204081,
+          "n_boot": 10000
+        },
+        "spec": {
+          "estimate": 99.55,
+          "ci_low": 98.85000000000001,
+          "ci_high": 100.0,
+          "n_boot": 10000
+        },
+        "d_spec_vs_full": {
+          "estimate": 0.29999999999998295,
+          "ci_low": -0.9499999999999886,
+          "ci_high": 2.25,
+          "n_boot": 10000
+        },
+        "small_sens": {
+          "estimate": 73.25925925925925,
+          "ci_low": 61.11091954022989,
+          "ci_high": 84.28571428571429,
+          "n_boot": 10000
+        },
+        "d_small_sens_vs_full": {
+          "estimate": -17.851851851851862,
+          "ci_low": -26.560285714285715,
+          "ci_high": -9.642694805194804,
+          "n_boot": 10000
+        }
+      },
+      "cap512": {
+        "small_tumor_retained_pct": 84.07407407407408,
+        "auroc": {
+          "estimate": 94.17193877551087,
+          "ci_low": 90.81298469387787,
+          "ci_high": 96.97309948979608,
+          "n_boot": 10000
+        },
+        "d_auroc_vs_full": {
+          "estimate": -4.9964285714280265,
+          "ci_low": -8.164553571428376,
+          "ci_high": -2.3538201530611023,
+          "n_boot": 10000
+        },
+        "bacc": {
+          "estimate": 89.40102040816328,
+          "ci_low": 84.6550892857143,
+          "ci_high": 93.58348214285714,
+          "n_boot": 10000
+        },
+        "d_bacc_vs_full": {
+          "estimate": -7.774999999999977,
+          "ci_low": -11.925516581632639,
+          "ci_high": -4.1060841836734685,
+          "n_boot": 10000
+        },
+        "sens": {
+          "estimate": 79.10204081632654,
+          "ci_low": 69.71428571428571,
+          "ci_high": 87.42857142857143,
+          "n_boot": 10000
+        },
+        "d_sens_vs_full": {
+          "estimate": -15.999999999999972,
+          "ci_low": -24.08163265306122,
+          "ci_high": -8.816326530612244,
+          "n_boot": 10000
+        },
+        "spec": {
+          "estimate": 99.70000000000002,
+          "ci_low": 99.32500000000002,
+          "ci_high": 99.975,
+          "n_boot": 10000
+        },
+        "d_spec_vs_full": {
+          "estimate": 0.45000000000000284,
+          "ci_low": -0.42499999999999716,
+          "ci_high": 1.9250000000000114,
+          "n_boot": 10000
+        },
+        "small_sens": {
+          "estimate": 62.07407407407408,
+          "ci_low": 48.66607142857143,
+          "ci_high": 74.56,
+          "n_boot": 10000
+        },
+        "d_small_sens_vs_full": {
+          "estimate": -29.03703703703703,
+          "ci_low": -41.103862068965505,
+          "ci_high": -17.448068965517233,
+          "n_boot": 10000
+        }
+      },
+      "cap128": {
+        "small_tumor_retained_pct": 49.629629629629626,
+        "auroc": {
+          "estimate": 88.3446428571436,
+          "ci_low": 83.33009566326538,
+          "ci_high": 92.61664540816342,
+          "n_boot": 10000
+        },
+        "d_auroc_vs_full": {
+          "estimate": -10.823724489795296,
+          "ci_low": -15.676422193877249,
+          "ci_high": -6.590727040816058,
+          "n_boot": 10000
+        },
+        "bacc": {
+          "estimate": 81.38647959183675,
+          "ci_low": 75.71301020408164,
+          "ci_high": 86.71301020408164,
+          "n_boot": 10000
+        },
+        "d_bacc_vs_full": {
+          "estimate": -15.789540816326507,
+          "ci_low": -21.16326530612244,
+          "ci_high": -10.734693877551024,
+          "n_boot": 10000
+        },
+        "sens": {
+          "estimate": 62.89795918367347,
+          "ci_low": 51.51020408163265,
+          "ci_high": 73.55102040816327,
+          "n_boot": 10000
+        },
+        "d_sens_vs_full": {
+          "estimate": -32.204081632653036,
+          "ci_low": -42.73571428571428,
+          "ci_high": -22.244897959183675,
+          "n_boot": 10000
+        },
+        "spec": {
+          "estimate": 99.87500000000001,
+          "ci_low": 99.625,
+          "ci_high": 100.0,
+          "n_boot": 10000
+        },
+        "d_spec_vs_full": {
+          "estimate": 0.625,
+          "ci_low": -0.375,
+          "ci_high": 2.25,
+          "n_boot": 10000
+        },
+        "small_sens": {
+          "estimate": 33.407407407407405,
+          "ci_low": 22.719741935483867,
+          "ci_high": 45.09122257053291,
+          "n_boot": 10000
+        },
+        "d_small_sens_vs_full": {
+          "estimate": -57.70370370370371,
+          "ci_low": -69.53006535947712,
+          "ci_high": -45.119272727272744,
+          "n_boot": 10000
+        }
+      }
+    },
+    "CAMELYON17_UNI2": {
+      "full": {
+        "small_tumor_retained_pct": 100.0,
+        "auroc": {
+          "estimate": 95.3348454199167,
+          "ci_low": 92.7942456064231,
+          "ci_high": 97.44610239676645,
+          "n_boot": 10000
+        },
+        "d_auroc_vs_full": {
+          "estimate": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "n_boot": 10000
+        },
+        "bacc": {
+          "estimate": 92.49255892072878,
+          "ci_low": 90.05967309689139,
+          "ci_high": 94.5448206343408,
+          "n_boot": 10000
+        },
+        "d_bacc_vs_full": {
+          "estimate": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "n_boot": 10000
+        },
+        "sens": {
+          "estimate": 90.19179487179488,
+          "ci_low": 85.35642037642197,
+          "ci_high": 94.1842345377684,
+          "n_boot": 10000
+        },
+        "d_sens_vs_full": {
+          "estimate": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "n_boot": 10000
+        },
+        "spec": {
+          "estimate": 94.7933229696627,
+          "ci_low": 92.87054325352717,
+          "ci_high": 96.56236290465009,
+          "n_boot": 10000
+        },
+        "d_spec_vs_full": {
+          "estimate": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "n_boot": 10000
+        },
+        "small_sens": {
+          "estimate": 81.37728937728937,
+          "ci_low": 71.95311114324272,
+          "ci_high": 88.93125000000002,
+          "n_boot": 9991
+        },
+        "d_small_sens_vs_full": {
+          "estimate": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "n_boot": 9991
+        }
+      },
+      "cap2048": {
+        "small_tumor_retained_pct": 92.47619047619048,
+        "auroc": {
+          "estimate": 92.59251859376413,
+          "ci_low": 89.25300558669828,
+          "ci_high": 95.21632589218413,
+          "n_boot": 10000
+        },
+        "d_auroc_vs_full": {
+          "estimate": -2.7423268261525777,
+          "ci_low": -4.268383933595051,
+          "ci_high": -1.627219460677724,
+          "n_boot": 10000
+        },
+        "bacc": {
+          "estimate": 90.63512010546926,
+          "ci_low": 87.75871698916015,
+          "ci_high": 92.96471784884599,
+          "n_boot": 10000
+        },
+        "d_bacc_vs_full": {
+          "estimate": -1.8574388152595447,
+          "ci_low": -3.1372868461360133,
+          "ci_high": -0.836612173127536,
+          "n_boot": 10000
+        },
+        "sens": {
+          "estimate": 85.76942124542124,
+          "ci_low": 80.07116744538571,
+          "ci_high": 90.30918447544448,
+          "n_boot": 10000
+        },
+        "d_sens_vs_full": {
+          "estimate": -4.422373626373622,
+          "ci_low": -6.897431671348893,
+          "ci_high": -2.5925724839862054,
+          "n_boot": 10000
+        },
+        "spec": {
+          "estimate": 95.50081896551724,
+          "ci_low": 93.88635354312626,
+          "ci_high": 97.05194241115537,
+          "n_boot": 10000
+        },
+        "d_spec_vs_full": {
+          "estimate": 0.7074959958545406,
+          "ci_low": 0.1661117576717382,
+          "ci_high": 1.4796419940574501,
+          "n_boot": 10000
+        },
+        "small_sens": {
+          "estimate": 72.65816849816851,
+          "ci_low": 62.17870891758463,
+          "ci_high": 80.99518981018981,
+          "n_boot": 9991
+        },
+        "d_small_sens_vs_full": {
+          "estimate": -8.71912087912088,
+          "ci_low": -13.87411549707602,
+          "ci_high": -4.5924690342337415,
+          "n_boot": 9991
+        }
+      },
+      "cap1000": {
+        "small_tumor_retained_pct": 80.76190476190476,
+        "auroc": {
+          "estimate": 90.74502305257049,
+          "ci_low": 87.08984974875399,
+          "ci_high": 93.55974430153748,
+          "n_boot": 10000
+        },
+        "d_auroc_vs_full": {
+          "estimate": -4.589822367346218,
+          "ci_low": -6.795845051114147,
+          "ci_high": -2.9976092169419144,
+          "n_boot": 10000
+        },
+        "bacc": {
+          "estimate": 89.38812678542956,
+          "ci_low": 86.40304751631031,
+          "ci_high": 91.75914712726693,
+          "n_boot": 10000
+        },
+        "d_bacc_vs_full": {
+          "estimate": -3.1044321352992226,
+          "ci_low": -4.956145246911351,
+          "ci_high": -1.6913739120669382,
+          "n_boot": 10000
+        },
+        "sens": {
+          "estimate": 82.82657875457876,
+          "ci_low": 76.82874388956252,
+          "ci_high": 87.5481030149555,
+          "n_boot": 10000
+        },
+        "d_sens_vs_full": {
+          "estimate": -7.365216117216113,
+          "ci_low": -10.988876192647606,
+          "ci_high": -4.721454149708355,
+          "n_boot": 10000
+        },
+        "spec": {
+          "estimate": 95.94967481628039,
+          "ci_low": 94.62638175683341,
+          "ci_high": 97.20578231095168,
+          "n_boot": 10000
+        },
+        "d_spec_vs_full": {
+          "estimate": 1.1563518466176759,
+          "ci_low": 0.3132451166077495,
+          "ci_high": 2.155291446510386,
+          "n_boot": 10000
+        },
+        "small_sens": {
+          "estimate": 66.89040293040293,
+          "ci_low": 56.129663351167885,
+          "ci_high": 75.12738202973497,
+          "n_boot": 9991
+        },
+        "d_small_sens_vs_full": {
+          "estimate": -14.486886446886448,
+          "ci_low": -21.923361076647367,
+          "ci_high": -9.023213061448352,
+          "n_boot": 9991
+        }
+      },
+      "cap512": {
+        "small_tumor_retained_pct": 64.80952380952382,
+        "auroc": {
+          "estimate": 87.49935256233917,
+          "ci_low": 83.24488137832236,
+          "ci_high": 90.77263557575192,
+          "n_boot": 10000
+        },
+        "d_auroc_vs_full": {
+          "estimate": -7.835492857577532,
+          "ci_low": -10.655127111888126,
+          "ci_high": -5.644564752477917,
+          "n_boot": 10000
+        },
+        "bacc": {
+          "estimate": 86.66007520468509,
+          "ci_low": 83.10330760202173,
+          "ci_high": 89.47886059941068,
+          "n_boot": 10000
+        },
+        "d_bacc_vs_full": {
+          "estimate": -5.832483716043711,
+          "ci_low": -8.264390546793734,
+          "ci_high": -3.889207539304434,
+          "n_boot": 10000
+        },
+        "sens": {
+          "estimate": 77.04839560439561,
+          "ci_low": 70.04444654380914,
+          "ci_high": 82.58482047284282,
+          "n_boot": 10000
+        },
+        "d_sens_vs_full": {
+          "estimate": -13.143399267399266,
+          "ci_low": -17.793669683346405,
+          "ci_high": -9.666913451320383,
+          "n_boot": 10000
+        },
+        "spec": {
+          "estimate": 96.27175480497456,
+          "ci_low": 94.95662754496396,
+          "ci_high": 97.52018325444378,
+          "n_boot": 10000
+        },
+        "d_spec_vs_full": {
+          "estimate": 1.4784318353118522,
+          "ci_low": 0.44310768927132643,
+          "ci_high": 2.741214825678353,
+          "n_boot": 10000
+        },
+        "small_sens": {
+          "estimate": 55.58652014652014,
+          "ci_low": 44.055449991185284,
+          "ci_high": 65.05932375129743,
+          "n_boot": 9991
+        },
+        "d_small_sens_vs_full": {
+          "estimate": -25.79076923076924,
+          "ci_low": -33.97835667600374,
+          "ci_high": -19.025323144288663,
+          "n_boot": 9991
+        }
+      },
+      "cap128": {
+        "small_tumor_retained_pct": 35.666666666666664,
+        "auroc": {
+          "estimate": 82.54019208345434,
+          "ci_low": 78.00420879679226,
+          "ci_high": 86.1967323609379,
+          "n_boot": 10000
+        },
+        "d_auroc_vs_full": {
+          "estimate": -12.794653336462378,
+          "ci_low": -16.25603939609711,
+          "ci_high": -10.029673035146208,
+          "n_boot": 10000
+        },
+        "bacc": {
+          "estimate": 81.90399047443042,
+          "ci_low": 78.05127158419893,
+          "ci_high": 84.92138676651007,
+          "n_boot": 10000
+        },
+        "d_bacc_vs_full": {
+          "estimate": -10.588568446298376,
+          "ci_low": -13.744737358158067,
+          "ci_high": -8.152860684171005,
+          "n_boot": 10000
+        },
+        "sens": {
+          "estimate": 67.00603663003662,
+          "ci_low": 59.4022646632868,
+          "ci_high": 72.8856959077309,
+          "n_boot": 10000
+        },
+        "d_sens_vs_full": {
+          "estimate": -23.185758241758244,
+          "ci_low": -29.23463984508664,
+          "ci_high": -18.61947245335547,
+          "n_boot": 10000
+        },
+        "spec": {
+          "estimate": 96.80194431882418,
+          "ci_low": 95.5528727402099,
+          "ci_high": 97.92651826465597,
+          "n_boot": 10000
+        },
+        "d_spec_vs_full": {
+          "estimate": 2.0086213491614897,
+          "ci_low": 0.7621636138622567,
+          "ci_high": 3.427383154491524,
+          "n_boot": 10000
+        },
+        "small_sens": {
+          "estimate": 37.50534798534799,
+          "ci_low": 27.10132994728583,
+          "ci_high": 46.2156830693816,
+          "n_boot": 9991
+        },
+        "d_small_sens_vs_full": {
+          "estimate": -43.8719413919414,
+          "ci_low": -52.65003246753247,
+          "ci_high": -36.147597840755736,
+          "n_boot": 9991
+        }
+      }
+    }
+  },
+  "mitigation_1k2k": {
+    "CAMELYON16_UNI2": {
+      "full": {
+        "small_tumor_retained_pct": 100.0,
+        "auroc": {
+          "estimate": 99.8418367346939,
+          "ci_low": 99.41836734693878,
+          "ci_high": 100.0,
+          "n_boot": 10000
+        },
+        "d_auroc_vs_full": {
+          "estimate": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "n_boot": 10000
+        },
+        "bacc": {
+          "estimate": 97.55102040816327,
+          "ci_low": 94.48979591836735,
+          "ci_high": 100.0,
+          "n_boot": 10000
+        },
+        "d_bacc_vs_full": {
+          "estimate": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "n_boot": 10000
+        },
+        "sens": {
+          "estimate": 95.10204081632654,
+          "ci_low": 88.9795918367347,
+          "ci_high": 100.0,
+          "n_boot": 10000
+        },
+        "d_sens_vs_full": {
+          "estimate": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "n_boot": 10000
+        },
+        "spec": {
+          "estimate": 100.0,
+          "ci_low": 100.0,
+          "ci_high": 100.0,
+          "n_boot": 10000
+        },
+        "d_spec_vs_full": {
+          "estimate": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "n_boot": 10000
+        },
+        "small_sens": {
+          "estimate": 91.11111111111111,
+          "ci_low": 80.0,
+          "ci_high": 100.0,
+          "n_boot": 10000
+        },
+        "d_small_sens_vs_full": {
+          "estimate": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "n_boot": 10000
+        }
+      },
+      "cap2048_random": {
+        "small_tumor_retained_pct": 97.77777777777777,
+        "auroc": {
+          "estimate": 98.90051020408177,
+          "ci_low": 97.75752551020409,
+          "ci_high": 99.71126275510211,
+          "n_boot": 10000
+        },
+        "d_auroc_vs_full": {
+          "estimate": -0.9413265306121303,
+          "ci_low": -2.0306249999999215,
+          "ci_high": -0.19081632653053582,
+          "n_boot": 10000
+        },
+        "bacc": {
+          "estimate": 95.0204081632653,
+          "ci_low": 91.46938775510205,
+          "ci_high": 97.9591836734694,
+          "n_boot": 10000
+        },
+        "d_bacc_vs_full": {
+          "estimate": -2.5306122448979664,
+          "ci_low": -4.755102040816325,
+          "ci_high": -0.7551020408163254,
+          "n_boot": 10000
+        },
+        "sens": {
+          "estimate": 90.04081632653062,
+          "ci_low": 82.93877551020408,
+          "ci_high": 95.91836734693878,
+          "n_boot": 10000
+        },
+        "d_sens_vs_full": {
+          "estimate": -5.061224489795919,
+          "ci_low": -9.51020408163265,
+          "ci_high": -1.5102040816326507,
+          "n_boot": 10000
+        },
+        "spec": {
+          "estimate": 100.0,
+          "ci_low": 100.0,
+          "ci_high": 100.0,
+          "n_boot": 10000
+        },
+        "d_spec_vs_full": {
+          "estimate": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "n_boot": 10000
+        },
+        "small_sens": {
+          "estimate": 81.92592592592592,
+          "ci_low": 70.26059782608695,
+          "ci_high": 92.14285714285712,
+          "n_boot": 10000
+        },
+        "d_small_sens_vs_full": {
+          "estimate": -9.18518518518519,
+          "ci_low": -16.800312499999997,
+          "ci_high": -2.956138107416888,
+          "n_boot": 10000
+        }
+      },
+      "cap2048_stratified": {
+        "small_tumor_retained_pct": 96.66666666666667,
+        "auroc": {
+          "estimate": 98.60969387755121,
+          "ci_low": 97.26835459183675,
+          "ci_high": 99.59748724489803,
+          "n_boot": 10000
+        },
+        "d_auroc_vs_full": {
+          "estimate": -1.2321428571426907,
+          "ci_low": -2.553073979591767,
+          "ci_high": -0.296913265306004,
+          "n_boot": 10000
+        },
+        "bacc": {
+          "estimate": 94.95918367346937,
+          "ci_low": 91.61224489795919,
+          "ci_high": 97.73469387755102,
+          "n_boot": 10000
+        },
+        "d_bacc_vs_full": {
+          "estimate": -2.5918367346938993,
+          "ci_low": -4.673469387755119,
+          "ci_high": -0.9382653061224427,
+          "n_boot": 10000
+        },
+        "sens": {
+          "estimate": 89.91836734693875,
+          "ci_low": 83.22448979591837,
+          "ci_high": 95.46938775510205,
+          "n_boot": 10000
+        },
+        "d_sens_vs_full": {
+          "estimate": -5.183673469387784,
+          "ci_low": -9.34693877551021,
+          "ci_high": -1.876530612244899,
+          "n_boot": 10000
+        },
+        "spec": {
+          "estimate": 100.0,
+          "ci_low": 100.0,
+          "ci_high": 100.0,
+          "n_boot": 10000
+        },
+        "d_spec_vs_full": {
+          "estimate": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "n_boot": 10000
+        },
+        "small_sens": {
+          "estimate": 81.70370370370371,
+          "ci_low": 70.56,
+          "ci_high": 91.2,
+          "n_boot": 10000
+        },
+        "d_small_sens_vs_full": {
+          "estimate": -9.407407407407405,
+          "ci_low": -16.21448412698412,
+          "ci_high": -3.53833333333333,
+          "n_boot": 10000
+        }
+      },
+      "cap2048_kcenter": {
+        "small_tumor_retained_pct": 100.0,
+        "auroc": {
+          "estimate": 99.85255102040817,
+          "ci_low": 99.4652806122449,
+          "ci_high": 100.0,
+          "n_boot": 10000
+        },
+        "d_auroc_vs_full": {
+          "estimate": 0.01071428571427191,
+          "ci_low": -0.06737244897959618,
+          "ci_high": 0.10460459183672464,
+          "n_boot": 10000
+        },
+        "bacc": {
+          "estimate": 97.75510204081633,
+          "ci_low": 94.89795918367346,
+          "ci_high": 100.0,
+          "n_boot": 10000
+        },
+        "d_bacc_vs_full": {
+          "estimate": 0.20408163265305745,
+          "ci_low": 0.0,
+          "ci_high": 0.6122448979591866,
+          "n_boot": 10000
+        },
+        "sens": {
+          "estimate": 95.51020408163265,
+          "ci_low": 89.79591836734694,
+          "ci_high": 100.0,
+          "n_boot": 10000
+        },
+        "d_sens_vs_full": {
+          "estimate": 0.4081632653061149,
+          "ci_low": 0.0,
+          "ci_high": 1.2244897959183731,
+          "n_boot": 10000
+        },
+        "spec": {
+          "estimate": 100.0,
+          "ci_low": 100.0,
+          "ci_high": 100.0,
+          "n_boot": 10000
+        },
+        "d_spec_vs_full": {
+          "estimate": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "n_boot": 10000
+        },
+        "small_sens": {
+          "estimate": 91.85185185185185,
+          "ci_low": 81.53846153846153,
+          "ci_high": 100.0,
+          "n_boot": 10000
+        },
+        "d_small_sens_vs_full": {
+          "estimate": 0.7407407407407334,
+          "ci_low": 0.0,
+          "ci_high": 2.5,
+          "n_boot": 10000
+        }
+      },
+      "cap2048_topk": {
+        "small_tumor_retained_pct": 100.0,
+        "auroc": {
+          "estimate": 99.68367346938776,
+          "ci_low": 98.93367346938776,
+          "ci_high": 100.0,
+          "n_boot": 10000
+        },
+        "d_auroc_vs_full": {
+          "estimate": -0.15816326530614333,
+          "ci_low": -0.535714285714306,
+          "ci_high": 0.0,
+          "n_boot": 10000
+        },
+        "bacc": {
+          "estimate": 97.75510204081633,
+          "ci_low": 94.89795918367346,
+          "ci_high": 100.0,
+          "n_boot": 10000
+        },
+        "d_bacc_vs_full": {
+          "estimate": 0.20408163265305745,
+          "ci_low": 0.0,
+          "ci_high": 0.6122448979591866,
+          "n_boot": 10000
+        },
+        "sens": {
+          "estimate": 95.51020408163265,
+          "ci_low": 89.79591836734694,
+          "ci_high": 100.0,
+          "n_boot": 10000
+        },
+        "d_sens_vs_full": {
+          "estimate": 0.4081632653061149,
+          "ci_low": 0.0,
+          "ci_high": 1.2244897959183731,
+          "n_boot": 10000
+        },
+        "spec": {
+          "estimate": 100.0,
+          "ci_low": 100.0,
+          "ci_high": 100.0,
+          "n_boot": 10000
+        },
+        "d_spec_vs_full": {
+          "estimate": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "n_boot": 10000
+        },
+        "small_sens": {
+          "estimate": 91.85185185185185,
+          "ci_low": 81.53846153846153,
+          "ci_high": 100.0,
+          "n_boot": 10000
+        },
+        "d_small_sens_vs_full": {
+          "estimate": 0.7407407407407334,
+          "ci_low": 0.0,
+          "ci_high": 2.5,
+          "n_boot": 10000
+        }
+      },
+      "cap1000_random": {
+        "small_tumor_retained_pct": 91.48148148148148,
+        "auroc": {
+          "estimate": 97.87040816326576,
+          "ci_low": 96.14477040816331,
+          "ci_high": 99.16531887755114,
+          "n_boot": 10000
+        },
+        "d_auroc_vs_full": {
+          "estimate": -1.9714285714281345,
+          "ci_low": -3.681198979591753,
+          "ci_high": -0.7122448979591095,
+          "n_boot": 10000
+        },
+        "bacc": {
+          "estimate": 92.43979591836734,
+          "ci_low": 88.26530612244898,
+          "ci_high": 96.0204081632653,
+          "n_boot": 10000
+        },
+        "d_bacc_vs_full": {
+          "estimate": -5.11122448979593,
+          "ci_low": -8.19114795918367,
+          "ci_high": -2.4785714285714273,
+          "n_boot": 10000
+        },
+        "sens": {
+          "estimate": 84.97959183673467,
+          "ci_low": 76.65306122448979,
+          "ci_high": 92.1234693877551,
+          "n_boot": 10000
+        },
+        "d_sens_vs_full": {
+          "estimate": -10.122448979591866,
+          "ci_low": -16.326530612244895,
+          "ci_high": -4.857142857142847,
+          "n_boot": 10000
+        },
+        "spec": {
+          "estimate": 99.9,
+          "ci_low": 99.69999999999999,
+          "ci_high": 100.0,
+          "n_boot": 10000
+        },
+        "d_spec_vs_full": {
+          "estimate": -0.09999999999999432,
+          "ci_low": -0.30000000000001137,
+          "ci_high": 0.0,
+          "n_boot": 10000
+        },
+        "small_sens": {
+          "estimate": 72.74074074074075,
+          "ci_low": 59.866551724137935,
+          "ci_high": 84.52173913043477,
+          "n_boot": 10000
+        },
+        "d_small_sens_vs_full": {
+          "estimate": -18.370370370370367,
+          "ci_low": -28.250201612903226,
+          "ci_high": -9.600000000000009,
+          "n_boot": 10000
+        }
+      },
+      "cap1000_stratified": {
+        "small_tumor_retained_pct": 91.85185185185185,
+        "auroc": {
+          "estimate": 98.06989795918375,
+          "ci_low": 96.61375000000008,
+          "ci_high": 99.19133928571434,
+          "n_boot": 10000
+        },
+        "d_auroc_vs_full": {
+          "estimate": -1.7719387755101508,
+          "ci_low": -3.2148341836734375,
+          "ci_high": -0.6872448979591305,
+          "n_boot": 10000
+        },
+        "bacc": {
+          "estimate": 93.09617346938775,
+          "ci_low": 89.23866709183675,
+          "ci_high": 96.40838010204081,
+          "n_boot": 10000
+        },
+        "d_bacc_vs_full": {
+          "estimate": -4.454846938775518,
+          "ci_low": -7.1545918367346815,
+          "ci_high": -2.1545918367346815,
+          "n_boot": 10000
+        },
+        "sens": {
+          "estimate": 86.3673469387755,
+          "ci_low": 78.61224489795919,
+          "ci_high": 92.97959183673467,
+          "n_boot": 10000
+        },
+        "d_sens_vs_full": {
+          "estimate": -8.734693877551038,
+          "ci_low": -14.122448979591837,
+          "ci_high": -4.1632653061224545,
+          "n_boot": 10000
+        },
+        "spec": {
+          "estimate": 99.825,
+          "ci_low": 99.475,
+          "ci_high": 100.0,
+          "n_boot": 10000
+        },
+        "d_spec_vs_full": {
+          "estimate": -0.17499999999999716,
+          "ci_low": -0.5250000000000057,
+          "ci_high": 0.0,
+          "n_boot": 10000
+        },
+        "small_sens": {
+          "estimate": 75.25925925925925,
+          "ci_low": 63.18130498533724,
+          "ci_high": 85.99999999999999,
+          "n_boot": 10000
+        },
+        "d_small_sens_vs_full": {
+          "estimate": -15.851851851851862,
+          "ci_low": -24.424350649350647,
+          "ci_high": -8.18127272727274,
+          "n_boot": 10000
+        }
+      },
+      "cap1000_kcenter": {
+        "small_tumor_retained_pct": 100.0,
+        "auroc": {
+          "estimate": 99.84336734693882,
+          "ci_low": 99.47346938775512,
+          "ci_high": 100.0,
+          "n_boot": 10000
+        },
+        "d_auroc_vs_full": {
+          "estimate": 0.0015306122449203485,
+          "ci_low": -0.08571428571428896,
+          "ci_high": 0.1214285714285527,
+          "n_boot": 10000
+        },
+        "bacc": {
+          "estimate": 97.75510204081633,
+          "ci_low": 94.89795918367346,
+          "ci_high": 100.0,
+          "n_boot": 10000
+        },
+        "d_bacc_vs_full": {
+          "estimate": 0.20408163265305745,
+          "ci_low": 0.0,
+          "ci_high": 0.6122448979591866,
+          "n_boot": 10000
+        },
+        "sens": {
+          "estimate": 95.51020408163265,
+          "ci_low": 89.79591836734694,
+          "ci_high": 100.0,
+          "n_boot": 10000
+        },
+        "d_sens_vs_full": {
+          "estimate": 0.4081632653061149,
+          "ci_low": 0.0,
+          "ci_high": 1.2244897959183731,
+          "n_boot": 10000
+        },
+        "spec": {
+          "estimate": 100.0,
+          "ci_low": 100.0,
+          "ci_high": 100.0,
+          "n_boot": 10000
+        },
+        "d_spec_vs_full": {
+          "estimate": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "n_boot": 10000
+        },
+        "small_sens": {
+          "estimate": 91.85185185185185,
+          "ci_low": 81.53846153846153,
+          "ci_high": 100.0,
+          "n_boot": 10000
+        },
+        "d_small_sens_vs_full": {
+          "estimate": 0.7407407407407334,
+          "ci_low": 0.0,
+          "ci_high": 2.5,
+          "n_boot": 10000
+        }
+      },
+      "cap1000_topk": {
+        "small_tumor_retained_pct": 100.0,
+        "auroc": {
+          "estimate": 99.65306122448983,
+          "ci_low": 98.85714285714286,
+          "ci_high": 100.0,
+          "n_boot": 10000
+        },
+        "d_auroc_vs_full": {
+          "estimate": -0.18877551020406713,
+          "ci_low": -0.6326530612244738,
+          "ci_high": 0.0,
+          "n_boot": 10000
+        },
+        "bacc": {
+          "estimate": 97.75510204081633,
+          "ci_low": 94.89795918367346,
+          "ci_high": 100.0,
+          "n_boot": 10000
+        },
+        "d_bacc_vs_full": {
+          "estimate": 0.20408163265305745,
+          "ci_low": 0.0,
+          "ci_high": 0.6122448979591866,
+          "n_boot": 10000
+        },
+        "sens": {
+          "estimate": 95.51020408163265,
+          "ci_low": 89.79591836734694,
+          "ci_high": 100.0,
+          "n_boot": 10000
+        },
+        "d_sens_vs_full": {
+          "estimate": 0.4081632653061149,
+          "ci_low": 0.0,
+          "ci_high": 1.2244897959183731,
+          "n_boot": 10000
+        },
+        "spec": {
+          "estimate": 100.0,
+          "ci_low": 100.0,
+          "ci_high": 100.0,
+          "n_boot": 10000
+        },
+        "d_spec_vs_full": {
+          "estimate": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "n_boot": 10000
+        },
+        "small_sens": {
+          "estimate": 91.85185185185185,
+          "ci_low": 81.53846153846153,
+          "ci_high": 100.0,
+          "n_boot": 10000
+        },
+        "d_small_sens_vs_full": {
+          "estimate": 0.7407407407407334,
+          "ci_low": 0.0,
+          "ci_high": 2.5,
+          "n_boot": 10000
+        }
+      }
+    },
+    "CAMELYON16_Virchow2": {
+      "full": {
+        "small_tumor_retained_pct": 100.0,
+        "auroc": {
+          "estimate": 99.1683673469389,
+          "ci_low": 97.43367346938786,
+          "ci_high": 100.0,
+          "n_boot": 10000
+        },
+        "d_auroc_vs_full": {
+          "estimate": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "n_boot": 10000
+        },
+        "bacc": {
+          "estimate": 97.17602040816325,
+          "ci_low": 93.91071428571429,
+          "ci_high": 99.625,
+          "n_boot": 10000
+        },
+        "d_bacc_vs_full": {
+          "estimate": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "n_boot": 10000
+        },
+        "sens": {
+          "estimate": 95.10204081632651,
+          "ci_low": 88.57142857142857,
+          "ci_high": 99.59183673469387,
+          "n_boot": 10000
+        },
+        "d_sens_vs_full": {
+          "estimate": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "n_boot": 10000
+        },
+        "spec": {
+          "estimate": 99.25000000000001,
+          "ci_low": 97.75,
+          "ci_high": 100.0,
+          "n_boot": 10000
+        },
+        "d_spec_vs_full": {
+          "estimate": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "n_boot": 10000
+        },
+        "small_sens": {
+          "estimate": 91.11111111111111,
+          "ci_low": 80.0,
+          "ci_high": 99.28571428571429,
+          "n_boot": 10000
+        },
+        "d_small_sens_vs_full": {
+          "estimate": 0.0,
+          "ci_low": 0.0,
+          "ci_high": 0.0,
+          "n_boot": 10000
+        }
+      },
+      "cap2048_random": {
+        "small_tumor_retained_pct": 97.77777777777777,
+        "auroc": {
+          "estimate": 98.4742346938779,
+          "ci_low": 96.68517857142857,
+          "ci_high": 99.6714795918368,
+          "n_boot": 10000
+        },
+        "d_auroc_vs_full": {
+          "estimate": -0.6941326530609899,
+          "ci_low": -1.4816326530611554,
+          "ci_high": -0.11070790816320342,
+          "n_boot": 10000
+        },
+        "bacc": {
+          "estimate": 95.06607142857143,
+          "ci_low": 91.81323341836735,
+          "ci_high": 97.74214285714285,
+          "n_boot": 10000
+        },
+        "d_bacc_vs_full": {
+          "estimate": -2.1099489795918203,
+          "ci_low": -3.9620089285714175,
+          "ci_high": -0.5063775510203925,
+          "n_boot": 10000
+        },
+        "sens": {
+          "estimate": 90.85714285714286,
+          "ci_low": 84.40816326530613,
+          "ci_high": 96.12244897959184,
+          "n_boot": 10000
+        },
+        "d_sens_vs_full": {
+          "estimate": -4.244897959183646,
+          "ci_low": -7.8775510204081485,
+          "ci_high": -1.2244897959183585,
+          "n_boot": 10000
+        },
+        "spec": {
+          "estimate": 99.27500000000002,
+          "ci_low": 98.275,
+          "ci_high": 100.0,
+          "n_boot": 10000
+        },
+        "d_spec_vs_full": {
+          "estimate": 0.025000000000005684,
+          "ci_low": -0.799999999999983,
+          "ci_high": 1.0,
+          "n_boot": 10000
+        },
+        "small_sens": {
+          "estimate": 83.4074074074074,
+          "ci_low": 72.74976851851851,
+          "ci_high": 92.45168621700878,
+          "n_boot": 10000
+        },
+        "d_small_sens_vs_full": {
+          "estimate": -7.7037037037037095,
+          "ci_low": -13.793437152391556,
+          "ci_high": -2.3448275862069035,
+          "n_boot": 10000
+        }
+      },
+      "cap2048_stratified": {
+        "small_tumor_retained_pct": 96.66666666666667,
+        "auroc": {
+          "estimate": 98.08290816326564,
+          "ci_low": 96.22648596938774,
+          "ci_high": 99.41989795918377,
+          "n_boot": 10000
+        },
+        "d_auroc_vs_full": {
+          "estimate": -1.085459183673251,
+          "ci_low": -2.124489795918196,
+          "ci_high": -0.283928571428503,
+          "n_boot": 10000
+        },
+        "bacc": {
+          "estimate": 94.60000000000001,
+          "ci_low": 91.28389030612244,
+          "ci_high": 97.41429846938776,
+          "n_boot": 10000
+        },
+        "d_bacc_vs_full": {
+          "estimate": -2.576020408163245,
+          "ci_low": -4.714298469387764,
+          "ci_high": -0.7550829081632787,
+          "n_boot": 10000
+        },
+        "sens": {
+          "estimate": 90.0,
+          "ci_low": 83.46938775510205,
+          "ci_high": 95.38775510204081,
+          "n_boot": 10000
+        },
+        "d_sens_vs_full": {
+          "estimate": -5.102040816326507,
+          "ci_low": -9.346938775510196,
+          "ci_high": -1.5091836734694009,
+          "n_boot": 10000
+        },
+        "spec": {
+          "estimate": 99.20000000000002,
+          "ci_low": 97.79999999999998,
+          "ci_high": 100.0,
+          "n_boot": 10000
+        },
+        "d_spec_vs_full": {
+          "estimate": -0.04999999999999716,
+          "ci_low": -0.45000000000000284,
+          "ci_high": 0.375,
+          "n_boot": 10000
+        },
+        "small_sens": {
+          "estimate": 81.85185185185185,
+          "ci_low": 71.18518518518519,
+          "ci_high": 91.0,
+          "n_boot": 10000
+        },
+        "d_small_sens_vs_full": {
+          "estimate": -9.259259259259267,
+          "ci_low": -16.348059006211173,
+          "ci_high": -2.866428571428582,
+          "n_boot": 10000
+        }
+      },
+      "cap2048_kcenter": {
+        "small_tumor_retained_pct": 100.0,
+        "auroc": {
+          "estimate": 99.05816326530619,
+          "ci_low": 97.10709183673471,
+          "ci_high": 100.0,
+          "n_boot": 10000
+        },
+        "d_auroc_vs_full": {
+          "estimate": -0.1102040816327019,
+          "ci_low": -0.479591836734658,
+          "ci_high": 0.06530612244897363,
+          "n_boot": 10000
+        },
+        "bacc": {
+          "estimate": 97.43826530612245,
+          "ci_low": 94.80610969387756,
+          "ci_high": 99.38775510204081,
+          "n_boot": 10000
+        },
+        "d_bacc_vs_full": {
+          "estimate": 0.26224489795919226,
+          "ci_low": -0.7250000000000089,
+          "ci_high": 1.8367346938775455,
+          "n_boot": 10000
+        },
+        "sens": {
+          "estimate": 96.3265306122449,
+          "ci_low": 91.42857142857143,
+          "ci_high": 99.59183673469387,
+          "n_boot": 10000
+        },
+        "d_sens_vs_full": {
+          "estimate": 1.2244897959183874,
+          "ci_low": 0.0,
+          "ci_high": 3.6734693877551194,
+          "n_boot": 10000
+        },
+        "spec": {
+          "estimate": 98.54999999999998,
+          "ci_low": 96.55000000000001,
+          "ci_high": 100.0,
+          "n_boot": 10000
+        },
+        "d_spec_vs_full": {
+          "estimate": -0.7000000000000313,
+          "ci_low": -1.8500000000000085,
+          "ci_high": 0.0,
+          "n_boot": 10000
+        },
+        "small_sens": {
+          "estimate": 93.33333333333333,
+          "ci_low": 84.61538461538461,
+          "ci_high": 99.28571428571429,
+          "n_boot": 10000
+        },
+        "d_small_sens_vs_full": {
+          "estimate": 2.2222222222222143,
+          "ci_low": 0.0,
+          "ci_high": 7.5,
+          "n_boot": 10000
+        }
+      },
+      "cap2048_topk": {
+        "small_tumor_retained_pct": 100.0,
+        "auroc": {
+          "estimate": 99.20918367346945,
+          "ci_low": 97.5510204081633,
+          "ci_high": 100.0,
+          "n_boot": 10000
+        },
+        "d_auroc_vs_full": {
+          "estimate": 0.04081632653056033,
+          "ci_low": -0.18367346938774176,
+          "ci_high": 0.3520408163264655,
+          "n_boot": 10000
+        },
+        "bacc": {
+          "estimate": 97.00510204081633,
+          "ci_low": 93.9438775510204,
+          "ci_high": 99.42091836734694,
+          "n_boot": 10000
+        },
+        "d_bacc_vs_full": {
+          "estimate": -0.17091836734692833,
+          "ci_low": -1.125,
+          "ci_high": 0.6122448979591866,
+          "n_boot": 10000
+        },
+        "sens": {
+          "estimate": 95.51020408163265,
+          "ci_low": 89.79591836734694,
+          "ci_high": 99.59183673469387,
+          "n_boot": 10000
+        },
+        "d_sens_vs_full": {
+          "estimate": 0.40816326530614333,
+          "ci_low": 0.0,
+          "ci_high": 1.2244897959183874,
+          "n_boot": 10000
+        },
+        "spec": {
+          "estimate": 98.5,
+          "ci_low": 96.25,
+          "ci_high": 100.0,
+          "n_boot": 10000
+        },
+        "d_spec_vs_full": {
+          "estimate": -0.7500000000000142,
+          "ci_low": -2.2500000000000284,
+          "ci_high": 0.0,
+          "n_boot": 10000
+        },
+        "small_sens": {
+          "estimate": 91.85185185185185,
+          "ci_low": 81.81818181818181,
+          "ci_high": 99.28571428571429,
+          "n_boot": 10000
+        },
+        "d_small_sens_vs_full": {
+          "estimate": 0.7407407407407334,
+          "ci_low": 0.0,
+          "ci_high": 2.5,
+          "n_boot": 10000
+        }
+      },
+      "cap1000_random": {
+        "small_tumor_retained_pct": 91.48148148148148,
+        "auroc": {
+          "estimate": 96.62066326530679,
+          "ci_low": 94.3582844387755,
+          "ci_high": 98.39491071428606,
+          "n_boot": 10000
+        },
+        "d_auroc_vs_full": {
+          "estimate": -2.547704081632105,
+          "ci_low": -4.354119897959004,
+          "ci_high": -1.1196364795917295,
+          "n_boot": 10000
+        },
+        "bacc": {
+          "estimate": 92.4076530612245,
+          "ci_low": 88.42801020408163,
+          "ci_high": 95.81836734693879,
+          "n_boot": 10000
+        },
+        "d_bacc_vs_full": {
+          "estimate": -4.76836734693876,
+          "ci_low": -7.731160714285713,
+          "ci_high": -2.1555739795918303,
+          "n_boot": 10000
+        },
+        "sens": {
+          "estimate": 85.265306122449,
+          "ci_low": 77.30612244897961,
+          "ci_high": 92.04081632653062,
+          "n_boot": 10000
+        },
+        "d_sens_vs_full": {
+          "estimate": -9.836734693877503,
+          "ci_low": -15.51020408163265,
+          "ci_high": -4.938775510204081,
+          "n_boot": 10000
+        },
+        "spec": {
+          "estimate": 99.55,
+          "ci_low": 98.85000000000001,
+          "ci_high": 100.0,
+          "n_boot": 10000
+        },
+        "d_spec_vs_full": {
+          "estimate": 0.29999999999998295,
+          "ci_low": -0.9499999999999886,
+          "ci_high": 2.25,
+          "n_boot": 10000
+        },
+        "small_sens": {
+          "estimate": 73.25925925925925,
+          "ci_low": 61.11091954022989,
+          "ci_high": 84.28571428571429,
+          "n_boot": 10000
+        },
+        "d_small_sens_vs_full": {
+          "estimate": -17.851851851851862,
+          "ci_low": -26.560285714285715,
+          "ci_high": -9.642694805194804,
+          "n_boot": 10000
+        }
+      },
+      "cap1000_stratified": {
+        "small_tumor_retained_pct": 91.85185185185185,
+        "auroc": {
+          "estimate": 97.12551020408227,
+          "ci_low": 94.9540688775513,
+          "ci_high": 98.79387755102056,
+          "n_boot": 10000
+        },
+        "d_auroc_vs_full": {
+          "estimate": -2.0428571428566187,
+          "ci_low": -3.6597193877549055,
+          "ci_high": -0.7989158163263815,
+          "n_boot": 10000
+        },
+        "bacc": {
+          "estimate": 93.32142857142858,
+          "ci_low": 89.61221938775509,
+          "ci_high": 96.41224489795917,
+          "n_boot": 10000
+        },
+        "d_bacc_vs_full": {
+          "estimate": -3.85459183673467,
+          "ci_low": -6.335216836734694,
+          "ci_high": -1.7117219387755047,
+          "n_boot": 10000
+        },
+        "sens": {
+          "estimate": 87.14285714285714,
+          "ci_low": 79.83673469387756,
+          "ci_high": 93.22448979591837,
+          "n_boot": 10000
+        },
+        "d_sens_vs_full": {
+          "estimate": -7.959183673469369,
+          "ci_low": -12.857142857142861,
+          "ci_high": -3.8367346938775455,
+          "n_boot": 10000
+        },
+        "spec": {
+          "estimate": 99.50000000000001,
+          "ci_low": 98.6,
+          "ci_high": 100.0,
+          "n_boot": 10000
+        },
+        "d_spec_vs_full": {
+          "estimate": 0.25,
+          "ci_low": -0.29999999999998295,
+          "ci_high": 1.049999999999983,
+          "n_boot": 10000
+        },
+        "small_sens": {
+          "estimate": 76.66666666666669,
+          "ci_low": 65.10336206896552,
+          "ci_high": 86.57165898617511,
+          "n_boot": 10000
+        },
+        "d_small_sens_vs_full": {
+          "estimate": -14.444444444444429,
+          "ci_low": -22.20708128078818,
+          "ci_high": -7.499537037037044,
+          "n_boot": 10000
+        }
+      },
+      "cap1000_kcenter": {
+        "small_tumor_retained_pct": 100.0,
+        "auroc": {
+          "estimate": 99.11071428571428,
+          "ci_low": 97.26775510204087,
+          "ci_high": 100.0,
+          "n_boot": 10000
+        },
+        "d_auroc_vs_full": {
+          "estimate": -0.05765306122461311,
+          "ci_low": -0.3454209183673587,
+          "ci_high": 0.13572704081636555,
+          "n_boot": 10000
+        },
+        "bacc": {
+          "estimate": 97.34897959183672,
+          "ci_low": 94.55497448979591,
+          "ci_high": 99.46938775510205,
+          "n_boot": 10000
+        },
+        "d_bacc_vs_full": {
+          "estimate": 0.17295918367346985,
+          "ci_low": -1.2209183673469401,
+          "ci_high": 1.851543367346927,
+          "n_boot": 10000
+        },
+        "sens": {
+          "estimate": 96.89795918367346,
+          "ci_low": 92.0,
+          "ci_high": 99.95918367346938,
+          "n_boot": 10000
+        },
+        "d_sens_vs_full": {
+          "estimate": 1.7959183673469568,
+          "ci_low": -0.040816326530617175,
+          "ci_high": 4.816326530612244,
+          "n_boot": 10000
+        },
+        "spec": {
+          "estimate": 97.79999999999998,
+          "ci_low": 94.9,
+          "ci_high": 100.0,
+          "n_boot": 10000
+        },
+        "d_spec_vs_full": {
+          "estimate": -1.4500000000000313,
+          "ci_low": -3.351250000000007,
+          "ci_high": 0.0,
+          "n_boot": 10000
+        },
+        "small_sens": {
+          "estimate": 94.37037037037037,
+          "ci_low": 85.80611790878754,
+          "ci_high": 99.91666666666667,
+          "n_boot": 10000
+        },
+        "d_small_sens_vs_full": {
+          "estimate": 3.2592592592592524,
+          "ci_low": -0.0769230769230802,
+          "ci_high": 8.667187499999997,
+          "n_boot": 10000
+        }
+      },
+      "cap1000_topk": {
+        "small_tumor_retained_pct": 100.0,
+        "auroc": {
+          "estimate": 99.3163265306123,
+          "ci_low": 97.8775510204082,
+          "ci_high": 100.0,
+          "n_boot": 10000
+        },
+        "d_auroc_vs_full": {
+          "estimate": 0.14795918367340732,
+          "ci_low": -0.1071428571428612,
+          "ci_high": 0.6479591836734503,
+          "n_boot": 10000
+        },
+        "bacc": {
+          "estimate": 97.44642857142856,
+          "ci_low": 94.62244897959184,
+          "ci_high": 99.59183673469389,
+          "n_boot": 10000
+        },
+        "d_bacc_vs_full": {
+          "estimate": 0.2704081632653015,
+          "ci_low": -1.1709183673469283,
+          "ci_high": 1.9948979591836746,
+          "n_boot": 10000
+        },
+        "sens": {
+          "estimate": 97.14285714285714,
+          "ci_low": 92.24489795918367,
+          "ci_high": 100.0,
+          "n_boot": 10000
+        },
+        "d_sens_vs_full": {
+          "estimate": 2.0408163265306314,
+          "ci_low": 0.0,
+          "ci_high": 5.306122448979579,
+          "n_boot": 10000
+        },
+        "spec": {
+          "estimate": 97.74999999999999,
+          "ci_low": 94.75000000000001,
+          "ci_high": 100.0,
+          "n_boot": 10000
+        },
+        "d_spec_vs_full": {
+          "estimate": -1.5000000000000284,
+          "ci_low": -3.5,
+          "ci_high": 0.0,
+          "n_boot": 10000
+        },
+        "small_sens": {
+          "estimate": 94.81481481481481,
+          "ci_low": 86.25,
+          "ci_high": 100.0,
+          "n_boot": 10000
+        },
+        "d_small_sens_vs_full": {
+          "estimate": 3.7037037037036953,
+          "ci_low": 0.0,
+          "ci_high": 9.230769230769226,
+          "n_boot": 10000
+        }
+      }
+    }
+  }
+}

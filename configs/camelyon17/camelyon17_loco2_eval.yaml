@@ -1,0 +1,4 @@
+extends: ../camelyon16/camelyon16_eval.yaml
+paths:
+  feature_dir: ${BAGSHIFT_DATA_ROOT:-./data}/CAMELYON17/features_bagshift/features
+  test_csv: ${BAGSHIFT_DATA_ROOT:-./data}/CAMELYON17/features_bagshift/splits/loco_center2/test.csv

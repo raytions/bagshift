@@ -1,0 +1,5 @@
+extends: nsclc_attention.yaml
+seed: 2027
+output:
+  checkpoint_dir: artifacts/checkpoints/nsclc_attention_ref512_s2027
+  log_dir: artifacts/logs/nsclc_attention_ref512_s2027

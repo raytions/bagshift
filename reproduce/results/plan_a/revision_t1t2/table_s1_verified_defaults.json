@@ -1,0 +1,175 @@
+{
+  "generated_at_utc": "2026-12-19T15:21:00Z",
+  "audit_date": "2026-12-17",
+  "verification_date": "2026-12-19",
+  "verification_method": "Shallow clones of all 19 official GitHub repositories audited at pinned commit SHAs plus GitHub API commit & raw-file verification for HIPT and all 6 tissue-segmentation pipelines.",
+  "hipt_commit_verification": {
+    "repo": "mahmoodlab/HIPT",
+    "commit_sha_7": "780fafa",
+    "commit_sha_full": "780fafaed2e5b112bc1ed6e78852af1fe6714342",
+    "commit_date": "2024-03-19",
+    "note": "Previously listed as '[HEAD]' from a sparse checkout; resolved via GitHub API to exact commit 780fafa (2024-03-19). No bag-size patch cap exists (4096 in HIPT refers to region size in pixels, not patch count)."
+  },
+  "summary_counts": {
+    "total_repositories_audited": 19,
+    "general_tissue_segmentation_pipelines": 6,
+    "small_fragment_drop_default_count": "6/6 (CLAM, ACMIL via CLAM, TRIDENT, TIAToolbox, HistoQC, PathML)",
+    "keep_largest_or_topk_default_count": "0/6 (manual keep_ids/exclude_ids only in CLAM & TRIDENT)",
+    "train_dynamic_cap_full_test_default_count": "2 (Slideflow bag_size=512 -> None; STAMP bag_size=512 -> None)",
+    "matched_train_and_test_cap_present_count": "1 (Patho-Bench BAG_SIZE=2048 for ABMIL/CHIEF/THREADS/TITAN; null for GigaPath)",
+    "code_cap_overridden_in_configs_count": "1 (Prov-GigaPath max_tiles=1000 in code, overridden to 1000000 in task configs)",
+    "automatic_empty_mask_fallback_count": "0/6 (no general segmentation pipeline automatically switches thresholding method on empty mask)"
+  },
+  "six_segmentation_pipelines": [
+    {
+      "name": "CLAM",
+      "repo": "mahmoodlab/CLAM",
+      "commit_sha_7": "53e2409",
+      "commit_date": "2025-04-14",
+      "source_files": [
+        "create_patches_fp.py:51-52",
+        "wsi_core/WholeSlideImage.py:91-92,120,132-133,151-154,164,176-179,269,324",
+        "presets/bwh_resection.csv",
+        "presets/tcga.csv",
+        "presets/bwh_biopsy.csv",
+        "docs/README.md:101"
+      ],
+      "parameter_name": "a_t (plus a_h, max_n_holes)",
+      "default_value": "a_t=100 (a_h=16, max_n_holes=8); presets: bwh_resection a_t=100, tcga a_t=16, bwh_biopsy a_t=1",
+      "magnification_and_units": "Multiples of 512x512 level-0 pixels (a_t * 512^2 level-0 px^2; 26,214,400 level-0 px^2 at a_t=100)",
+      "converted_physical_area_mm2": {
+        "at_40x_0.243_mpp_camelyon16_radboud": 1.549,
+        "at_40x_0.250_mpp_nominal": 1.638,
+        "at_20x_0.500_mpp_unmodified_pixel_default_panda": 6.554,
+        "tcga_preset_a_t_16_at_40x_0.243_mpp": 0.248,
+        "bwh_biopsy_preset_a_t_1_at_40x_0.243_mpp": 0.0155,
+        "notes": "In CAMELYON16 (level0_span=512 at 0.243 um/px), a_t=100 corresponds to >100 256px@20x patches (~1.50-1.55 mm^2). On 20x level-0 PANDA slides (0.50 um/px), unmodified a_t=100 corresponds to >400 256px patches (>=401 patches, ~6.55-6.57 mm^2)."
+      },
+      "keep_largest_or_topk": "Manual only (keep_ids / exclude_ids)",
+      "empty_mask_fallback_status": "Absent (default uses fixed HSV saturation sthresh=8-20 with use_otsu=False; black padding has ~0 saturation; returns 0 contours / empty bag if no contour exceeds a_t)"
+    },
+    {
+      "name": "ACMIL",
+      "repo": "dazhangyu123/ACMIL",
+      "commit_sha_7": "e53d19c",
+      "commit_date": "2025-04-28",
+      "source_files": [
+        "Step1_create_patches_fp.py:62"
+      ],
+      "parameter_name": "a_t (reuses CLAM create_patches_fp.py)",
+      "default_value": "a_t=100, a_h=16, max_n_holes=8",
+      "magnification_and_units": "Multiples of 512x512 level-0 pixels (identical to CLAM)",
+      "converted_physical_area_mm2": {
+        "at_40x_0.243_mpp_camelyon16": 1.549,
+        "at_40x_0.250_mpp_nominal": 1.638,
+        "at_20x_0.500_mpp_unmodified": 6.554
+      },
+      "keep_largest_or_topk": "Manual only (inherits CLAM)",
+      "empty_mask_fallback_status": "Absent (inherits CLAM)"
+    },
+    {
+      "name": "TRIDENT",
+      "repo": "mahmoodlab/TRIDENT",
+      "commit_sha_7": "27f7247",
+      "commit_date": "2026-11-26",
+      "source_files": [
+        "trident/IO.py:698-704,758-768,850-853",
+        "trident/wsi_objects/WSI.py:542-560,661-665",
+        "trident/segmentation_models/load.py:366-385",
+        "run_batch_of_slides.py:76,122"
+      ],
+      "parameter_name": "min_contour_area (general mask_to_gdf); min_tissue_area_mm2 (TissueQC/GrandQC)",
+      "default_value": "mask_to_gdf: min_contour_area=1000 (a_t = min_contour_area * pixel_size^2), max_nb_holes=0 (or 20); TissueQC: min_tissue_area_mm2=0.01 (mask_mpp=8.0, min_artifact_area_mm2=0.005, min_artifact_width_um=24.0)",
+      "magnification_and_units": "mask_to_gdf scales min_contour_area=1000 by level-0 pixel_size^2 (um/px)^2 on the downscaled segmentation mask (WSI.py passes pixel_size=self.mpp); TissueQC operates directly in physical mm^2 at mask_mpp=8.0 um/px (~1.25x)",
+      "converted_physical_area_mm2": {
+        "tissueqc_min_tissue_area_mm2": 0.01,
+        "tissueqc_min_artifact_area_mm2": 0.005,
+        "mask_to_gdf_a_t_formula": "1000 * (level0_mpp)^2 in downscaled mask pixels (at 1.25x/8 um/px mask and 0.25 um/px level-0: 62.5 mask px = 0.0040 mm^2; at 0.50 um/px level-0: 250 mask px = 0.0160 mm^2)"
+      },
+      "keep_largest_or_topk": "Manual only (keep_ids / exclude_ids)",
+      "empty_mask_fallback_status": "Absent (trident/IO.py:767 prints '[Warning] No contour were detected. Contour GeoJSON will be empty.' and writes an empty GeoJSON; --skip_errors defaults to False)"
+    },
+    {
+      "name": "TIAToolbox",
+      "repo": "TissueImageAnalytics/tiatoolbox",
+      "commit_sha_7": "73e43f5",
+      "commit_date": "2026-12-11",
+      "source_files": [
+        "tiatoolbox/tools/tissuemask.py:204-268"
+      ],
+      "parameter_name": "MorphologicalMasker(min_region_size, mpp, power, kernel_size)",
+      "default_value": "min_region_size=None -> defaults to int(np.sum(self.kernel)), where elliptical kernel diameter is max(32/mpp, 1) px (code line 252; docstring says 64/mpp; defaults to 1x1 if mpp/power/kernel_size all None)",
+      "magnification_and_units": "Pixels at mask working resolution (mpp um/px); elliptical kernel diameter = 32 um physically",
+      "converted_physical_area_mm2": {
+        "analytical_ellipse_area_mm2": 0.000804,
+        "at_1.25x_8_mpp_4x4_ellipse": 0.000768,
+        "at_2.5x_4_mpp_8x8_ellipse": 0.000832,
+        "notes": "Because kernel_size = round(32 / mpp) pixels, physical min_region_size stays ~pi/4 * (0.032 mm)^2 = 0.000804 mm^2 whenever mpp <= 32 um/px."
+      },
+      "keep_largest_or_topk": "Absent",
+      "empty_mask_fallback_status": "Absent"
+    },
+    {
+      "name": "HistoQC",
+      "repo": "choosehappy/HistoQC",
+      "commit_sha_7": "37c3afa",
+      "commit_date": "2026-12-02",
+      "source_files": [
+        "histoqc/config/config.ini:10,13,27-28,115-116,177-179",
+        "histoqc/MorphologyModule.py:13-16",
+        "histoqc/BasicModule.py:59-62"
+      ],
+      "parameter_name": "MorphologyModule.removeSmallObjects (min_size); BasicModule.finalProcessingArea (area_threshold)",
+      "default_value": "min_size=64; area_threshold=10000 (both at image_work_size=1.25x)",
+      "magnification_and_units": "Pixels at 1.25x working magnification (~8.0 um/px for 40x=0.25 um/px base, or ~7.78 um/px for 0.243 um/px base)",
+      "converted_physical_area_mm2": {
+        "removeSmallObjects_64px_at_1.25x_nominal_8_mpp": 0.0041,
+        "finalProcessingArea_10000px_at_1.25x_nominal_8_mpp": 0.64,
+        "finalProcessingArea_10000px_at_camelyon_0.243_base": 0.605
+      },
+      "keep_largest_or_topk": "Absent",
+      "empty_mask_fallback_status": "Absent (no black-padding fallback)"
+    },
+    {
+      "name": "PathML",
+      "repo": "Dana-Farber-AIOS/pathml",
+      "commit_sha_7": "fa49ffb",
+      "commit_date": "2026-08-14",
+      "source_files": [
+        "pathml/preprocessing/transforms.py:402-416,905-932"
+      ],
+      "parameter_name": "TissueDetectionHE / ForegroundDetection (min_region_size, max_hole_size)",
+      "default_value": "min_region_size=5000, max_hole_size=1500",
+      "magnification_and_units": "Unscaled pixels at the input image/tile magnification passed to the transform (no internal mpp scaling)",
+      "converted_physical_area_mm2": {
+        "at_40x_0.25_mpp": 0.000313,
+        "at_20x_0.50_mpp": 0.00125,
+        "at_5x_2.0_mpp": 0.02,
+        "at_1.25x_8.0_mpp": 0.32
+      },
+      "keep_largest_or_topk": "Absent",
+      "empty_mask_fallback_status": "Absent"
+    }
+  ],
+  "all_19_repositories": [
+    {"repo": "mahmoodlab/CLAM", "commit_sha_7": "53e2409", "category": "segmentation_and_mil", "bag_cap": "None (full bag)", "cleanup_default": "a_t=100 (drop small contours)"},
+    {"repo": "mahmoodlab/TRIDENT", "commit_sha_7": "27f7247", "category": "segmentation_and_patching", "bag_cap": "None", "cleanup_default": "min_contour_area=1000*mpp^2; TissueQC min_tissue_area_mm2=0.01"},
+    {"repo": "TissueImageAnalytics/tiatoolbox", "commit_sha_7": "73e43f5", "category": "segmentation", "bag_cap": "None", "cleanup_default": "MorphologicalMasker min_region_size=kernel area"},
+    {"repo": "choosehappy/HistoQC", "commit_sha_7": "37c3afa", "category": "segmentation_qc", "bag_cap": "None", "cleanup_default": "removeSmallObjects min_size=64; finalProcessingArea=10000 @1.25x"},
+    {"repo": "Dana-Farber-AIOS/pathml", "commit_sha_7": "fa49ffb", "category": "segmentation", "bag_cap": "None", "cleanup_default": "min_region_size=5000 px, max_hole_size=1500 px"},
+    {"repo": "dazhangyu123/ACMIL", "commit_sha_7": "e53d19c", "category": "segmentation_and_mil", "bag_cap": "None (full bag / pseudo-bags)", "cleanup_default": "Reuses CLAM a_t=100"},
+    {"repo": "slideflow/slideflow", "commit_sha_7": "7f5a40b", "category": "end_to_end_mil", "bag_cap": "Train bag_size=512 (random), Test/Val None (M2 default)", "cleanup_default": "Per-tile white/grayspace filters"},
+    {"repo": "KatherLab/STAMP", "commit_sha_7": "11d3de6", "category": "end_to_end_mil", "bag_cap": "Train bag_size=512, Test/Deploy None (M2 default)", "cleanup_default": "None"},
+    {"repo": "mahmoodlab/Patho-Bench", "commit_sha_7": "660e770", "category": "benchmark_mil", "bag_cap": "Train & Test BAG_SIZE=2048 (ABMIL/CHIEF/THREADS/TITAN); null (GigaPath)", "cleanup_default": "None"},
+    {"repo": "prov-gigapath/prov-gigapath", "commit_sha_7": "55431e0", "category": "foundation_mil", "bag_cap": "Code default max_tiles=1000, overridden to 1000000 in shipped task configs", "cleanup_default": "None"},
+    {"repo": "binli123/dsmil-wsi", "commit_sha_7": "80465ed", "category": "mil", "bag_cap": "None (--dropout_patch default 0)", "cleanup_default": "Per-tile edge-density background_t=15"},
+    {"repo": "szc19990412/TransMIL", "commit_sha_7": "9d6aee5", "category": "mil", "bag_cap": "None (full bag)", "cleanup_default": "None"},
+    {"repo": "hrzhang1123/DTFD-MIL", "commit_sha_7": "10964f4", "category": "mil", "bag_cap": "None (pseudo-bag split, not truncation)", "cleanup_default": "None"},
+    {"repo": "DearCaat/MHIM-MIL", "commit_sha_7": "9d0c91a", "category": "mil", "bag_cap": "None (--max_patch_train default None, unused)", "cleanup_default": "None"},
+    {"repo": "mahmoodlab/HIPT", "commit_sha_7": "780fafa", "category": "foundation_mil", "bag_cap": "None (4096 is region pixel size, not patch cap)", "cleanup_default": "None"},
+    {"repo": "mahmoodlab/TITAN", "commit_sha_7": "9e34c66", "category": "foundation_mil", "bag_cap": "None", "cleanup_default": "None"},
+    {"repo": "hms-dbmi/CHIEF", "commit_sha_7": "1abed33", "category": "foundation_mil", "bag_cap": "None", "cleanup_default": "None"},
+    {"repo": "mahmoodlab/UNI", "commit_sha_7": "42715ef", "category": "encoder", "bag_cap": "None", "cleanup_default": "None"},
+    {"repo": "mahmoodlab/CONCH", "commit_sha_7": "141cc09", "category": "encoder", "bag_cap": "None", "cleanup_default": "None"}
+  ]
+}

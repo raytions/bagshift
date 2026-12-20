@@ -1,0 +1,5 @@
+extends: panda_loo_spatial_views.yaml
+seed: 17
+output:
+  checkpoint_dir: artifacts/checkpoints/panda_loo_spatial_views_s17
+  log_dir: artifacts/logs/panda_loo_spatial_views_s17

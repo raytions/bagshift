@@ -1,0 +1,17 @@
+seed: 3407
+paths:
+  feature_dir: ${BAGSHIFT_DATA_ROOT:-./data}/PANDA/features_bagshift/features
+  test_csv: splits/panda/test_0.csv
+data:
+  max_instances: 512
+batch_size: 32
+num_workers: 4
+policies:
+  - {name: full}
+  - {name: random_keep, keep_fraction: 0.75}
+  - {name: random_keep, keep_fraction: 0.5}
+  - {name: random_budget, budget: 128}
+  - {name: spatial_window, budget: 128}
+  - {name: top_attention_drop, drop_fraction: 0.5}
+output: artifacts/results/panda_placeholder.json
+

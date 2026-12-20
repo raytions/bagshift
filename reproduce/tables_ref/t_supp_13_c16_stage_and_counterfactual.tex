@@ -1,0 +1,22 @@
+\multicolumn{9}{l}{\emph{Panel A: CAMELYON16 stage-stratified sensitivity, AUROC, and lesion retention (all $\times$100)}} \\
+Policy & Macro Sens. & Micro Sens. & Macro AUROC & Micro AUROC & Macro Ret. & Micro Ret. & & \\
+\midrule
+Full bag & $100.00\pm0.00$ & $91.11\pm2.03$ & $100.00\pm0.00$ & $99.71\pm0.10$ & 100.0\% & 100.0\% & --- & --- \\
+Dispersed-128 & $98.18\pm3.05$ & $33.41\pm7.04$ & $99.08\pm1.57$ & $84.45\pm3.13$ & 100.0\% & 52.6\% & --- & --- \\
+Localized-128 & $43.09\pm5.83$ & $7.70\pm5.79$ & $77.38\pm5.77$ & $69.86\pm4.29$ & 42.9\% & 10.0\% & --- & --- \\
+\midrule\addlinespace[3pt]
+\multicolumn{9}{l}{\emph{Panel B: Equal-cardinality WOR / WR / Deletion lesion counterfactual dose curves (C16 \& C17 LOCO, $\times$100)}} \\
+ & \multicolumn{4}{c}{CAMELYON16 (UNI2-h)} & \multicolumn{4}{c}{CAMELYON17 LOCO (UNI2-h)} \\
+\cmidrule(lr){2-5}\cmidrule(lr){6-9}
+Counterfactual & $\bar{y}_{\mathrm{pos}}$ & AUROC & Sens. & Small & $\bar{y}_{\mathrm{pos}}$ & LOCO (Pool) & Sens. & Small \\
+\midrule
+WOR 0\% & $0.277$ & $85.86$ & $26.67$ & $14.07$ & $0.214$ & $56.65$ ($56.52$) & $18.40$ & $12.19$ \\
+WOR 10\% & $0.730$ & $96.01$ & $74.17$ & $54.07$ & $0.620$ & $76.77$ ($78.30$) & $62.92$ & $43.64$ \\
+WOR 25\% & $0.833$ & $98.09$ & $84.96$ & $73.26$ & $0.704$ & $82.22$ ($83.11$) & $72.00$ & $57.64$ \\
+WOR 50\% & $0.891$ & $99.30$ & $91.08$ & $84.15$ & $0.765$ & $86.43$ ($86.61$) & $78.60$ & $67.52$ \\
+WOR 75\% & $0.918$ & $99.68$ & $93.75$ & $88.89$ & $0.792$ & $88.03$ ($88.05$) & $81.68$ & $72.21$ \\
+WOR 100\% & $0.931$ & $99.84$ & $95.00$ & $91.11$ & $0.806$ & $89.41$ ($88.85$) & $83.20$ & $74.57$ \\
+\midrule
+0\% pure deletion & $0.254$ & $85.34$ & $24.58$ & $11.11$ & $0.205$ & $55.72$ ($55.94$) & $17.20$ & $11.71$ \\
+0\% with-replacement & $0.394$ & $88.26$ & $39.17$ & $17.78$ & $0.268$ & $59.21$ ($59.68$) & $24.00$ & $14.57$ \\
+0\% + 1-ring margin control & --- & \begin{tabular}[c]{@{}r@{}}$82.49$\\[-1.5pt]{\fontsize{5.6}{6.2}\selectfont[$75.03$, $89.06$]}\end{tabular} & $16.25$ & --- & --- & \begin{tabular}[c]{@{}r@{}}$53.83$\\[-1.5pt]{\fontsize{5.6}{6.2}\selectfont[$46.60$, $60.49$]}\end{tabular} & --- & --- \\

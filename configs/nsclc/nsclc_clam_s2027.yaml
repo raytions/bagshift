@@ -1,0 +1,5 @@
+extends: nsclc_clam.yaml
+seed: 2027
+output:
+  checkpoint_dir: artifacts/checkpoints/nsclc_clam_ref512_s2027
+  log_dir: artifacts/logs/nsclc_clam_ref512_s2027

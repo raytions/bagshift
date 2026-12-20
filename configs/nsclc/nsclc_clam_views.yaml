@@ -1,0 +1,12 @@
+extends: nsclc_clam.yaml
+policy:
+  views:
+    full: {name: full}
+    random: {name: random_keep, min_keep: 0.5, max_keep: 1.0}
+    budget: {name: random_budget, budget: 128}
+    spatial: {name: spatial_window, budget: 128}
+policy_supervision: {clean_weight: 1.0, mean_policy_weight: 0.5}
+train: {batch_size: 8}
+output:
+  checkpoint_dir: artifacts/checkpoints/nsclc_clam_views_ref512
+  log_dir: artifacts/logs/nsclc_clam_views_ref512

@@ -175,7 +175,6 @@ def gen_main_1_positioning() -> Path:
     """Table 1 (5 cols): Positioning vs prior patch-selection, robust MIL, and auditing studies."""
     lines = [
         r"\method{} (this work) & Paired front-end \& theory audit & Resection/biopsy rules, caps, M2 calib. & Yes & Yes \\",
-        r"\citet{yuan2026bagshift} (preprint) & Audit + interventions & Controlled spatial selectors \& matched training (prior version) & Yes & Yes \\",
         r"\citet{ahmed2026smalllesion} & Small-lesion audit (492 C17 primary; 386 C16 confirmation) & Budgeted tile acquisition & Yes & Yes \\",
         r"TTIS \citep{nguyen2026ttis} & Spatio-semantic selection & Multi-view test-time ensemble & Yes (inference) & No \\",
         r"InfoDPP-PAC \citep{mittal2026infodpp} & Diversity selection & DPP sub-bags & N/A (no MIL) & Selector-only \\",

@@ -194,11 +194,12 @@ ruff check .
 If you find BagShift or `bagshift-audit` useful in your research, please cite:
 
 ```bibtex
-@article{yuan2026bagshift,
-  title   = {BagShift: Paired Front-End Auditing, Operating-Point Failure Mechanisms, and Calibration Principles for Whole-Slide Multiple-Instance Learning},
-  author  = {Yuan, Ruicheng and Zhang, Zhenxuan and Wang, Anbang and Hu, Liwei and Luo, Jiawei and Yang, Guang},
-  journal = {Medical Image Analysis},
-  year    = {2026}
+@misc{yuan2026bagshift,
+  title        = {BagShift: Paired Front-End Auditing, Operating-Point Failure Mechanisms, and Calibration Principles for Whole-Slide Multiple-Instance Learning},
+  author       = {Yuan, Ruicheng and Zhang, Zhenxuan and Wang, Anbang and Hu, Liwei and Luo, Jiawei and Yang, Guang},
+  year         = {2026},
+  howpublished = {GitHub repository},
+  url          = {https://github.com/raytions/bagshift}
 }
 ```
 

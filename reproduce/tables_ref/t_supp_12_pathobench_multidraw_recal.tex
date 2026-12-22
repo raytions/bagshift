@@ -1,5 +1,5 @@
-\multicolumn{10}{l}{\emph{Panel A: M1 random caps (2,048 to 128) and Patho-Bench 2,048 contrasts ($\Delta$ vs.\ full; 3 cohorts; C17 Unified R6)}} \\
- & \multicolumn{3}{c}{CAMELYON16 UNI2-h} & \multicolumn{3}{c}{CAMELYON16 Virchow2} & \multicolumn{3}{c}{CAMELYON17 LOCO (Unified R6)} \\
+\multicolumn{10}{l}{\emph{Panel A: M1 random caps (2,048 to 128) and Patho-Bench 2,048 contrasts ($\Delta$ vs.\ full; 3 cohorts; C17 Unified val.-sel.)}} \\
+ & \multicolumn{3}{c}{CAMELYON16 UNI2-h} & \multicolumn{3}{c}{CAMELYON16 Virchow2} & \multicolumn{3}{c}{CAMELYON17 LOCO (Unified val.-sel.)} \\
 \cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}
 Policy / Contrast & $\Delta$AUROC [95\% CI] & $\Delta$BAcc & $\Delta$Small & $\Delta$AUROC [95\% CI] & $\Delta$BAcc & $\Delta$Small & $\Delta$AUROC [95\% CI] & $\Delta$BAcc & $\Delta$Small \\
 \midrule
@@ -12,8 +12,8 @@ Patho-Bench matched 2,048 $-$ full & \begin{tabular}[c]{@{}r@{}}$-2.18$\\[-1.5pt
 Patho-Bench M2 (train 2,048, full $-$ full) & \begin{tabular}[c]{@{}r@{}}$-0.63$\\[-1.5pt]{\fontsize{5.6}{6.2}\selectfont[$-1.87$, $0.00$]}\end{tabular} & $-0.33$ & $-0.74$ & \begin{tabular}[c]{@{}r@{}}$-0.97$\\[-1.5pt]{\fontsize{5.6}{6.2}\selectfont[$-2.59$, $0.00$]}\end{tabular} & $-0.05$ & $+0.74$ & \begin{tabular}[c]{@{}r@{}}$+0.59$\\[-1.5pt]{\fontsize{5.6}{6.2}\selectfont[$-0.01$, $+1.25$]}\end{tabular} & $-0.30$ & $+2.35$ \\
 Patho-Bench M3 (train 2,048, full $-$ 2,048) & \begin{tabular}[c]{@{}r@{}}$+1.55$\\[-1.5pt]{\fontsize{5.6}{6.2}\selectfont[$+0.38$, $+3.13$]}\end{tabular} & $+3.20$ & $+11.63$ & \begin{tabular}[c]{@{}r@{}}$+1.36$\\[-1.5pt]{\fontsize{5.6}{6.2}\selectfont[$+0.29$, $+2.82$]}\end{tabular} & $+1.45$ & $+6.22$ & \begin{tabular}[c]{@{}r@{}}$\mathbf{+2.79}$\\[-1.5pt]{\fontsize{5.6}{6.2}\selectfont[$+1.58$, $+4.44$]}\end{tabular} & $\mathbf{+2.14}$ & $\mathbf{+9.52}$ \\
 \midrule\addlinespace[4pt]
-\multicolumn{10}{l}{\emph{Panel B: Strict validation-set threshold recalibration (Youden $J$ \& Spec$\ge$95\%; C16 UNI2-h \& C17 Unified R6)}} \\
- & \multicolumn{5}{c}{CAMELYON16 UNI2-h} & \multicolumn{4}{c}{CAMELYON17 LOCO (Unified R6)} \\
+\multicolumn{10}{l}{\emph{Panel B: Strict validation-set threshold recalibration (Youden $J$ \& Spec$\ge$95\%; C16 UNI2-h \& C17 Unified val.-sel.)}} \\
+ & \multicolumn{5}{c}{CAMELYON16 UNI2-h} & \multicolumn{4}{c}{CAMELYON17 LOCO (Unified val.-sel.)} \\
 \cmidrule(lr){2-6}\cmidrule(lr){7-10}
 Contrast (Threshold rule) & $\tau_{16}$ & $\Delta$BAcc & $\Delta$Sens. & Spec. & $\Delta$Small & $\tau_{17}$ & $\Delta$BAcc & Spec. & $\Delta$Small \\
 \midrule

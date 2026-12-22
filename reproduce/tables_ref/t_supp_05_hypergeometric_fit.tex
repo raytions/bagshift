@@ -6,19 +6,16 @@ Remark 1: Mean AUROC (zero-parameter) & $0.7894$ & $0.647$ & $0.9939$ & Zero-par
 Remark 1: Mean AUROC (full-anchored) & $0.7599$ & $0.667$ & $0.9905$ & Full-bag upper bound & --- & --- \\
 Corollary 1: Mean Sens.@0.5 (full-anchored) & $0.5590$ & $7.538$ & $0.9860$ & Full-bag upper bound & --- & --- \\
 Corollary 2a: Max FPR (heterogeneous) & $0.9444$ & $0.027$ & $0.9820$ & Cond.\ from $K{=}1$ & --- & --- \\
-Corollary 2b: Noisy-OR mean neg.\ prob. & $1.0000$ & $0.000$ & $1.0000$ & Cond.\ from $K{=}1$ & --- & --- \\
 Corollary 2b: Noisy-OR FPR (mean-field) & $0.8933$ & $0.090$ & $0.9565$ & Cond.\ from $K{=}1$ & --- & --- \\
 \midrule\addlinespace[3pt]
-\multicolumn{7}{l}{\emph{Panel A2: Unified R6 CAMELYON17 LOCO ($n{=}368$) separating strict fold-isolated OOC, conditional $K$-extrapolation ($K{\ge}2$), and full-anchored}} \\
+\multicolumn{7}{l}{\emph{Panel A2: C17 LOCO (Unified, $n{=}368$): fold-isolated OOC, conditional $K$-extrap., and full-anchored}} \\
 Regime \& analytical model (C17 LOCO) & $R^2$ (20) & MAE (20) & $r$ (20) & $R^2$ ($K{\ge}2$, 16) & MAE ($K{\ge}2$) & $r$ ($K{\ge}2$) \\
 \midrule
 Regime (i) Fold-iso.\ OOC: Mean AUROC (dev) & $-3.0097$ & $9.65$ & $0.9923$ & $-5.6642$ & $9.91$ & $0.9870$ \\
 Regime (i) Fold-iso.\ OOC: Mean Sens.@0.5 (dev) & $-0.0808$ & $11.28$ & $0.9754$ & $0.0713$ & $10.55$ & $0.9765$ \\
 Regime (i) Fold-iso.\ OOC: Max FPR (heterog.) & $-2.6689$ & $5.50$ & $0.9450$ & $-5.0167$ & $5.99$ & $0.9125$ \\
-Regime (i) Fold-iso.\ OOC: Noisy-OR mean neg. & $0.9172$ & $0.0510$ & $0.9992$ & $0.8869$ & $0.0549$ & $0.9993$ \\
 Regime (i) Fold-iso.\ OOC: Noisy-OR FPR (MF) & $0.9045$ & $5.84$ & $0.9991$ & $0.8949$ & $6.24$ & $0.9992$ \\
 Regime (ii) Cond.\ $K$-extrap.: Max FPR (heterog.) & $0.9474$ & $0.43$ & $0.9937$ & $0.9064$ & $0.54$ & $0.9905$ \\
-Regime (ii) Cond.\ $K$-extrap.: Noisy-OR mean neg. & $0.9997$ & $0.0020$ & $1.0000$ & $0.9996$ & $0.0025$ & $0.9999$ \\
 Regime (ii) Cond.\ $K$-extrap.: Noisy-OR FPR (MF) & $0.9987$ & $0.58$ & $0.9994$ & $0.9989$ & $0.52$ & $0.9995$ \\
 Regime (iii) Full-anchored: Mean AUROC (fold-iso.\ neg.) & $-0.9353$ & $7.31$ & $0.9728$ & $-1.4876$ & $6.86$ & $0.9627$ \\
 Regime (iii) Full-anchored: Mean AUROC (pooled neg.) & $-2.2759$ & $8.34$ & $0.9744$ & $-3.3604$ & $7.69$ & $0.9641$ \\
@@ -49,7 +46,7 @@ C17 $b{=}512, K{=}5$ & $85.42$ & $96.45$ & $9.98$ & $4.71$ / $9.49$ & $10.99$ & 
 C17 $b{=}512, K{=}10$ & $86.52$ & $97.82$ & $12.20$ & $6.27$ / $11.41$ & $31.10$ & $24.66$ / $31.95$ \\
 C17 $b{=}512, K{=}20$ & $87.72$ & $98.41$ & $13.96$ & $7.48$ / $12.87$ & $56.67$ & $50.36$ / $56.67$ \\
 \midrule\addlinespace[3pt]
-\multicolumn{7}{l}{\emph{Panel D: Hit-multiplicity dilution at $b{=}512$ (10 draws $\times$ XML positives: C16 Round 6 vs.\ C17 Unified R6)}} \\
+\multicolumn{7}{l}{\emph{Panel D: Hit-multiplicity dilution at $b{=}512$ (10 draws $\times$ XML positives; Unified val.-sel.\ C16 \& C17)}} \\
 Hit stratum ($k$ / $\sum$TF) & C16 $n$ & C16 $\bar{\hat{y}}$ & C16 Sens.@0.5 & C17 $n$ & C17 $\bar{\hat{y}}$ & C17 Sens.@0.5 \\
 \midrule
 $k{=}0$ tumor patches & $43$ & $0.0582$ & $4.7\%$ & $118$ & $0.0780$ & $0.8\%$ \\
@@ -63,3 +60,11 @@ C16 $0<\sum\text{TF}\le 0.5$ & $75$ & $0.2629$ & $24.0\%$ & --- & --- & --- \\
 C16 $0.5<\sum\text{TF}\le 1.5$ & $51$ & $0.8099$ & $82.4\%$ & --- & --- & --- \\
 C16 $1.5<\sum\text{TF}\le 3.0$ & $45$ & $0.9777$ & $100.0\%$ & --- & --- & --- \\
 C16 $\sum\text{TF}>10.0$ & $192$ & $0.9782$ & $100.0\%$ & --- & --- & --- \\
+\midrule\addlinespace[3pt]
+\multicolumn{7}{l}{\emph{Panel E: Mean AUROC vs.\ simple monotonic LOO baselines (20 $(b, K)$ grid points)}} \\
+Model (20-point grid; LOO for baselines) & C16 $R^2$ & C16 MAE & C16 $r$ & C17 $R^2$ & C17 MAE & C17 $r$ \\
+\midrule
+Hypergeometric (out-of-sample dev/OOC) & $0.8061$ & $0.786$ & $0.9896$ & $-3.0097$ & $9.648$ & $0.9923$ \\
+Coverage proxy $\min(1, bK/\tilde{N})$ (LOO) & $0.4608$ & $1.272$ & $0.6832$ & $0.6647$ & $1.980$ & $0.8162$ \\
+Monotonic $\log(bK)$ OLS (LOO) & $0.5761$ & $1.222$ & $0.7630$ & $0.7958$ & $1.703$ & $0.8928$ \\
+Two-term $\mathrm{OLS}(\log b, \log K)$ (LOO) & $0.5398$ & $1.296$ & $0.7415$ & $0.7849$ & $1.758$ & $0.8870$ \\

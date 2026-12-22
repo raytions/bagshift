@@ -81,8 +81,9 @@ def main() -> None:
         ]),
     ]
 
-    fig = plt.figure(figsize=(S.MEDIMA_DOUBLE, 3.05))
-    ax_a = fig.add_axes([0.165, 0.21, 0.425, 0.69])
+    fig = plt.figure(figsize=(S.MEDIMA_DOUBLE, 3.12))
+    ax_a = fig.add_axes([0.165, 0.23, 0.425, 0.67])
+    S.add_grid(ax_a, axis="x")
 
     n_rows = len(rows)
     ys = list(range(n_rows))[::-1]
@@ -102,20 +103,19 @@ def main() -> None:
             yy = y + offsets[pkey]
             ax_a.errorbar(
                 d, yy, xerr=[[d - lo], [hi - d]],
-                fmt=mk, color=col, ms=4.2, lw=S.ELW, capsize=0,
+                fmt=mk, color=col, ms=4.4, lw=S.ELW, capsize=0,
                 mfc=col if sig else "white", zorder=3,
             )
 
-    # Direct key numeric callouts (well clear of error bars)
-    ax_a.text(-7.69, ys[1] - 0.09 - 0.13, "−7.69", fontsize=6.5, fontweight="bold", color=S.AMBER, ha="center", va="top")
-    ax_a.text(-3.2, ys[0] - 0.20, "−1.39", fontsize=6.5, fontweight="bold", color=S.PURPLE, ha="right", va="center")
-    ax_a.text(-7.0, ys[4] - 0.27, "−4.78*", fontsize=6.4, fontweight="bold", color=S.PURPLE, ha="right", va="center")
-    ax_a.text(8.68, ys[1] - 0.27 - 0.13, "+8.68", fontsize=6.5, fontweight="bold", color=S.PURPLE, ha="center", va="top")
-    ax_a.text(12.70, ys[3] - 0.27 - 0.13, "+12.70", fontsize=6.5, fontweight="bold", color=S.PURPLE, ha="center", va="top")
+    ax_a.text(-7.69, ys[1] - 0.09 - 0.14, "−7.69", fontsize=7.0, fontweight="bold", color=S.AMBER, ha="center", va="top")
+    ax_a.text(-3.2, ys[0] - 0.20, "−1.39", fontsize=7.0, fontweight="bold", color=S.PURPLE, ha="right", va="center")
+    ax_a.text(-7.2, ys[4] - 0.27, "−4.78*", fontsize=7.0, fontweight="bold", color=S.PURPLE, ha="right", va="center")
+    ax_a.text(8.68, ys[1] - 0.27 - 0.14, "+8.68", fontsize=7.0, fontweight="bold", color=S.PURPLE, ha="center", va="top")
+    ax_a.text(12.70, ys[3] - 0.27 - 0.14, "+12.70", fontsize=7.0, fontweight="bold", color=S.PURPLE, ha="center", va="top")
 
-    ax_a.axvline(0, color=S.MUTED, lw=0.65, ls="--", zorder=1)
+    ax_a.axvline(0, color=S.MUTED, lw=0.7, ls="--", zorder=1)
     ax_a.set_yticks(ys)
-    ax_a.set_yticklabels([r[0] for r in rows], fontsize=6.6)
+    ax_a.set_yticklabels([r[0] for r in rows], fontsize=7.2)
     ax_a.set_ylim(-0.55, n_rows - 0.45)
     ax_a.set_xlim(-27, 21)
     ax_a.set_xticks([-20, -10, 0, 10, 20])
@@ -123,15 +123,20 @@ def main() -> None:
     S.despine_forest(ax_a)
     S.panel_label(ax_a, "a", "Spatial coverage & equal-stratified failure", x_pt=-22, y_pt=5)
 
+    # Include explicit filled/open Holm significance legend items, centered under Panel a
     handles = [
-        Line2D([], [], marker=mk, color=col, ls="", ms=4.2, label=lbl)
+        Line2D([], [], marker=mk, color=col, ls="", ms=4.4, label=lbl)
         for _, (lbl, col, mk) in labels_pol.items()
+    ] + [
+        Line2D([], [], marker="o", color=S.CHARCOAL, mfc=S.CHARCOAL, ls="", ms=4.3, label=r"Filled: $p_{\mathrm{Holm}}<0.05$"),
+        Line2D([], [], marker="o", color=S.CHARCOAL, mfc="white", ls="", ms=4.3, label="Open: n.s."),
     ]
-    fig.legend(handles=handles, loc="lower left", ncol=2, frameon=False, fontsize=6.5,
-               handletextpad=0.25, columnspacing=0.9, bbox_to_anchor=(0.06, 0.005))
+    fig.legend(handles=handles, loc="lower center", ncol=3, frameon=False, fontsize=7.0,
+               handletextpad=0.25, columnspacing=0.9, bbox_to_anchor=(0.35, 0.002))
 
     # --- Panel b: RTX 3090 latency paradox horizontal bars ---
-    ax_b = fig.add_axes([0.755, 0.21, 0.23, 0.69])
+    ax_b = fig.add_axes([0.755, 0.23, 0.232, 0.67])
+    S.add_grid(ax_b, axis="x")
     bars = [
         ("Full ABMIL (GPU)", tm["mil_ms_full_gpu_resident"]["median"], S.GREEN),
         ("Full DSMIL (GPU)", ma["c16_dsmil"]["full"]["ms"], S.GREEN),
@@ -149,14 +154,14 @@ def main() -> None:
     ratio = vals[-1] / tm["mil_ms_full_h2d_gpu"]["median"]
     for y, v, col in zip(yb, vals, cols):
         lbl = f"{v:.2f} ms" if v < 10 else (f"{v:.1f} ms ({ratio:.1f}×)" if v > 40 else f"{v:.1f} ms")
-        ax_b.text(v + 1.0, y, lbl, ha="left", va="center", fontsize=6.5,
+        ax_b.text(v + 1.1, y, lbl, ha="left", va="center", fontsize=7.0,
                   fontweight="bold" if v > 40 or v == tm["mil_ms_full_h2d_gpu"]["median"] else "normal",
                   color=S.RED if v > 40 else S.CHARCOAL)
 
     ax_b.set_yticks(yb)
-    ax_b.set_yticklabels([b[0] for b in bars], fontsize=6.6)
-    ax_b.set_xlim(0, 86)
-    ax_b.set_xticks([0, 25, 50, 75])
+    ax_b.set_yticklabels([b[0] for b in bars], fontsize=7.2)
+    ax_b.set_xlim(0, 76)
+    ax_b.set_xticks([0, 20, 40, 60])
     ax_b.set_xlabel("Post-enc. median latency (ms)")
     S.despine_forest(ax_b)
     S.panel_label(ax_b, "b", "Post-encoding RTX 3090 latency", x_pt=-32, y_pt=5)

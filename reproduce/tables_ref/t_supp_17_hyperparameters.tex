@@ -1,0 +1,17 @@
+\multicolumn{8}{l}{\emph{Panel A: Model architectures (verified from \texttt{src/bagshift/\{panda/model.py, strong\_mil.py, instance\_masking.py\}})}} \\
+Architecture & Input dim & Hidden / Emb. & Pooling / Heads & Dropout & Special / Masking & Loss function & AMP \\
+\midrule
+ABMIL (\texttt{PandaMIL}) & 1,536 (UNI2-h); 2,560 (V2) & 256 / 128 (LN+GELU) & Gated attn.\ ($d_a{=}128$) & 0.10 & EMA teacher ($\gamma{=}0.99$) & Inv.-sqrt class-wt.\ CE & fp16 \\
+TransMIL & 1,536 (UNI2-h) & 512 / 128 (ReLU) & 2-layer Nystr\"om (8h, 256 lm) + PPEG & 0.10 & Square-grid repeat pad & Inv.-sqrt CE ($w_{\mathrm{bag}}{=}1.0$) & fp32 \\
+DSMIL & 1,536 (UNI2-h) & 512 / 128 (LN+ReLU) & Crit.-inst.\ max + cross-attn.\ ($d_q{=}128$) & 0.00 & \texttt{bag\_only} prim.\ (dual audited) & $0.5$ bag CE $+ 0.5$ max-inst.\ CE & fp16 \\
+CLAM-SB (128p) & 1,536 (UNI2-h) & 512 / 128 (ReLU) & Gated attn.\ ($d_a{=}256$) & 0.25 & Inst.\ cluster ($k_{\mathrm{sample}}{=}8$) & $0.7$ bag CE $+ 0.3$ inst.\ CE & fp16 \\
+MHIM-MIL (ctrl.) & 1,536 (UNI2-h) & 256 / 128 (ABMIL) & EMA-teacher hard mask & 0.10 & $f_{\mathrm{hi}}{=}0.10$, $f_{\mathrm{mask}}{=}0.50$, warm-init & CE $+ 0.5$ cosine distil. & fp16 \\
+MIL-Dropout (ctrl.) & 1,536 (UNI2-h) & 256 / 128 (ABMIL) & Projector hook feature drop & 0.10 & $\text{topk}{=}3$, $G{=}4$, rescale $N/(N{-}d)$ & Inv.-sqrt class-wt.\ CE & fp16 \\
+\midrule\addlinespace[3pt]
+\multicolumn{8}{l}{\emph{Panel B: Cohort training protocols (verified from \texttt{configs/\{camelyon16,camelyon17,frontend\_shift,panda,nsclc\}/*.yaml})}} \\
+Cohort & Split (Tr/Val/Te) & Optimizer (lr / wd) & Batch / Clip & Epochs / Sched. & Cap \& Resampling & Val.\ Selection Rule & Seeds \\
+\midrule
+CAMELYON16 (UNI2-h / V2) & 216 / 54 / 129 slides & AdamW ($10^{-4}$ / $10^{-4}$) & 1 slide / 5.0 & 20 / const. & Full (100k); \texttt{dyn-512/2048} WOR/ep. & Unified val.-sel.\ (ep.\ 5--19) & 5 fixed$^*$ \\
+CAMELYON17 5-Center LOCO & 5 folds ($\sim$320/80/100) & AdamW ($10^{-4}$ / $10^{-4}$) & 1 slide / 5.0 & 20 / const. & Full (100k); \texttt{dyn-512} WOR/ep. & Unified (ep.\ 5--19); init.\ PB/hist. & 5 fixed$^*$ \\
+PANDA Biopsies (UNI2-h) & 7,647 / 954 / 954 & AdamW ($10^{-4}$ / $10^{-4}$) & 8 (ABMIL/TM) / 16; 5.0 & 8 / const. & \texttt{Ref$\le$512} train (EMA 0.99); full eval & Max val.\ QWK (ep.\ 0--7) & 5 (3 strong) \\
+TCGA$\to$CPTAC NSCLC & 842/101/99 $\to$ 1,129 & AdamW ($10^{-4}$ / $10^{-4}$) & 16 (8 TransMIL) / 5.0 & 20 / const. & \texttt{Ref$\le$512} train (EMA 0.99); full eval & Max val.\ AUROC (ep.\ 0--19) & 3 fixed$^\dagger$ \\

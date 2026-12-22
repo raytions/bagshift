@@ -1,4 +1,4 @@
-"""One-command reproduction of all 21 LaTeX tables, 10 manuscript/supplement figures, and graphical abstract."""
+"""One-command reproduction of all 23 LaTeX tables, 10 manuscript/supplement figures, and graphical abstract."""
 from __future__ import annotations
 
 import subprocess
@@ -23,7 +23,7 @@ def main() -> None:
     subprocess.run([sys.executable, str(REPRO / "generate_tables.py")], check=True, cwd=str(ROOT))
     for script in FIG_SCRIPTS:
         subprocess.run([sys.executable, str(REPRO / "figures" / script)], check=True, cwd=str(ROOT))
-    print(f"All 21 tables and 11 figures generated under {REPRO / 'output'}")
+    print(f"All 23 tables and 11 figures generated under {REPRO / 'output'}")
 
 
 if __name__ == "__main__":

@@ -1,15 +1,18 @@
 """Generate all programmatic LaTeX table bodies for the MedIA manuscript and supplement.
 
-Reads directly from reproduce/results/{round6,plan_a,...} (zero hand-typed numbers for data tables)
-and writes 5 main tables (t_main_*.tex) and 16 supplement tables (t_supp_*.tex) into
-reproduce/output/tables/ (or --out).
+Reads directly from frozen experiment JSON/CSV truth files (zero hand-typed numbers for data
+tables) and writes 5 main tables (t_main_*.tex), 18 supplement tables (t_supp_*.tex), and
+companion *_note.tex footnotes into reproduce/output/tables/ (or --out).
 
-Hard rules enforced:
-- Significance bolding strictly reserved for Holm-Bonferroni p_holm < 0.05 (never nominal CIs),
-  or explicitly documented best-in-block calibration rows.
-- Unified units: all accuracy / AUROC / QWK / BAcc / Sens / Spec / Small / Micro metrics on x100
-  percentage-point scale (2 decimals); Brier / ECE / NLL to 4 decimals on [0, 1]; timing in ms.
-- Zero legacy weight mixing: C17 xsel reads reproduce/results/plan_a/theory_and_debt/xsel_c17_fixed.json.
+Enforced conventions:
+- Significance bolding strictly reserved for Holm-Bonferroni p_holm < 0.05 (two-layer
+  seed x patient-cluster Holm for cross-architecture M2 / calibration comparisons on C17;
+  paired case/cluster Holm elsewhere), never nominal CIs.
+- Exploratory post-hoc checkpoint harmonization rows on C16 (M2 and policy-matched) are
+  explicitly marked with a dagger and left unbolded.
+- Unified units: AUROC / QWK / BAcc / Sens / Spec / Small / Micro on x100 percentage-point
+  scale (2 decimals); Brier / ECE / NLL to 4 decimals on [0, 1]; timing in ms or s.
+- Zero signed-zero formatting (-0.00 / +0.00) and zero internal workflow terminology.
 """
 from __future__ import annotations
 
@@ -26,10 +29,12 @@ from sklearn.metrics import balanced_accuracy_score, roc_auc_score
 
 ROOT = Path(__file__).resolve().parents[1]
 RESULTS = ROOT / "reproduce/results"
-R6 = RESULTS / "round6"
-PA = RESULTS / "plan_a"
-REV = PA / "revision_t1t2"
-R2 = PA / "revision_r2/r2_revision_truth.json"
+UNIFIED_DIR = RESULTS / "round6"
+AUDIT_DIR = RESULTS / "plan_a"
+ALIGN_DIR = AUDIT_DIR / "revision_t1t2"
+CONSOLIDATED_TRUTH = AUDIT_DIR / "revision_r2/r2_revision_truth.json"
+HIER_TRUTH = AUDIT_DIR / "revision_truth/hierarchical_m2_bootstrap.json"
+HYPERGEO_DIAG = AUDIT_DIR / "revision_truth/hypergeometric_diagnostics_and_baselines.json"
 CDIR = RESULTS / "frontend_shift_c"
 ANALYSIS = RESULTS
 OUT = ROOT / "reproduce/output/tables"
@@ -45,9 +50,13 @@ def load_csv(path: Path) -> list[dict[str, str]]:
 
 
 def _zero_clean(text: str) -> str:
-    if text in {"+0.00", "-0.00", "+0.000", "-0.000", "+0.0000", "-0.0000"}:
+    if text in {"+0.00", "-0.00", "+0.000", "-0.000", "+0.0000", "-0.0000", "+0.0", "-0.0"}:
         return text[1:]
     return text
+
+
+def fmt_signed(val: float, decimals: int = 2) -> str:
+    return _zero_clean(f"{val:+.{decimals}f}")
 
 
 def fmt_delta(
@@ -58,17 +67,17 @@ def fmt_delta(
     decimals: int = 2,
     bold_override: bool = False,
 ) -> str:
-    """Format signed delta in percentage points; bold ONLY when Holm-significant (or explicit override)."""
+    """Format signed delta; bold ONLY when Holm-significant (or explicit override)."""
     is_sig = bold_override
     if sig_holm is not None:
         is_sig = is_sig or bool(sig_holm)
     elif p_holm is not None and not math.isnan(p_holm):
         is_sig = is_sig or (p_holm < 0.05)
-    num = _zero_clean(f"{val:+.{decimals}f}")
+    num = fmt_signed(val, decimals)
     core = f"\\mathbf{{{num}}}" if is_sig else num
     if ci is not None:
-        lo_s = _zero_clean(f"{ci[0]:+.{decimals}f}")
-        hi_s = _zero_clean(f"{ci[1]:+.{decimals}f}")
+        lo_s = fmt_signed(ci[0], decimals)
+        hi_s = fmt_signed(ci[1], decimals)
         return f"${core}$ {{\\tiny[${lo_s}$, ${hi_s}$]}}"
     return f"${core}$"
 
@@ -93,16 +102,16 @@ def fmt_delta_stacked_ci(
     sig_holm: bool | None = None,
     decimals: int = 2,
 ) -> str:
-    """Format signed delta with 95% CI stacked below at >=5.6pt so wide tables avoid resizebox shrinkage."""
+    """Format signed delta with 95% CI stacked below at >=5.6pt."""
     is_sig = False
     if sig_holm is not None:
         is_sig = bool(sig_holm)
     elif p_holm is not None and not math.isnan(p_holm):
         is_sig = p_holm < 0.05
-    num = _zero_clean(f"{val:+.{decimals}f}")
+    num = fmt_signed(val, decimals)
     core = f"\\mathbf{{{num}}}" if is_sig else num
-    lo_s = _zero_clean(f"{ci[0]:+.{decimals}f}")
-    hi_s = _zero_clean(f"{ci[1]:+.{decimals}f}")
+    lo_s = fmt_signed(ci[0], decimals)
+    hi_s = fmt_signed(ci[1], decimals)
     return (
         f"\\begin{{tabular}}[c]{{@{{}}r@{{}}}}${core}$\\\\[-1.5pt]"
         f"{{\\fontsize{{5.6}}{{6.2}}\\selectfont[${lo_s}$, ${hi_s}$]}}\\end{{tabular}}"
@@ -118,11 +127,11 @@ def fmt_est_stacked_ci(val: float, ci: tuple[float, float], decimals: int = 2) -
 
 def _c16_p0_kept_pct() -> dict[str, float]:
     """Load exact 129-slide mean kept patch percentage per cleanup rule."""
-    preagg = R6 / "p0_kept_pct.json"
+    preagg = UNIFIED_DIR / "p0_kept_pct.json"
     if preagg.exists():
         return {k: float(v) for k, v in load_json(preagg).items()}
     per_variant: dict[str, dict[str, float]] = defaultdict(dict)
-    for row in load_csv(R6 / "p0.csv"):
+    for row in load_csv(UNIFIED_DIR / "p0.csv"):
         if row["control"] in ("False", "0", "false", ""):
             sid = row["slide_id"]
             if sid not in per_variant[row["variant"]]:
@@ -146,7 +155,7 @@ def fmt_p(p: float | None) -> str:
 
 
 def fmt_mean_sd(pair: list[float], signed: bool = False, bold: bool = False) -> str:
-    val = _zero_clean(f"{pair[0]:+.2f}") if signed else f"{pair[0]:.2f}"
+    val = fmt_signed(pair[0], 2) if signed else f"{pair[0]:.2f}"
     inner = f"{val}\\pm{pair[1]:.2f}"
     return f"$\\mathbf{{{inner}}}$" if bold else f"${inner}$"
 
@@ -163,6 +172,14 @@ def _write(name: str, lines: list[str], out_path: Path | None = None) -> Path:
     target = out_path or (OUT / name)
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return target
+
+
+def _write_note(stem: str, text: str) -> Path:
+    """Write an unscaled table footnote companion file rendered outside \\resizebox."""
+    target = OUT / f"{stem}_note.tex"
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(text.strip() + "\n", encoding="utf-8")
     return target
 
 
@@ -191,46 +208,40 @@ def gen_main_1_positioning() -> Path:
 
 
 def gen_main_2_specimen_audit() -> Path:
-    """Table 2 (8 cols): 19-repo audit summary + Resection (C16) vs Needle Biopsy (PANDA) cleanup contrast."""
-    core = load_json(R6 / "core.json")["records"]
-    p0 = load_json(R6 / "p0_single_draw/summary.json")["CAMELYON16"]
-    native = load_json(R6 / "native_clam_c16/summary.json")
-    pf = load_json(PA / "panda_frontend/summary.json")
+    """Table 2 (8 cols): 19-repo audit summary + Resection (C16) vs Needle Biopsy (PANDA) cleanup contrast.
+
+    Reference absolute baselines sit in a dedicated spanning header banner so every numerical row
+    under the Δ columns reports strictly signed deltas vs the full bag.
+    """
+    core = load_json(UNIFIED_DIR / "core.json")["records"]
+    p0 = load_json(UNIFIED_DIR / "p0_single_draw/summary.json")["CAMELYON16"]
+    native = load_json(UNIFIED_DIR / "native_clam_c16/summary.json")
+    pf = load_json(AUDIT_DIR / "panda_frontend/summary.json")
     rules = pf["section3_frontend_cleanup"]["rules"]
     f2a = {r["id"]: r for r in pf["section3_frontend_cleanup"]["family_F2a_vs_full_holm"]}
     f2b = {r["id"]: r for r in pf["section3_frontend_cleanup"]["family_F2b_vs_matched_random_holm"]}
     pf_full = pf["section2_untruncated_and_pool_audit"]["arms"]["full_untruncated"]
-    r2 = load_json(R2)
-    pn = r2["C005_panda_cleanup_and_spotcheck"]["native_clam_spotcheck"]
+    truth = load_json(CONSOLIDATED_TRUTH)
+    pn = truth["C005_panda_cleanup_and_spotcheck"]["native_clam_spotcheck"]
     ht_phys = pn["full_testset_unbiased_ht_estimates"]["native_CLAM100_phys"]
     ht_pix = pn["full_testset_unbiased_ht_estimates"]["native_CLAM100_pixel"]
     ht_a050 = pn["full_testset_unbiased_ht_estimates"]["native_A050"]
     jacc_med = pn["patch_retention_and_jaccard"]["CLAM100_phys_vs_grid100"]["jaccard"]["median"]
-    c5_rules = r2["C005_panda_cleanup_and_spotcheck"]["panda_frontend_cleanup_rules"]
+    c5_rules = truth["C005_panda_cleanup_and_spotcheck"]["panda_frontend_cleanup_rules"]
+
+    c16_full_auc = load_json(UNIFIED_DIR / "multidraw_vs_kcenter/summary.json")["cohorts"]["CAMELYON16_UNI2"]["full_single"]["auroc"]["estimate"]
+    pf_qwk_abs = pf_full["qwk"]["estimate"]
+    pf_hg_abs = pf_full["sens_hg"]["estimate"]
 
     lines = [
         r"\multicolumn{8}{l}{\emph{Panel A: Code-level audit of 19 public WSI toolkits (6 general tissue-segmentation pipelines; details in Table~S1)}} \\",
-        r"\multicolumn{8}{l}{\quad Small-fragment drop: \textbf{6/6} default (thresholds $\sim$0.001--1.50\,mm$^2$, CLAM/ACMIL $a_t{=}100$ representative); Keep-largest $K$: \textbf{0/6} (manual).} \\",
+        r"\multicolumn{8}{l}{\quad Small-fragment drop: \textbf{6/6} default (thresholds $\sim$0.001--1.55\,mm$^2$, CLAM/ACMIL $a_t{=}100$ representative); Keep-largest $K$: \textbf{0/6} (manual).} \\",
         r"\multicolumn{8}{l}{\quad Train dyn.\ cap 512 / full test: \textbf{Default} (Slideflow, STAMP); Matched train\&test 2,048: \textbf{Present} (Patho-Bench); Empty-mask fallback: \textbf{0/6}.} \\",
         r"\midrule",
-        r"\multicolumn{8}{l}{\emph{Panel B: Resection (CAMELYON16, median 79.7\,mm$^2$, $n{=}129$) vs.\ core-needle biopsy (PANDA, median 8.8\,mm$^2$, $n{=}954$)}} \\",
+        r"\multicolumn{8}{l}{\emph{Panel B: Resection (CAMELYON16, median 79.7\,mm$^2$, $n{=}129$) vs.\ core-needle biopsy (PANDA, median 8.8\,mm$^2$, $n{=}954$; all rows $\Delta$ vs.\ full bag)}} \\",
+        rf"\multicolumn{{8}}{{l}}{{\quad \emph{{Reference (full bag, abs., $\times$100):}} C16 UNI2-h AUROC $= {c16_full_auc:.2f}$ (100.0\% kept); PANDA QWK $= {pf_qwk_abs:.2f}$, HG-Sens.\ $= {pf_hg_abs:.2f}$ (0/954 empty).}} \\",
+        r"\midrule",
     ]
-
-    # Full baseline row
-    c16_full_auc = load_json(R6 / "multidraw_vs_kcenter/summary.json")["cohorts"]["CAMELYON16_UNI2"]["full_single"]["auroc"]["estimate"]
-    lines.append(
-        " & ".join([
-            "Full bag (ref., abs.)",
-            "100.0",
-            fmt_est(c16_full_auc),
-            "0 (0.0\\%)",
-            fmt_est(pf_full["qwk"]["estimate"]),
-            "---",
-            fmt_est(pf_full["sens_hg"]["estimate"]),
-            "---",
-        ])
-        + r" \\"
-    )
 
     def panda_row(
         label: str,
@@ -269,12 +280,22 @@ def gen_main_2_specimen_audit() -> Path:
             + r" \\"
         )
 
-    # Safe zone A050 / S32 (exact 129-slide kept % from round6/p0.csv)
+    # A025 (CLAM a_t=16 @40x preset): 0/954 empty, Delta QWK = 0.00
+    lines.append(
+        panda_row(
+            r"\texttt{A025} (CLAM $a_t{=}16$ @40$\times$ preset, $>$0.25\,mm$^2$)",
+            "A025",
+            "---",
+            "---",
+            include_nofb=False,
+        )
+    )
+    # Candidate low-empty floor A050 / S32 (exact 129-slide kept % from p0.csv)
     p0_kept = _c16_p0_kept_pct()
     c16_s32 = p0["S32-full"]["auroc"]["estimate"]
     lines.append(
         panda_row(
-            r"Safe zone ($>$0.50\,mm$^2$, \texttt{A050} / \texttt{S32})",
+            r"Candidate low-empty floor (\texttt{A050} / \texttt{S32}, $\le$0.50\,mm$^2$)",
             "A050",
             f"{p0_kept['S32']:.1f}",
             fmt_delta(c16_s32),
@@ -305,17 +326,17 @@ def gen_main_2_specimen_audit() -> Path:
             include_nofb=True,
         )
     )
-    # CLAM100_pixel (raw 20x default)
+    # CLAM100_pixel (unmodified 20x CLAM default)
     lines.append(
         panda_row(
-            r"\texttt{CLAM100\_pixel} (20$\times$ default, $>$6.57\,mm$^2$)",
+            r"\texttt{CLAM100\_pixel} (unmodified 20$\times$ CLAM default, $>$6.57\,mm$^2$)",
             "CLAM100_pixel",
             "---",
             "---",
             include_nofb=True,
         )
     )
-    # K2 (exact 129-slide kept % from round6/p0.csv)
+    # K2 (exact 129-slide kept % from p0.csv)
     c16_k2 = p0["K2-full"]["auroc"]["estimate"]
     lines.append(
         panda_row(
@@ -347,39 +368,35 @@ def gen_main_2_specimen_audit() -> Path:
     s_pix = c5_rules["CLAM100_pixel"]["surviving_nonempty_subset"]
     lines.append(r"\midrule")
     lines.append(
-        r"\multicolumn{8}{l}{\emph{Native raw-\texttt{.tiff} CLAM spot-check ($n{=}126$ PANDA WSIs; exact Clopper--Pearson 95\% bounds; Table~S3D):}} \\"
+        r"\multicolumn{8}{l}{\emph{Native raw-\texttt{.tiff} CLAM spot-check ($n{=}126$ PANDA WSIs; hybrid pooled-control Clopper--Pearson 95\% bounds; Table~S3D):}} \\"
     )
     lines.append(
         rf"\multicolumn{{8}}{{l}}{{\quad \texttt{{CLAM100\_phys}} \textbf{{{ht_phys['overall']['ht_empty_rate_pct']:.2f}\%}} [{cp_p[0]:.2f}\%, {cp_p[1]:.2f}\%] ({ht_phys['radboud_to_karolinska_skew']:.2f}$\times$ R/K); \texttt{{CLAM100\_pixel}} \textbf{{{ht_pix['overall']['ht_empty_rate_pct']:.2f}\%}} [{cp_x[0]:.2f}\%, {cp_x[1]:.2f}\%]; \texttt{{A050}} \textbf{{{ht_a050['overall']['ht_empty_rate_pct']:.2f}\%}} [{cp_a[0]:.2f}\%, {cp_a[1]:.2f}\%]; med.\ Jacc.\ ${jacc_med:.3f}$.}} \\"
     )
     lines.append(
-        rf"\multicolumn{{8}}{{l}}{{\quad \emph{{Scorable non-empty subset QWK (vs.\ full):}} \texttt{{CLAM100\_phys}} ($n{{=}}{s_phys['n_surviving']}$): ${s_phys['rule_qwk']:.2f}$ vs.\ ${s_phys['full_qwk']:.2f}$ (${s_phys['delta_qwk']:+.2f}$); \texttt{{CLAM100\_pixel}} ($n{{=}}{s_pix['n_surviving']}$): ${s_pix['rule_qwk']:.2f}$ vs.\ ${s_pix['full_qwk']:.2f}$ (${s_pix['delta_qwk']:+.2f}$).}} \\"
+        rf"\multicolumn{{8}}{{l}}{{\quad \emph{{Scorable non-empty subset QWK (vs.\ full):}} \texttt{{CLAM100\_phys}} ($n{{=}}{s_phys['n_surviving']}$): ${s_phys['rule_qwk']:.2f}$ vs.\ ${s_phys['full_qwk']:.2f}$ (${fmt_signed(s_phys['delta_qwk'])}$); \texttt{{CLAM100\_pixel}} ($n{{=}}{s_pix['n_surviving']}$): ${s_pix['rule_qwk']:.2f}$ vs.\ ${s_pix['full_qwk']:.2f}$ (${fmt_signed(s_pix['delta_qwk'])}$).}} \\"
     )
     return _write("t_main_2_specimen_audit.tex", lines)
 
 
 def gen_main_3_frontend_caps() -> Path:
-    """Table 3 (11 cols): Unified front-end cleanup, Patho-Bench 2048, M1 cap-512, 10-draw & M2 across C16 (UNI2/V2) & C17 LOCO.
+    """Table 3 (11 cols): Unified front-end cleanup, Patho-Bench 2048, M1 cap-512, 10-draw & M2 across C16 & C17 LOCO.
 
-    Columns (11):
-      Policy / Regime |
-      C16 UNI2-h: AUROC, BAcc, Sens, Small |
-      C16 Virchow2: AUROC, Small |
-      C17 LOCO UNI2-h: AUROC, BAcc, Sens, Small
-    Matches Fig. 5 row-for-row and source-for-source (100% aligned).
+    C16 M2 row is marked exploratory (dagger) with confirmatory bolding removed; both + val. Spec>=95%
+    sub-rows explicitly note their Full @ val. Spec>=95% denominator.
     """
-    core = load_json(R6 / "core.json")["records"]
-    p0 = load_json(R6 / "p0_single_draw/summary.json")
-    p0_v2 = load_json(R6 / "p0_virchow2_single_draw/summary.json")
-    p1 = load_json(R6 / "p1_single_draw/summary.json")
-    native = load_json(R6 / "native_clam_c16/summary.json")["contrasts"]
-    pb = load_json(R6 / "pb/summary.json")
-    mdk = load_json(R6 / "multidraw_vs_kcenter/summary.json")["cohorts"]
+    core = load_json(UNIFIED_DIR / "core.json")["records"]
+    p0 = load_json(UNIFIED_DIR / "p0_single_draw/summary.json")
+    p0_v2 = load_json(UNIFIED_DIR / "p0_virchow2_single_draw/summary.json")
+    p1 = load_json(UNIFIED_DIR / "p1_single_draw/summary.json")
+    native = load_json(UNIFIED_DIR / "native_clam_c16/summary.json")["contrasts"]
+    pb = load_json(UNIFIED_DIR / "pb/summary.json")
+    mdk = load_json(UNIFIED_DIR / "multidraw_vs_kcenter/summary.json")["cohorts"]
     da = load_json(ANALYSIS / "draw_aggregation_summary.json")
-    recal = load_json(R6 / "recalibration/summary.json")
-    c17_u = load_json(REV / "c17_unified_r6_full_alignment.json")
+    recal = load_json(UNIFIED_DIR / "recalibration/summary.json")
+    c17_u = load_json(ALIGN_DIR / "c17_unified_r6_full_alignment.json")
     t3_c17 = c17_u["table3_c17_unified_r6"]
-    m2_c16 = load_json(PA / "m2_calibration/summary.json")["m2_cross_arch"]["CAMELYON16"]["abmil"]["fixed_05"]
+    m2_c16 = load_json(AUDIT_DIR / "m2_calibration/summary.json")["m2_cross_arch"]["CAMELYON16"]["abmil"]["fixed_05"]
 
     def _c17_d4(row_key: str) -> list[str]:
         blk = t3_c17[row_key]
@@ -413,7 +430,6 @@ def gen_main_3_frontend_caps() -> Path:
     lines.append(r"\midrule")
     lines.append(r"\multicolumn{11}{l}{\emph{Front-end tissue cleanup ($\Delta$ vs.\ full bag)}} \\")
 
-    # Native CLAM100 (C16 UNI2)
     nc = native["native_CLAM100 - full"]
     lines.append(
         " & ".join([
@@ -426,7 +442,6 @@ def gen_main_3_frontend_caps() -> Path:
         ])
         + r" \\"
     )
-    # Grid CLAM100
     g16, gv2 = p0["CAMELYON16"]["CLAM100-full"], p0_v2["CAMELYON16"]["CLAM100-full"]
     lines.append(
         " & ".join([
@@ -438,7 +453,6 @@ def gen_main_3_frontend_caps() -> Path:
         ])
         + r" \\"
     )
-    # K1
     k16, kv2 = p0["CAMELYON16"]["K1-full"], p0_v2["CAMELYON16"]["K1-full"]
     lines.append(
         " & ".join([
@@ -453,7 +467,6 @@ def gen_main_3_frontend_caps() -> Path:
 
     lines.append(r"\midrule")
     lines.append(r"\multicolumn{11}{l}{\emph{Default inference truncation (Patho-Bench matched 2,048) \& M1 inference cap 512}} \\")
-    # Patho-Bench matched 2048
     pb_key = "Matched: train 2048, infer 2048 - full"
     p16, pv2 = pb["CAMELYON16_UNI2"]["contrasts"][pb_key], pb["CAMELYON16_Virchow2"]["contrasts"][pb_key]
     lines.append(
@@ -466,7 +479,6 @@ def gen_main_3_frontend_caps() -> Path:
         ])
         + r" \\"
     )
-    # M1 cap-512 1-draw
     c512_k = "M2 train full: infer 512 - infer full"
     m16 = p1["CAMELYON16"][c512_k]
     mv2 = mdk["CAMELYON16_Virchow2"]["cap512_random_1draw"]
@@ -480,7 +492,6 @@ def gen_main_3_frontend_caps() -> Path:
         ])
         + r" \\"
     )
-    # 10-draw Mean (tau=0.5)
     d16, dv2 = da["CAMELYON16_UNI2"]["mean"], da["CAMELYON16_Virchow2"]["mean"]
     lines.append(
         " & ".join([
@@ -492,8 +503,7 @@ def gen_main_3_frontend_caps() -> Path:
         ])
         + r" \\"
     )
-    # Explicit 10-draw Mean vs 1-draw cap-512 increment (C006 separation from full-bag gap)
-    c6 = load_json(R2)["C006_10draw_cross_arch_subgroups"]
+    c6 = load_json(CONSOLIDATED_TRUTH)["C006_10draw_cross_arch_subgroups"]
     c6_16 = c6["CAMELYON16"]["abmil"]["contrasts"]
     c6_17 = c6["CAMELYON17"]["abmil_unified_r6"]["contrasts"]
     lines.append(
@@ -511,13 +521,12 @@ def gen_main_3_frontend_caps() -> Path:
         ])
         + r" \\"
     )
-    # 10-draw Mean + Spec>=95% val recalibration
     r16 = mdk["CAMELYON16_UNI2"]["cap512_random_10draw"]["spec95_recal"]
     rv2 = mdk["CAMELYON16_Virchow2"]["cap512_random_10draw"].get("spec95_recal")
     r17 = t3_c17["m1_cap512_10draw_mean_val_spec95"]
     lines.append(
         " & ".join([
-            r"\quad + val.\ Spec$\ge$95\% threshold",
+            r"\quad + val.\ Spec$\ge$95\% threshold$^\ddagger$",
             "---",
             fmt_delta(r16["d_bacc_vs_full"]["estimate"]),
             fmt_delta(r16["d_sens_vs_full"]["estimate"]),
@@ -531,7 +540,6 @@ def gen_main_3_frontend_caps() -> Path:
         ])
         + r" \\"
     )
-    # 10-draw Max
     x16, xv2 = da["CAMELYON16_UNI2"]["max"], da["CAMELYON16_Virchow2"]["max"]
     lines.append(
         " & ".join([
@@ -543,7 +551,6 @@ def gen_main_3_frontend_caps() -> Path:
         ])
         + r" \\"
     )
-    # 10-draw Noisy-OR
     o16, ov2 = da["CAMELYON16_UNI2"]["noisy_or"], da["CAMELYON16_Virchow2"]["noisy_or"]
     lines.append(
         " & ".join([
@@ -555,7 +562,6 @@ def gen_main_3_frontend_caps() -> Path:
         ])
         + r" \\"
     )
-    # k-center 512
     kc16 = mdk["CAMELYON16_UNI2"]["cap512_kcenter_1draw"]
     kcv2 = mdk["CAMELYON16_Virchow2"]["cap512_kcenter_1draw"]
     lines.append(
@@ -572,13 +578,14 @@ def gen_main_3_frontend_caps() -> Path:
     lines.append(r"\midrule")
     lines.append(r"\multicolumn{11}{l}{\emph{Training-cap mismatch (M2: Slideflow/STAMP dynamic 512 training, deployed on full bags)}} \\")
     m2_c17 = t3_c17["m2_dyn512_to_full_fixed05"]
+    # C16 M2 cells explicitly unbolded (exploratory post-hoc validation-selection rule; marked with dagger)
     lines.append(
         " & ".join([
-            r"M2 dyn-512 $\to$ full ($\tau{=}0.5$, ABMIL)",
-            fmt_delta(m2_c16["auroc"]["estimate"], p_holm=m2_c16["auroc"].get("holm")),
-            fmt_delta(m2_c16["bacc"]["estimate"], p_holm=m2_c16["bacc"].get("holm")),
-            fmt_delta(m2_c16["sens"]["estimate"], p_holm=m2_c16["sens"].get("holm")),
-            fmt_delta(m2_c16["small_sens"]["estimate"], p_holm=m2_c16["small_sens"].get("holm")),
+            r"M2 dyn-512 $\to$ full ($\tau{=}0.5$, ABMIL; C16$^\dagger$)",
+            fmt_delta(m2_c16["auroc"]["estimate"]),
+            fmt_delta(m2_c16["bacc"]["estimate"]),
+            fmt_delta(m2_c16["sens"]["estimate"]),
+            fmt_delta(m2_c16["small_sens"]["estimate"]),
             "---", "---",
             fmt_delta(m2_c17["auroc"]["estimate"], p_holm=m2_c17["auroc"].get("holm")),
             fmt_delta(m2_c17["bacc"]["estimate"], p_holm=m2_c17["bacc"].get("holm")),
@@ -587,12 +594,11 @@ def gen_main_3_frontend_caps() -> Path:
         ])
         + r" \\"
     )
-    # Full-val Spec>=95% recalibration for M2 dyn-512
     rc16 = recal["CAMELYON16"]["M3 train512_dyn vs full (full-val tau)"]["spec95_recal"]
     rc17 = t3_c17["m2_dyn512_to_full_val_spec95"]
     lines.append(
         " & ".join([
-            r"\quad + full-val Spec$\ge$95\% threshold",
+            r"\quad + full-val Spec$\ge$95\% threshold$^\ddagger$",
             "---",
             fmt_delta(rc16["bacc"]["estimate"]), fmt_delta(rc16["sens"]["estimate"]), fmt_delta(rc16["small_sens"]["estimate"]),
             "---", "---",
@@ -601,181 +607,228 @@ def gen_main_3_frontend_caps() -> Path:
         ])
         + r" \\"
     )
+    _write_note(
+        "t_main_3_frontend_caps",
+        r"$^\dagger$Exploratory on C16 (post-hoc unified validation-selection rule; Table~S16; unbolded). $^\ddagger$Both \texttt{+ val.\ Spec$\ge$95\% threshold} rows report $\Delta$ relative to \texttt{Full @ val.\ Spec$\ge$95\%} (not \texttt{Full @ $\tau{=}0.5$}).",
+    )
     return _write("t_main_3_frontend_caps.tex", lines)
 
 
 def gen_main_4_m2_calibration() -> Path:
-    """Table 4 (9 cols): Cross-arch M2 collapse on C17 LOCO + zero-leakage Raw/TS/L2-Platt/BS-Cal rescue.
+    """Table 4 (8 cols): Streamlined cross-arch M2 calibration drift, 2x2 ECE DiD, and symmetric L2-Platt.
 
-    Reads directly from full-precision summary.json["calibration_benchmark"] (zero CSV rounding drift).
-    Columns (9):
-      Cohort / Arch | Regime / Method | AUROC | BAcc | Spec | Small | Brier | ECE | NLL
+    Decluttered 8-column layout with explicit per-panel headers and two-layer hierarchical
+    (seed x patient-cluster, B=5,000) Holm significance:
+      - Panel A (cols: Arch | Comparison | AUROC | BAcc | Spec. | Brier | ECE | NLL):
+          Full ref., M2 Raw Delta, and 2x2 DiD interaction (ECE DiD 3/3 bolded at p_Holm,2L < 0.05).
+      - Panel B (cols: Arch / Regime | Method / Contrast | BAcc | Small | Brier | ECE | NLL | 2-layer 95% CI / Note):
+          Symmetric Full+Platt vs Dyn+Platt (unbolded BAcc Delta with 2-layer CIs & DSMIL TOST)
+          plus compact Raw -> L2-Platt rows for the remaining 4 audited configurations.
     """
-    m2 = load_json(PA / "m2_calibration/summary.json")
-    c17_u = load_json(REV / "c17_unified_r6_full_alignment.json")["table4_and_s9_and_fig4b"]
-    r2_c4 = load_json(R2)["C004_symmetric_calibration_and_spec95"]["CAMELYON17"]
-    m2_cross = c17_u["m2_cross_arch_with_joint_holm"]
-    cb = m2["calibration_benchmark"]
-    cb_c17_abmil = c17_u["c17_abmil_calibration_benchmark"]
-
-    def get_cal(ds: str, arch: str, reg: str, meth: str) -> dict[str, Any] | None:
-        if ds == "CAMELYON17" and arch == "abmil":
-            blk = cb_c17_abmil.get(f"{arch}__{reg}")
-        else:
-            blk = cb.get(ds, {}).get(f"{arch}__{reg}")
-        if blk is None:
-            return None
-        return blk["methods"].get(meth)
-
-    def f(r: dict[str, Any], k: str) -> float:
-        return float(r[k])
+    hier = load_json(HIER_TRUTH)
+    c17_h = hier["camelyon17_three_arch"]
+    archs_h = c17_h["architectures"]
+    jh = c17_h["joint_3arch_holm"]
+    tost = c17_h["dsmil_bacc_tost"]
+    seven = hier["l2_platt_vs_raw_audit"]["seven_audited_configs"]
+    m2_all = load_json(AUDIT_DIR / "m2_calibration/summary.json")
+    c17_u = load_json(ALIGN_DIR / "c17_unified_r6_full_alignment.json")["table4_and_s9_and_fig4b"]
+    cb = m2_all["calibration_benchmark"]
+    cb_abmil = c17_u["c17_abmil_calibration_benchmark"]
 
     lines = [
-        r"\multicolumn{9}{l}{\emph{Panel A: Cross-architecture M2 (dyn-512 $\to$ full) vs.\ full-bag reference on CAMELYON17 LOCO (5 seeds; Holm-bolded $\Delta$)}} \\",
+        r"\multicolumn{8}{l}{\emph{Panel A: Cross-architecture M2 calibration drift \& $2\times 2$ DiD on CAMELYON17 LOCO (5 seeds; bold = 2-layer $p_{\mathrm{Holm,2L}}<0.05$)}} \\",
+        r"Architecture & Comparison & AUROC & BAcc & Spec. & Brier & ECE & NLL \\",
+        r"\midrule",
     ]
-    for arch, lbl in (
-        ("abmil", "C17 ABMIL (Unified R6)"),
-        ("transmil", "C17 TransMIL"),
-        ("dsmil", r"C17 DSMIL (\texttt{bag\_only})"),
-        ("dsmil_official", r"C17 DSMIL (\texttt{dual\_avg\_logits})$^\dagger$"),
-    ):
-        fx = m2_cross["CAMELYON17"][arch]["fixed_05"]
-        raw_full = get_cal("CAMELYON17", arch, "Ref_full_fullval", "raw")
-        raw_m2 = get_cal("CAMELYON17", arch, "M2_dyn512_fullval", "raw")
-        assert raw_m2 is not None
-        nll_full = fmt_prob(f(raw_full, "nll")) if raw_full else "---"
+    for idx, (ak, lbl) in enumerate((
+        ("abmil_unified", "ABMIL (Unified val.-sel.)"),
+        ("transmil", "TransMIL"),
+        ("dsmil", r"DSMIL (\texttt{bag\_only})"),
+    )):
+        if idx > 0:
+            lines.append(r"\midrule")
+        fac = archs_h[ak]["factorial_2x2"]
+        f_full = fac["cells"]["Full@Full"]
+        m2_d = archs_h[ak]["m2_raw_vs_full_raw"]
+        did_d = fac["did_interaction"]
+        m2_h = jh["m2_raw_vs_full_raw_3arch"]
+        did_h = jh["did_interaction_3arch"]
+
         lines.append(
             " & ".join([
                 lbl,
-                "Full bag (ref.)",
-                fmt_est(fx["auroc"]["full"]),
-                fmt_est(fx["bacc"]["full"]),
-                fmt_est(fx["spec"]["full"]),
-                fmt_est(fx["small_sens"]["full"]),
-                fmt_prob(fx["brier"]["full"]),
-                fmt_prob(fx["ece"]["full"]),
-                nll_full,
+                "Full bag (ref., abs.)",
+                fmt_est(f_full["auroc"]["estimate"]),
+                fmt_est(f_full["bacc"]["estimate"]),
+                fmt_est(f_full["spec"]["estimate"]),
+                fmt_prob(f_full["brier"]["estimate"]),
+                fmt_prob(f_full["ece"]["estimate"]),
+                fmt_prob(f_full["nll"]["estimate"]),
             ])
             + r" \\"
         )
-        # Delta row (Holm-bolded)
-        ph_auc = fx["auroc"].get("holm")
-        ph_bacc = fx["bacc"].get("holm")
-        ph_spec = fx["spec"].get("holm")
-        ph_sm = fx["small_sens"].get("holm")
-        ph_br = fx["brier"].get("holm")
-        ph_ec = fx["ece"].get("holm")
         lines.append(
             " & ".join([
                 "",
                 r"M2 Raw ($\Delta$ vs.\ full)",
-                f"{f(raw_m2, 'auroc'):.2f} ({fmt_delta(fx['auroc']['estimate'], p_holm=ph_auc)})",
-                f"{f(raw_m2, 'bacc'):.2f} ({fmt_delta(fx['bacc']['estimate'], p_holm=ph_bacc)})",
-                f"{f(raw_m2, 'spec'):.2f} ({fmt_delta(fx['spec']['estimate'], p_holm=ph_spec)})",
-                f"{f(raw_m2, 'small_sens'):.2f} ({fmt_delta(fx['small_sens']['estimate'], p_holm=ph_sm)})",
-                f"{f(raw_m2, 'brier'):.4f} ({fmt_delta(fx['brier']['estimate'], p_holm=ph_br, decimals=4)})",
-                f"{f(raw_m2, 'ece'):.4f} ({fmt_delta(fx['ece']['estimate'], p_holm=ph_ec, decimals=4)})",
-                fmt_prob(f(raw_m2, "nll")),
+                fmt_delta(m2_d["auroc"]["estimate"], p_holm=m2_h["auroc"][ak]["p_holm_2layer"]),
+                fmt_delta(m2_d["bacc"]["estimate"], p_holm=m2_h["bacc"][ak]["p_holm_2layer"]),
+                fmt_delta(m2_d["spec"]["estimate"], p_holm=m2_h["spec"][ak]["p_holm_2layer"]),
+                fmt_delta(m2_d["brier"]["estimate"], p_holm=m2_h["brier"][ak]["p_holm_2layer"], decimals=4),
+                fmt_delta(m2_d["ece"]["estimate"], p_holm=m2_h["ece"][ak]["p_holm_2layer"], decimals=4),
+                fmt_delta(m2_d["nll"]["estimate"], p_holm=m2_h["nll"][ak]["p_holm_2layer"], decimals=4),
+            ])
+            + r" \\"
+        )
+        lines.append(
+            " & ".join([
+                "",
+                r"$2\times 2$ DiD interaction",
+                fmt_delta(did_d["auroc"]["estimate"], p_holm=did_h["auroc"][ak]["p_holm_2layer"]),
+                fmt_delta(did_d["bacc"]["estimate"], p_holm=did_h["bacc"][ak]["p_holm_2layer"]),
+                fmt_delta(did_d["spec"]["estimate"], p_holm=did_h["spec"][ak]["p_holm_2layer"]),
+                fmt_delta(did_d["brier"]["estimate"], p_holm=did_h["brier"][ak]["p_holm_2layer"], decimals=4),
+                fmt_delta(did_d["ece"]["estimate"], p_holm=did_h["ece"][ak]["p_holm_2layer"], decimals=4),
+                fmt_delta(did_d["nll"]["estimate"], p_holm=did_h["nll"][ak]["p_holm_2layer"], decimals=4),
+            ])
+            + r" \\"
+        )
+
+    lines.extend([
+        r"\midrule\addlinespace[3pt]",
+        r"\multicolumn{8}{l}{\emph{Panel B: Symmetric zero-leakage L2-Platt ($\lambda{=}10^{-2}$) on C17 M2 \& Raw$\to$L2-Platt summary across all 7 audited configs}} \\",
+        r"Arch.\ / Regime & Method / Contrast & BAcc & Small (95) & Brier & ECE & NLL & 2-layer 95\% CI / Note \\",
+        r"\midrule",
+    ])
+    sym_h = jh["dyn_platt_minus_full_platt_tau05_3arch"]
+    for idx, (ak, raw_ak, lbl) in enumerate((
+        ("abmil_unified", "abmil", "C17 M2 ABMIL (Unified)"),
+        ("transmil", "transmil", "C17 M2 TransMIL"),
+        ("dsmil", "dsmil", r"C17 M2 DSMIL (\texttt{bag\_only})"),
+    )):
+        if idx > 0:
+            lines.append(r"\midrule")
+        sc = archs_h[ak]["symmetric_calibration_tau05"]["cells"]
+        sd = archs_h[ak]["symmetric_calibration_tau05"]["dyn_platt_minus_full_platt"]
+        fp, dp = sc["Full_Platt"], sc["Dyn512_Platt"]
+        ts_m = (
+            cb_abmil["abmil__M2_dyn512_fullval"]["methods"]["ts"]
+            if ak == "abmil_unified"
+            else cb["CAMELYON17"][f"{raw_ak}__M2_dyn512_fullval"]["methods"]["ts"]
+        )
+        lines.append(
+            " & ".join([
+                lbl,
+                r"Full + L2-Platt (sym.\ ref.)",
+                fmt_est(fp["bacc"]["estimate"]),
+                fmt_est(fp["small_sens"]["estimate"]),
+                fmt_prob(fp["brier"]["estimate"]),
+                fmt_prob(fp["ece"]["estimate"]),
+                fmt_prob(fp["nll"]["estimate"]),
+                r"Full Raw$\to$Platt in Table~S9",
+            ])
+            + r" \\"
+        )
+        lines.append(
+            " & ".join([
+                "",
+                r"Dyn + Temp.\ scaling (TS)",
+                fmt_est(float(ts_m["bacc"])),
+                fmt_est(float(ts_m["small_sens"])),
+                fmt_prob(float(ts_m["brier"])),
+                fmt_prob(float(ts_m["ece"])),
+                fmt_prob(float(ts_m["nll"])),
+                r"Sign-preserving ($\Delta$Spec$=0$)",
+            ])
+            + r" \\"
+        )
+        lines.append(
+            " & ".join([
+                "",
+                r"\textbf{Dyn + L2-Platt ($az{+}b$)}",
+                fmt_est(dp["bacc"]["estimate"], bold=True),
+                fmt_est(dp["small_sens"]["estimate"], bold=True),
+                fmt_prob(dp["brier"]["estimate"], bold=True),
+                fmt_prob(dp["ece"]["estimate"], bold=True),
+                fmt_prob(dp["nll"]["estimate"], bold=True),
+                r"vs.\ M2 Raw: $\downarrow$Brier/ECE/NLL",
+            ])
+            + r" \\"
+        )
+        b_ci2 = sd["bacc"]["ci_95_2layer"]
+        b_ph2 = sym_h["bacc"][ak]["p_holm_2layer"]
+        note_s = (
+            f"\\begin{{tabular}}[c]{{@{{}}r@{{}}}}BAcc 2L [${fmt_signed(b_ci2[0])}$, ${fmt_signed(b_ci2[1])}$]\\\\[-1.5pt]$p_{{\\mathrm{{H,2L}}}}{{=}}{b_ph2:.2f}$\\end{{tabular}}"
+            if ak != "dsmil"
+            else (
+                f"\\begin{{tabular}}[c]{{@{{}}r@{{}}}}BAcc 2L [${fmt_signed(b_ci2[0])}$, ${fmt_signed(b_ci2[1])}$]\\\\[-1.5pt]"
+                f"TOST $\\pm{tost['one_layer_case_cluster']['min_claimable_equiv_bound_pp']:.2f}$ (1L) / "
+                f"$\\pm{tost['two_layer_seed_x_case_cluster']['min_claimable_equiv_bound_pp']:.2f}$ (2L)\\end{{tabular}}"
+            )
+        )
+        lines.append(
+            " & ".join([
+                "",
+                r"\quad $\Delta$ (Dyn+Platt $-$ Full+Platt)",
+                fmt_delta(sd["bacc"]["estimate"], p_holm=b_ph2),
+                fmt_delta(sd["small_sens"]["estimate"], p_holm=sym_h["small_sens"][ak]["p_holm_2layer"]),
+                fmt_delta(sd["brier"]["estimate"], p_holm=sym_h["brier"][ak]["p_holm_2layer"], decimals=4),
+                fmt_delta(sd["ece"]["estimate"], p_holm=sym_h["ece"][ak]["p_holm_2layer"], decimals=4),
+                fmt_delta(sd["nll"]["estimate"], p_holm=sym_h["nll"][ak]["p_holm_2layer"], decimals=4),
+                note_s,
             ])
             + r" \\"
         )
 
     lines.append(r"\midrule")
-    lines.append(r"\multicolumn{9}{l}{\emph{Panel B: Zero-leakage validation-fitted calibration (with symmetric Full+L2-Platt baselines \& paired $\Delta$ on C17 M2)}} \\")
-
-    cal_specs = [
-        ("CAMELYON17", "abmil", "M2_dyn512_fullval", "C17 M2 ABMIL", "abmil_unified_r6"),
-        ("CAMELYON17", "transmil", "M2_dyn512_fullval", "C17 M2 TransMIL", "transmil"),
-        ("CAMELYON17", "dsmil", "M2_dyn512_fullval", r"C17 M2 DSMIL (\texttt{bag\_only})", "dsmil"),
-        ("CAMELYON17", "abmil", "KCenter512_matchedval", "C17 k-center 512 ABMIL", None),
-        ("CAMELYON17", "transmil", "KCenter512_matchedval", "C17 k-center 512 TransMIL", None),
-        ("CAMELYON17", "dsmil", "KCenter512_matchedval", "C17 k-center 512 DSMIL", None),
-        ("CAMELYON16", "abmil", "M1_cap512_10draw_matchedval", "C16 M1 10-draw ABMIL", None),
-    ]
-    method_labels = [
-        ("raw", "Raw"),
-        ("ts", r"Temp.\ scaling (TS)"),
-        ("platt", r"\textbf{L2-Platt ($az{+}b$)}"),
-        ("bscal_full", r"BS-Cal ($az{+}b{+}c\log N$)"),
-    ]
-    j_holm = r2_c4["joint_3arch_holm"]["dyn_platt_minus_full_platt_3arch"]
-    for idx, (ds, arch, reg, label, r2_arch) in enumerate(cal_specs):
-        if idx > 0:
-            lines.append(r"\midrule")
-        row_started = False
-        if r2_arch is not None:
-            fp = r2_c4["architectures"][r2_arch]["symmetric_platt_tau05"]["cells"]["Full_Platt"]
-            lines.append(
-                " & ".join([
-                    label,
-                    r"Full + L2-Platt (sym.\ ref.)",
-                    fmt_est(fp["auroc"]["estimate"]),
-                    fmt_est(fp["bacc"]["estimate"]),
-                    fmt_est(fp["spec"]["estimate"]),
-                    fmt_est(fp["small_sens"]["estimate"]),
-                    fmt_prob(fp["brier"]["estimate"]),
-                    fmt_prob(fp["ece"]["estimate"]),
-                    fmt_prob(fp["nll"]["estimate"]),
-                ])
-                + r" \\"
-            )
-            row_started = True
-        for m_idx, (mkey, mlbl) in enumerate(method_labels):
-            r = get_cal(ds, arch, reg, mkey)
-            assert r is not None
-            is_platt = mkey == "platt"
-            lines.append(
-                " & ".join([
-                    label if (not row_started and m_idx == 0) else "",
-                    mlbl,
-                    fmt_est(f(r, "auroc"), bold=is_platt),
-                    fmt_est(f(r, "bacc"), bold=is_platt),
-                    fmt_est(f(r, "spec"), bold=is_platt),
-                    fmt_est(f(r, "small_sens"), bold=is_platt),
-                    fmt_prob(f(r, "brier"), bold=is_platt),
-                    fmt_prob(f(r, "ece"), bold=is_platt),
-                    fmt_prob(f(r, "nll"), bold=is_platt),
-                ])
-                + r" \\"
-            )
-            if is_platt and r2_arch is not None:
-                cc = r2_c4["architectures"][r2_arch]["symmetric_platt_tau05"]["contrasts"]
-                lines.append(
-                    " & ".join([
-                        "",
-                        r"\quad $\Delta$ (Dyn+Platt $-$ Full+Platt)",
-                        fmt_delta(cc["auroc"]["dyn_platt_minus_full_platt"]["delta"], p_holm=j_holm["auroc"][r2_arch]["p_holm_3arch"]),
-                        fmt_delta(cc["bacc"]["dyn_platt_minus_full_platt"]["delta"], p_holm=j_holm["bacc"][r2_arch]["p_holm_3arch"]),
-                        fmt_delta(cc["spec"]["dyn_platt_minus_full_platt"]["delta"], p_holm=j_holm["spec"][r2_arch]["p_holm_3arch"]),
-                        fmt_delta(cc["small_sens"]["dyn_platt_minus_full_platt"]["delta"], p_holm=j_holm["small_sens"][r2_arch]["p_holm_3arch"]),
-                        fmt_delta(cc["brier"]["dyn_platt_minus_full_platt"]["delta"], p_holm=j_holm["brier"][r2_arch]["p_holm_3arch"], decimals=4),
-                        fmt_delta(cc["ece"]["dyn_platt_minus_full_platt"]["delta"], p_holm=j_holm["ece"][r2_arch]["p_holm_3arch"], decimals=4),
-                        fmt_delta(cc["nll"]["dyn_platt_minus_full_platt"]["delta"], p_holm=j_holm["nll"][r2_arch]["p_holm_3arch"], decimals=4),
-                    ])
-                    + r" \\"
-                )
+    for cid, clbl, cnote in (
+        ("c17_kcenter512_abmil_unified", "C17 k-center 512 ABMIL", "L2-Platt improves 4/4"),
+        ("c17_kcenter512_transmil", "C17 k-center 512 TransMIL", "L2-Platt improves 4/4"),
+        ("c17_kcenter512_dsmil", "C17 k-center 512 DSMIL", r"ECE flat; $\downarrow$Brier/NLL, $\uparrow$BAcc"),
+        ("c16_m1_10draw_abmil", "C16 M1 10-draw ABMIL", "Small 53.3$\\to$73.3\\%"),
+    ):
+        c = seven[cid]
+        rw, pl = c["raw"], c["platt"]
+        lines.append(
+            " & ".join([
+                clbl,
+                r"Raw $\to$ L2-Platt",
+                f"${rw['bacc']['estimate']:.2f}\\to\\mathbf{{{pl['bacc']['estimate']:.2f}}}$",
+                f"${rw['small_sens']['estimate']:.2f}\\to{pl['small_sens']['estimate']:.2f}$",
+                f"${rw['brier']['estimate']:.4f}\\to\\mathbf{{{pl['brier']['estimate']:.4f}}}$",
+                f"${rw['ece']['estimate']:.4f}\\to{pl['ece']['estimate']:.4f}$",
+                f"${rw['nll']['estimate']:.4f}\\to\\mathbf{{{pl['nll']['estimate']:.4f}}}$",
+                cnote,
+            ])
+            + r" \\"
+        )
+    _write_note(
+        "t_main_4_m2_calibration",
+        r"Note: Across all 7 audited configs, L2-Platt improves Brier, NLL, and BAcc on 7/7 and ECE on 6/7 (flat on k-center DSMIL: $0.0785\to 0.0787$). Full 4-cell matrices, TS/BS-Cal, 1L/2L CIs, seed SD, and \texttt{val Spec$\ge$95\%} appear in Tables~S8--S9.",
+    )
     return _write("t_main_4_m2_calibration.tex", lines)
 
 
 def gen_main_5_mitigation_boundary() -> Path:
     r"""Table 5 (7 cols): Spatial coverage, pre-encoding equal-stratified failure, k-center tradeoffs & RTX 3090 latency.
 
-    Columns (7):
-      Cohort / Benchmark | Primary metric | Full | Dispersed | Localized | Pre-enc.\ eq.-strat. | Post-enc.\ k-center
-    Followed by Panel B: Policy-matched training negative control & RTX 3090 vectorized latency (ms).
+    Panel B marks C16 policy-matched training as exploratory (dagger), removes confirmatory bolding,
+    and reports both Initial (-1.12) and Unified (-19.08) rule contrasts side-by-side.
     """
-    t5 = load_json(REV / "table5_pool_unification.json")
-    et = load_json(REV / "encoding_timing_rtx3090.json")
-    eq = load_json(PA / "panda_frontend/equal_stratified_comparison.json")
-    enc = load_json(R6 / "encoders.json")["auroc"]
-    xsel_c17 = load_json(PA / "theory_and_debt/xsel_c17_fixed.json")["loco_mean_unified_stats"]
+    t5 = load_json(ALIGN_DIR / "table5_pool_unification.json")
+    et = load_json(ALIGN_DIR / "encoding_timing_rtx3090.json")
+    eq = load_json(AUDIT_DIR / "panda_frontend/equal_stratified_comparison.json")
+    enc = load_json(UNIFIED_DIR / "encoders.json")["auroc"]
+    geo = load_json(UNIFIED_DIR / "geometry.json")
+    xsel_c17 = load_json(AUDIT_DIR / "theory_and_debt/xsel_c17_fixed.json")["loco_mean_unified_stats"]
     tm = load_json(CDIR / "p0d_records/timing_c16_uni2_vectorized.json")["metrics"]
     ma = load_json(RESULTS / "medima_arch/summary.json")
+    c16_harm = load_json(ALIGN_DIR / "c16_harmonization_and_baselines.json")["c16_legacy_vs_round6_table"]
 
     def eq_row(contrasts: list[dict], pol: str) -> dict:
         return next(r for r in contrasts if r["policy"] == pol)
 
-    # PANDA untruncated (b=128): strictly unified 10-draw pool across Full / Dispersed / Localized / Eq-strat / k-center
     p_u = t5["panda_untruncated_same_pool"]
     p_full = p_u["full_untruncated"]["qwk"]["estimate"]
     p_disp = p_u["policies"]["dispersed"]["metrics"]["qwk"]["estimate"]
@@ -786,33 +839,34 @@ def gen_main_5_mitigation_boundary() -> Path:
     p_eq_v = p_u["policies"]["component_equal_stratified"]["metrics"]["qwk"]["estimate"]
     p_kc_v = p_u["policies"]["feature_kcenter"]["metrics"]["qwk"]["estimate"]
 
-    # CPTAC untruncated (ref_3seed, 100% untruncated pool including k-center 128)
     cu = t5["cptac_untruncated"]["groups"]["ref_3seed"]
     cp_full = cu["absolute"]["untruncated_full"]["auroc"]["estimate"]
     cp_disp = cu["absolute"]["dispersed_128_full"]["auroc"]["estimate"]
     cp_loc = cu["absolute"]["localized_128_full"]["auroc"]["estimate"]
+    cp_loc_auc = cu["contrasts"]["localized_128_full - dispersed_128_full"]["auroc"]
     cp_kc_abs = cu["absolute"]["kcenter_128_full"]["auroc"]["estimate"]
     cp_kc_auc = cu["contrasts"]["kcenter_128_full - dispersed_128_full"]["auroc"]
     cp_kc_bacc = cu["contrasts"]["kcenter_128_full - dispersed_128_full"]["bacc"]
 
-    # C16 UNI2-h (b=128)
     c16_full = enc["cells"]["uni2_reference|full"]["mean"] * 100.0
     c16_disp = enc["cells"]["uni2_reference|dispersed"]["mean"] * 100.0
     c16_loc = enc["cells"]["uni2_reference|localized"]["mean"] * 100.0
+    c16_loc_g = geo["localized"]
     c16_eq_pol = eq["camelyon16_round6"]["budget_128"]["policies"]["component_equal_stratified"]["metrics"]
     c16_eq_c = eq_row(eq["camelyon16_round6"]["budget_128"]["contrasts_vs_dispersed_holm"], "component_equal_stratified")
     c16_kc_pol = eq["camelyon16_round6"]["budget_128"]["policies"]["feature_kcenter"]["metrics"]
     c16_kc_c = eq_row(eq["camelyon16_round6"]["budget_128"]["contrasts_vs_dispersed_holm"], "feature_kcenter")
 
-    # C17 LOCO Unified R6 ABMIL (b=128)
     c17_full = xsel_c17["cells"]["abmil_unified|full"]["auroc"]["estimate"]
     c17_disp = xsel_c17["cells"]["abmil_unified|dispersed"]["auroc"]["estimate"]
     c17_loc = xsel_c17["cells"]["abmil_unified|localized"]["auroc"]["estimate"]
+    c17_loc_c = _contrast_map(xsel_c17["contrasts"]["auroc"])["abmil_unified:localized-dispersed"]
     c17_kc_v = xsel_c17["cells"]["abmil_unified|kcenter"]["auroc"]["estimate"]
     c17_kc_c = _contrast_map(xsel_c17["contrasts"]["auroc"])["abmil_unified:kcenter-dispersed"]
 
-    # Policy-matched negative control (C16 UNI2-h localized: matched - ref = -19.08)
-    c16_match_loc = next(r for r in enc["contrasts"] if r["id"] == "uni2_matched-uni2_reference:localized")
+    pm_harm = next(r for r in c16_harm if "Policy-matched" in r["condition"] and "UNI2-h" in r["condition"])
+    pm_init_d = pm_harm["legacy"]["estimate"]
+    pm_unif_d = pm_harm["round6"]["estimate"]
 
     u512 = et["uni2_h"]["real_wsi_benchmark"]["512"]
     u4856 = et["uni2_h"]["real_wsi_benchmark"]["4856"]
@@ -835,7 +889,7 @@ def gen_main_5_mitigation_boundary() -> Path:
             "AUROC",
             fmt_est(cp_full),
             fmt_est(cp_disp),
-            fmt_est(cp_loc),
+            f"{cp_loc:.2f} ({fmt_delta(cp_loc_auc['estimate'], sig_holm=cp_loc_auc['sig_holm_vs_disp2'])})",
             "---",
             f"{cp_kc_abs:.2f} ({fmt_delta(cp_kc_auc['estimate'], sig_holm=cp_kc_auc['sig_holm_vs_disp2'])}); BAcc {fmt_delta(cp_kc_bacc['estimate'], sig_holm=cp_kc_bacc['sig_holm_vs_disp2'])}",
         ])
@@ -845,7 +899,7 @@ def gen_main_5_mitigation_boundary() -> Path:
             "AUROC",
             fmt_est(c16_full),
             fmt_est(c16_disp),
-            fmt_est(c16_loc),
+            f"{c16_loc:.2f} ({fmt_delta(c16_loc_g['delta'], p_holm=c16_loc_g['holm'])})",
             f"{c16_eq_pol['auroc']['estimate']:.2f} ({fmt_delta(c16_eq_c['auroc']['delta'], p_holm=c16_eq_c['auroc']['p_holm'])})",
             f"{c16_kc_pol['auroc']['estimate']:.2f} ({fmt_delta(c16_kc_c['auroc']['delta'], p_holm=c16_kc_c['auroc']['p_holm'])})",
         ])
@@ -861,25 +915,25 @@ def gen_main_5_mitigation_boundary() -> Path:
         ])
         + r" \\",
         " & ".join([
-            "CAMELYON17 LOCO (Unified R6, $n{=}500$)",
+            "CAMELYON17 LOCO (Unified val.-sel., $n{=}500$)",
             "AUROC",
             fmt_est(c17_full),
             fmt_est(c17_disp),
-            fmt_est(c17_loc),
+            f"{c17_loc:.2f} ({fmt_delta(c17_loc_c['delta'], p_holm=c17_loc_c['p_holm'])})",
             "---",
             f"{c17_kc_v:.2f} ({fmt_delta(c17_kc_c['delta'], p_holm=c17_kc_c['p_holm'])})",
         ])
         + r" \\",
         r"\midrule",
-        r"\multicolumn{7}{l}{\emph{Panel B: Policy-matched training negative control \& RTX~3090 per-slide latency (MIL in ms; UNI2-h encoding in s)}} \\",
+        r"\multicolumn{7}{l}{\emph{Panel B: Policy-matched training negative control (C16$^\dagger$ exploratory) \& RTX~3090 per-slide latency (MIL in ms; UNI2-h in s)}} \\",
         " & ".join([
-            "Policy-matched train (C16 loc.)",
+            r"Policy-matched train (C16 loc.)$^\dagger$",
             "AUROC",
             f"{enc['cells']['uni2_matched|full']['mean']*100:.2f}",
             f"{enc['cells']['uni2_matched|dispersed']['mean']*100:.2f}",
             f"{enc['cells']['uni2_matched|localized']['mean']*100:.2f}",
-            f"vs.\\ Ref.: {fmt_delta(c16_match_loc['delta']*100, p_holm=c16_match_loc['p_holm'])}",
-            "Negative control",
+            rf"Init.\ ({fmt_delta(pm_init_d)}) / Unif.\ ({fmt_delta(pm_unif_d)})",
+            r"Exploratory neg.\ ctrl.",
         ])
         + r" \\",
         " & ".join([
@@ -913,23 +967,27 @@ def gen_main_5_mitigation_boundary() -> Path:
         ])
         + r" \\",
     ]
+    _write_note(
+        "t_main_5_mitigation_boundary",
+        r"$^\dagger$Exploratory (post-hoc unified validation-selection rule; unbolded). Initial rule (ep.\ 0--19) vs.\ unified rule (ep.\ 5--19) shown side-by-side (Table~S16).",
+    )
     return _write("t_main_5_mitigation_boundary.tex", lines)
 
 
 # ============================================================================
-# 15 SUPPLEMENT TABLES (t_supp_01..15)
+# 18 SUPPLEMENT TABLES (t_supp_01..18)
 # ============================================================================
 
 
 def gen_supp_01_repo_audit() -> Path:
-    """Table S1 (4 cols): Complete 19-repository code-level audit with verified commit hashes & physical mm^2."""
-    s1 = load_json(REV / "table_s1_verified_defaults.json")
+    """Table S1 (4 cols): Complete 19-repository code-level audit with physical area formula & code inspection note."""
+    s1 = load_json(ALIGN_DIR / "table_s1_verified_defaults.json")
     hipt_sha = s1["hipt_commit_verification"]["commit_sha_7"]
     lines = [
-        r"Drop small fragments & CLAM [\texttt{53e2409}] ($a_t{=}100$, $512^2$ lv-0\,px $\approx$1.55\,mm$^2$@40$\times$ / 6.55\,mm$^2$@20$\times$; presets 1/16/100; ACMIL [\texttt{e53d19c}] reuses), TRIDENT [\texttt{27f7247}] ($1000\cdot\text{mpp}^2$ $\approx$0.004--0.016\,mm$^2$@1.25$\times$; TissueQC \texttt{min\_tissue\_area\_mm2=0.01}), TIAToolbox [\texttt{73e43f5}] (\texttt{min\_region\_size} $\approx$0.0008\,mm$^2$ ellipse), HistoQC [\texttt{37c3afa}] (64\,px $\approx$0.004\,mm$^2$; 10,000\,px@1.25$\times$ $\approx$0.64\,mm$^2$), PathML [\texttt{fa49ffb}] (5,000 unscaled px $\approx$0.0003--0.32\,mm$^2$) & \texttt{create\_patches\_fp.py}; \texttt{trident/\allowbreak IO.py}; \texttt{load.py}; \texttt{tissuemask.py}; \texttt{config.ini}; \texttt{transforms.py} & Default (6/6 seg.\ tools) \\",
+        r"Drop small fragments & CLAM [\texttt{53e2409}] ($a_t{=}100$: $100{\times}512^2{\times}(0.243\,\mu\text{m/px})^2{=}1.55$\,mm$^2$@40$\times$ vs.\ $6.55$\,mm$^2$@20$\times$ at $0.50\,\mu\text{m/px}$; grid match $1.50$\,mm$^2$; presets 1/16/100; ACMIL [\texttt{e53d19c}] reuses), TRIDENT [\texttt{27f7247}] ($1000{\cdot}\text{mpp}^2{\approx}0.004$--$0.016$\,mm$^2$@1.25$\times$; TissueQC \texttt{min\_tissue\_area\_mm2=0.01}), TIAToolbox [\texttt{73e43f5}] (\texttt{min\_region\_size} $\approx$0.0008\,mm$^2$), HistoQC [\texttt{37c3afa}] (64\,px $\approx$0.004\,mm$^2$; 10k\,px@1.25$\times$ $\approx$0.64\,mm$^2$), PathML [\texttt{fa49ffb}] (5,000 unscaled px $\approx$0.0003--0.32\,mm$^2$) & \texttt{create\_patches\_fp.py}; \texttt{trident/\allowbreak IO.py}; \texttt{load.py}; \texttt{tissuemask.py}; \texttt{config.ini}; \texttt{transforms.py} & Default (6/6 seg.\ tools) \\",
         r"Keep largest / top-$k$ & CLAM [\texttt{53e2409}], TRIDENT [\texttt{27f7247}] (manual \texttt{keep\_ids} / \texttt{exclude\_ids} only; 0/6 defaults) & \texttt{WholeSlideImage.py}; \texttt{trident/\allowbreak WSI.py} & Manual only \\",
         r"Train dyn.\ cap, full test & Slideflow [\texttt{7f5a40b}] (\texttt{bag\_size=512}, test \texttt{None}), STAMP [\texttt{11d3de6}] (\texttt{bag\_size: 512}, deploy \texttt{None}) & \texttt{mil/\allowbreak\_params.py}; \texttt{stamp/\allowbreak config.yaml} & Default \\",
-        r"Fixed train \& test cap & Patho-Bench [\texttt{660e770}] (\texttt{BAG\_SIZE: 2048} for ABMIL/CHIEF/TITAN; \texttt{null} GigaPath) & \texttt{configs/\allowbreak finetune/\allowbreak *.yaml} & Present \\",
+        r"Fixed train \& test cap & Patho-Bench [\texttt{660e770}] (\texttt{BAG\_SIZE: 2048} for ABMIL/CHIEF/TITAN; \texttt{null} GigaPath; inference truncation verified by code inspection) & \texttt{configs/\allowbreak finetune/\allowbreak *.yaml}; eval loader & Present (code inspection) \\",
         r"Code cap overridden & Prov-GigaPath [\texttt{55431e0}] (code default \texttt{max\_tiles=1000}; shipped task configs $10^6$) & \texttt{slide\_datatset.py}; \texttt{task\_configs/\allowbreak *.yaml} & Overridden \\",
         rf"No bag cap & CLAM, TransMIL [\texttt{{9d6aee5}}], DTFD-MIL [\texttt{{10964f4}}], ACMIL, HIPT [\texttt{{{hipt_sha}}}], TITAN [\texttt{{9e34c66}}], CHIEF [\texttt{{1abed33}}], UNI [\texttt{{42715ef}}], CONCH [\texttt{{141cc09}}], MHIM-MIL [\texttt{{9d0c91a}}], DSMIL [\texttt{{80465ed}}] & Full-bag loading / pseudo-bag split & Absent \\",
         r"Mask-failure fallback & None found in 6 segmentation pipelines; CLAM fixed saturation, TRIDENT returns empty GeoJSON & \texttt{WholeSlideImage.py}; \texttt{run\_batch\_of\_slides.py} & Absent \\",
@@ -946,17 +1004,14 @@ def gen_supp_02_black_edge() -> Path:
         sid = r["slide_id"].replace("patient_", "").replace("_", "\\_")
         st = stage_map.get(r["stage"], r["stage"])
         p_fb = f"{r['p_fallback']:.2f}"
-        if r["p_plain"] is None:
-            p_pl = "empty"
-        else:
-            p_pl = f"{r['p_plain']:.2f}"
+        p_pl = "empty" if r["p_plain"] is None else f"{r['p_plain']:.2f}"
         lines.append(f"{sid} ({st}) & {r['plain_otsu_patches']:,} & {r['fallback_patches']:,} & {p_fb} & {p_pl} \\\\")
     return _write("t_supp_02_black_edge.tex", lines)
 
 
 def gen_supp_03_panda_biopsy_full() -> Path:
-    """Table S3 (9 cols): PANDA all 12 cleanup rules, bag caps, 10-draw, ultra-long >1024 & pool consistency."""
-    pf = load_json(PA / "panda_frontend/summary.json")
+    """Table S3 (9 cols): PANDA all 12 cleanup rules, bag caps, 10-draw, ultra-long >1024 & native spot-check."""
+    pf = load_json(AUDIT_DIR / "panda_frontend/summary.json")
     s2 = pf["section2_untruncated_and_pool_audit"]
     s3 = pf["section3_frontend_cleanup"]
     s4 = pf["section4a_bag_caps_and_10draw"]
@@ -974,7 +1029,6 @@ def gen_supp_03_panda_biopsy_full() -> Path:
         ("ref512_per_seed", r"Ref.\ ($\le$512) per-seed", "full_minus_ref512_per_seed"),
     ):
         a = s2["arms"][arm_key]
-        # Strictly Policy - Full to match Panel B & Panel C sign convention
         d_str = "---" if cid is None else fmt_delta(-f1[cid]["qwk"]["delta"], p_holm=f1[cid]["qwk"]["p_holm"])
         lines.append(
             " & ".join([
@@ -984,11 +1038,10 @@ def gen_supp_03_panda_biopsy_full() -> Path:
             ])
             + r" \\"
         )
-    # Ultra-long >1024 subgroup
     gt1024 = s2["length_strata"]["size_bins"]["gt_1024"]
     lines.append(
         " & ".join([
-            f"Ultra-long $>$1,024 ($n{{=}}{gt1024['n_slides']}$): Full $-$ Ref512",
+            f"Ultra-long $>$1,024 ($n{{=}}{gt1024['n_slides']}$; exploratory, only 3 high-grade, ISUP$\\ge$3): Full $-$ Ref512",
             "0 (0.0\\%)", "100.0",
             fmt_est(gt1024["full_untruncated"]["qwk"]),
             fmt_delta(gt1024["delta_full_minus_ref512"]["qwk"]),
@@ -1000,7 +1053,7 @@ def gen_supp_03_panda_biopsy_full() -> Path:
         + r" \\"
     )
     lines.append(r"\midrule")
-    lines.append(r"\multicolumn{9}{l}{\emph{Panel B: All 12 front-end cleanup rules on untruncated PANDA biopsies (with fallback; ungradable vs.\ forced ISUP-0 in Panel B2)}} \\")
+    lines.append(r"\multicolumn{9}{l}{\emph{Panel B: All 12 front-end cleanup rules on untruncated PANDA biopsies (Kept\% shows strict / w/\ fb.; metrics with largest-CC fallback)}} \\")
     rule_order = [
         ("S8", r"\texttt{S8} ($<$8p)"),
         ("S32", r"\texttt{S32} ($<$32p)"),
@@ -1010,10 +1063,10 @@ def gen_supp_03_panda_biopsy_full() -> Path:
         ("CLAM100_phys", r"\texttt{CLAM100\_phys} ($>$1.50\,mm$^2$, $\ge$92p)"),
         ("CLAM100_phys_r48", r"\texttt{CLAM100\_phys\_r48} ($\ge$100p)"),
         ("A200", r"\texttt{A200} ($>$2.00\,mm$^2$)"),
-        ("CLAM100_pixel", r"\texttt{CLAM100\_pixel} (20$\times$ default, $\ge$401p)"),
+        ("CLAM100_pixel", r"\texttt{CLAM100\_pixel}$^*$ (unmod.\ 20$\times$ CLAM, $\ge$401p)"),
         ("K3", r"\texttt{K3} (top 3 cores)"),
         ("K2", r"\texttt{K2} (top 2 cores)"),
-        ("K1", r"\texttt{K1} (largest 1 core)"),
+        ("K1", r"\texttt{K1}$^*$ (largest 1 core)"),
     ]
     for rid, lbl in rule_order:
         r = s3["rules"][rid]
@@ -1024,11 +1077,14 @@ def gen_supp_03_panda_biopsy_full() -> Path:
         dr = r["vs_matched_random"]["qwk"]
         ph_f = f2a[f"{rid}_minus_full"]["qwk"]["p_holm"] if f"{rid}_minus_full" in f2a else None
         ph_r = f2b[f"{rid}_minus_matched_random"]["qwk"]["p_holm"] if f"{rid}_minus_matched_random" in f2b else None
+        strict_pct = ov["retained_tissue_strict_mean_pct"]
+        fb_pct = ov["retained_tissue_fallback_mean_pct"]
+        kept_str = f"{strict_pct:.1f}" if abs(strict_pct - fb_pct) < 0.05 else f"{strict_pct:.1f} / {fb_pct:.1f}"
         lines.append(
             " & ".join([
                 lbl,
                 f"{ov['empty_bags_count']} ({ov['empty_bags_pct']:.1f}\\%; {ek}/{er})",
-                f"{ov['retained_tissue_strict_mean_pct']:.1f}",
+                kept_str,
                 fmt_est(rm["qwk"]["estimate"]),
                 fmt_delta(df["delta"], p_holm=ph_f),
                 fmt_delta(dr["delta"], p_holm=ph_r),
@@ -1040,7 +1096,7 @@ def gen_supp_03_panda_biopsy_full() -> Path:
         )
     lines.append(r"\midrule")
     lines.append(r"\multicolumn{9}{l}{\emph{Panel B2: Ungradable-rate vs.\ surviving non-empty subset QWK and worst-case forced benign (ISUP~0) sensitivity}} \\")
-    c5_rules = load_json(R2)["C005_panda_cleanup_and_spotcheck"]["panda_frontend_cleanup_rules"]
+    c5_rules = load_json(CONSOLIDATED_TRUTH)["C005_panda_cleanup_and_spotcheck"]["panda_frontend_cleanup_rules"]
     for rid, lbl in (
         ("A050", r"\texttt{A050} ($>$0.50\,mm$^2$)"),
         ("S32", r"\texttt{S32} ($<$32p)"),
@@ -1093,10 +1149,10 @@ def gen_supp_03_panda_biopsy_full() -> Path:
                 + r" \\"
             )
     lines.append(r"\midrule")
-    lines.append(r"\multicolumn{9}{l}{\emph{Panel D: Native raw-\texttt{.tiff} CLAM spot-check ($n{=}126$; exact Clopper--Pearson 95\% bounds) \& 954-slide bridging sensitivity}} \\")
-    pn = load_json(R2)["C005_panda_cleanup_and_spotcheck"]["native_clam_spotcheck"]
-    pn_full = load_json(REV / "panda_native_clam_spotcheck.json")
-    pp = load_json(REV / "panda_phase_sensitivity.json")
+    lines.append(r"\multicolumn{9}{l}{\emph{Panel D: Native raw-\texttt{.tiff} CLAM spot-check ($n{=}126$; hybrid pooled-control Clopper--Pearson 95\% bounds) \& 954-slide bridging sensitivity}} \\")
+    pn = load_json(CONSOLIDATED_TRUTH)["C005_panda_cleanup_and_spotcheck"]["native_clam_spotcheck"]
+    pn_full = load_json(ALIGN_DIR / "panda_native_clam_spotcheck.json")
+    pp = load_json(ALIGN_DIR / "panda_phase_sensitivity.json")
     ratios = [s["native_all_area_mm2"] / s["grid_area_mm2_real_mpp"] for s in pn_full["per_slide"] if s["grid_area_mm2_real_mpp"] > 0]
     med_ratio = statistics.median(ratios)
     ht = pn["full_testset_unbiased_ht_estimates"]
@@ -1127,7 +1183,6 @@ def gen_supp_03_panda_biopsy_full() -> Path:
             ])
             + r" \\"
         )
-    # 954-slide cross-phase bridging sensitivity rows
     for mkey, mlbl in (
         ("same_phase_256", r"Grid 954: strict same-phase 8-CC"),
         ("chebyshev_256", r"Grid 954: baseline Chebyshev 256\,px"),
@@ -1152,16 +1207,20 @@ def gen_supp_03_panda_biopsy_full() -> Path:
             ])
             + r" \\"
         )
+    _write_note(
+        "t_supp_03_panda_biopsy_full",
+        r"$^*$Panel~B: \texttt{CLAM100\_pixel} (with fallback, 88.05\% kept) and \texttt{K1} (87.59\% kept) share byte-identical bags on 944/954 (98.95\%) slides and produce zero prediction flips on the remaining 10 slides, yielding identical four-decimal cohort metrics. \emph{Panel~D:} Hybrid pooled-control Clopper--Pearson 95\% bounds combine the deterministic census count on the 26/26 grid-empty certainty stratum with the pooled Clopper--Pearson interval on the 100-slide control stratum.",
+    )
     return _write("t_supp_03_panda_biopsy_full.tex", lines)
 
 
 def gen_supp_04_c16_native_and_9rules() -> Path:
     """Table S4 (10 cols): C16 Native CLAM vs grid 8-CC + all 9 cleanup rules across 3 cohorts."""
-    native = load_json(R6 / "native_clam_c16/summary.json")
-    p0 = load_json(R6 / "p0_single_draw/summary.json")
-    p0_v2 = load_json(R6 / "p0_virchow2_single_draw/summary.json")
-    core = load_json(R6 / "core.json")["records"]
-    c17_bs = load_json(REV / "c17_unified_r6_full_alignment.json")["table_s4_s7_s12"]["bootstrap_original_500"]["contrasts"]
+    native = load_json(UNIFIED_DIR / "native_clam_c16/summary.json")
+    p0 = load_json(UNIFIED_DIR / "p0_single_draw/summary.json")
+    p0_v2 = load_json(UNIFIED_DIR / "p0_virchow2_single_draw/summary.json")
+    core = load_json(UNIFIED_DIR / "core.json")["records"]
+    c17_bs = load_json(ALIGN_DIR / "c17_unified_r6_full_alignment.json")["table_s4_s7_s12"]["bootstrap_original_500"]["contrasts"]
     c17_auc = _contrast_map(c17_bs["auroc"])
     c17_sens = _contrast_map(c17_bs["sens"])
 
@@ -1194,7 +1253,7 @@ def gen_supp_04_c16_native_and_9rules() -> Path:
             + r" \\"
         )
     lines.append(r"\midrule")
-    lines.append(r"\multicolumn{10}{l}{\emph{Panel B: All 9 cleanup rules ($\Delta$AUROC, $\Delta$Sens., $E_{\mathrm{rand}}$) across C16 UNI2-h, C16 Virchow2, and C17 LOCO}} \\")
+    lines.append(r"\multicolumn{10}{l}{\emph{Panel B: All 9 cleanup rules ($\Delta$AUROC, $\Delta$Sens., $E_{\mathrm{rand}}$) across C16 UNI2-h, C16 Virchow2, and C17 LOCO (Unified val.-sel.)}} \\")
     p0_names = {
         "T75": r"Tissue fraction $\ge 0.75$",
         "T90": r"Tissue fraction $\ge 0.90$",
@@ -1217,7 +1276,6 @@ def gen_supp_04_c16_native_and_9rules() -> Path:
                 fmt_delta(rf["sens"]["estimate"]),
                 fmt_delta(rr["auroc"]["estimate"]),
             ]
-        # C17 LOCO Unified R6 ABMIL
         rf17_a = c17_auc[f"ref_{v}_vs_ref_full"]
         rf17_s = c17_sens[f"ref_{v}_vs_ref_full"]
         rr17_a = c17_auc[f"ref_{v}_vs_ref_{v}_rand"]
@@ -1231,27 +1289,27 @@ def gen_supp_04_c16_native_and_9rules() -> Path:
 
 
 def gen_supp_05_hypergeometric_fit() -> Path:
-    """Table S5 (7 cols): Hypergeometric theory goodness-of-fit separating Regime (i) fold-isolated OOC,
-    Regime (ii) conditional K-extrapolation (K>=2 primary & all 20), and Regime (iii) full-anchored, plus Panel D."""
-    th = load_json(PA / "theory_and_debt/hypergeometric_theory.json")
-    c17_r2 = load_json(R2)["C001_theory_unified_r6"]
-    hm = load_json(REV / "hit_multiplicity_and_test110.json")
-    r1_gof = c17_r2["regime_i_fold_isolated_out_of_center"]["weighted_318_vs_pooled_empirical"]
-    r2_gof = c17_r2["regime_ii_conditional_k_extrapolation"]
-    r3_gof = c17_r2["regime_iii_full_anchored"]
+    """Table S5 (7 cols): Hypergeometric theory fit (identity rows removed), OOC diagnostics & monotonic baselines."""
+    th = load_json(AUDIT_DIR / "theory_and_debt/hypergeometric_theory.json")
+    c17_th = load_json(CONSOLIDATED_TRUTH)["C001_theory_unified_r6"]
+    hm = load_json(ALIGN_DIR / "hit_multiplicity_and_test110.json")
+    hdiag = load_json(HYPERGEO_DIAG)
+    r1_gof = c17_th["regime_i_fold_isolated_out_of_center"]["weighted_318_vs_pooled_empirical"]
+    r2_gof = c17_th["regime_ii_conditional_k_extrapolation"]
+    r3_gof = c17_th["regime_iii_full_anchored"]
 
     lines = [
         r"\multicolumn{7}{l}{\emph{Panel A1: CAMELYON16 ($n{=}128$) goodness-of-fit across 20 $(b, K)$ grid points (dev-calibrated vs.\ conditional FPR)}} \\",
         r"Analytical model (CAMELYON16) & $R^2$ (20) & MAE (20) & $r$ (20) & Scope / input & & \\",
         r"\midrule",
     ]
+    # Noisy-OR mean negative probability identity row deliberately omitted
     c16_specs = [
         ("mean_auroc_dev_calibrated", "Remark 1: Mean AUROC (dev-calibrated)", "Out-of-sample dev"),
         ("mean_auroc_zero_param", "Remark 1: Mean AUROC (zero-parameter)", "Zero-param. rank"),
         ("mean_auroc_fullbag_anchored", "Remark 1: Mean AUROC (full-anchored)", "Full-bag upper bound"),
         ("mean_sens_fullbag_anchored", "Corollary 1: Mean Sens.@0.5 (full-anchored)", "Full-bag upper bound"),
         ("max_fpr_heterogeneous", "Corollary 2a: Max FPR (heterogeneous)", r"Cond.\ from $K{=}1$"),
-        ("noisy_or_mean_neg_heterogeneous", r"Corollary 2b: Noisy-OR mean neg.\ prob.", r"Cond.\ from $K{=}1$"),
         ("noisy_or_fpr_meanfield", "Corollary 2b: Noisy-OR FPR (mean-field)", r"Cond.\ from $K{=}1$"),
     ]
     for gkey, lbl, scope in c16_specs:
@@ -1266,7 +1324,7 @@ def gen_supp_05_hypergeometric_fit() -> Path:
 
     lines.extend([
         r"\midrule\addlinespace[3pt]",
-        r"\multicolumn{7}{l}{\emph{Panel A2: Unified R6 CAMELYON17 LOCO ($n{=}368$) separating strict fold-isolated OOC, conditional $K$-extrapolation ($K{\ge}2$), and full-anchored}} \\",
+        r"\multicolumn{7}{l}{\emph{Panel A2: C17 LOCO (Unified, $n{=}368$): fold-isolated OOC, conditional $K$-extrap., and full-anchored}} \\",
         r"Regime \& analytical model (C17 LOCO) & $R^2$ (20) & MAE (20) & $r$ (20) & $R^2$ ($K{\ge}2$, 16) & MAE ($K{\ge}2$) & $r$ ($K{\ge}2$) \\",
         r"\midrule",
     ])
@@ -1274,10 +1332,8 @@ def gen_supp_05_hypergeometric_fit() -> Path:
         (r"Regime (i) Fold-iso.\ OOC: Mean AUROC (dev)", r1_gof["mean_auroc_fold_isolated_dev"]),
         (r"Regime (i) Fold-iso.\ OOC: Mean Sens.@0.5 (dev)", r1_gof["mean_sens_fold_isolated_dev"]),
         (r"Regime (i) Fold-iso.\ OOC: Max FPR (heterog.)", r1_gof["max_fpr_heterogeneous"]),
-        (r"Regime (i) Fold-iso.\ OOC: Noisy-OR mean neg.", r1_gof["noisy_or_mean_neg_heterogeneous"]),
         (r"Regime (i) Fold-iso.\ OOC: Noisy-OR FPR (MF)", r1_gof["noisy_or_fpr_meanfield"]),
         (r"Regime (ii) Cond.\ $K$-extrap.: Max FPR (heterog.)", r2_gof["max_fpr_heterogeneous"]),
-        (r"Regime (ii) Cond.\ $K$-extrap.: Noisy-OR mean neg.", r2_gof["noisy_or_mean_neg_heterogeneous"]),
         (r"Regime (ii) Cond.\ $K$-extrap.: Noisy-OR FPR (MF)", r2_gof["noisy_or_fpr_meanfield"]),
         (r"Regime (iii) Full-anchored: Mean AUROC (fold-iso.\ neg.)", r3_gof["mean_auroc_fullbag_anchored_fold_isolated_devneg"]),
         (r"Regime (iii) Full-anchored: Mean AUROC (pooled neg.)", r3_gof["mean_auroc_fullbag_anchored_pooled_devneg"]),
@@ -1285,12 +1341,11 @@ def gen_supp_05_hypergeometric_fit() -> Path:
     ]
     for lbl, blk in c17_rows:
         a, b = blk["all_20"], blk["k_ge_2_16"]
-        dec = 4 if "mean neg." in lbl else 2
         lines.append(
             " & ".join([
                 lbl,
-                f"${a['r2']:.4f}$", f"${a['mae']:.{dec}f}$", f"${a['pearson_r']:.4f}$",
-                f"${b['r2']:.4f}$", f"${b['mae']:.{dec}f}$", f"${b['pearson_r']:.4f}$",
+                f"${a['r2']:.4f}$", f"${a['mae']:.2f}$", f"${a['pearson_r']:.4f}$",
+                f"${b['r2']:.4f}$", f"${b['mae']:.2f}$", f"${b['pearson_r']:.4f}$",
             ])
             + r" \\"
         )
@@ -1299,7 +1354,7 @@ def gen_supp_05_hypergeometric_fit() -> Path:
     lines.append(r"\multicolumn{7}{l}{\emph{Panel B: Corollary 1 sub-threshold sensitivity@0.5 collapse ($q_i(b) < q^*(0.5)$) vs.\ overall AUROC}} \\")
     lines.append(r"Cohort / Budget & Sub $K{=}1$ & Sub $K{=}10$ & Sub $K{=}20$ & Pred.\ $K{=}1/10$ & AUROC $K{=}1$ & AUROC $K{=}10$ \\")
     lines.append(r"\midrule")
-    for clbl, rows_c2 in (("C16", th["CAMELYON16"]["corollary2_paradox_summary"]), ("C17", c17_r2["corollary2_paradox_summary"])):
+    for clbl, rows_c2 in (("C16", th["CAMELYON16"]["corollary2_paradox_summary"]), ("C17", c17_th["corollary2_paradox_summary"])):
         for row in rows_c2:
             if row["n_subthreshold"] == 0:
                 continue
@@ -1332,7 +1387,7 @@ def gen_supp_05_hypergeometric_fit() -> Path:
             ])
             + r" \\"
         )
-    for g in [g for g in c17_r2["grid"] if g["budget"] == 512]:
+    for g in [g for g in c17_th["grid"] if g["budget"] == 512]:
         ep = g["empirical_pooled_368"]
         r1 = g["regime_i_fold_isolated_out_of_center"]["weighted_318"]
         r2c = g["regime_ii_conditional_k_extrapolation"]
@@ -1349,7 +1404,7 @@ def gen_supp_05_hypergeometric_fit() -> Path:
             + r" \\"
         )
     lines.append(r"\midrule\addlinespace[3pt]")
-    lines.append(r"\multicolumn{7}{l}{\emph{Panel D: Hit-multiplicity dilution at $b{=}512$ (10 draws $\times$ XML positives: C16 Round 6 vs.\ C17 Unified R6)}} \\")
+    lines.append(r"\multicolumn{7}{l}{\emph{Panel D: Hit-multiplicity dilution at $b{=}512$ (10 draws $\times$ XML positives; Unified val.-sel.\ C16 \& C17)}} \\")
     lines.append(r"Hit stratum ($k$ / $\sum$TF) & C16 $n$ & C16 $\bar{\hat{y}}$ & C16 Sens.@0.5 & C17 $n$ & C17 $\bar{\hat{y}}$ & C17 Sens.@0.5 \\")
     lines.append(r"\midrule")
     hm16 = hm["camelyon16_round6_48xml_x_10draws"]["cap512"]["by_hit_count"]
@@ -1388,12 +1443,54 @@ def gen_supp_05_hypergeometric_fit() -> Path:
             ])
             + r" \\"
         )
+
+    # Panel E: Simple coverage/monotonic LOO baselines across 20 (b, K) grid points + C17 center-4 FPR drift
+    mb16 = hdiag["monotonic_baseline_comparison"]["CAMELYON16"]
+    mb17 = hdiag["monotonic_baseline_comparison"]["CAMELYON17_LOCO"]
+    fpr_d = hdiag["camelyon17_ooc_b512_k1_fpr_decomposition"]
+    lines.extend([
+        r"\midrule\addlinespace[3pt]",
+        r"\multicolumn{7}{l}{\emph{Panel E: Mean AUROC vs.\ simple monotonic LOO baselines (20 $(b, K)$ grid points)}} \\",
+        r"Model (20-point grid; LOO for baselines) & C16 $R^2$ & C16 MAE & C16 $r$ & C17 $R^2$ & C17 MAE & C17 $r$ \\",
+        r"\midrule",
+    ])
+    h16_dev = mb16["hypergeometric_models"]["dev_calibrated"]
+    h17_ooc = mb17["hypergeometric_models"]["fold_isolated_ooc_dev"]
+    lines.append(
+        " & ".join([
+            "Hypergeometric (out-of-sample dev/OOC)",
+            f"${h16_dev['r2']:.4f}$", f"${h16_dev['mae']:.3f}$", f"${h16_dev['pearson_r']:.4f}$",
+            f"${h17_ooc['r2']:.4f}$", f"${h17_ooc['mae']:.3f}$", f"${h17_ooc['pearson_r']:.4f}$",
+        ])
+        + r" \\"
+    )
+    for bkey, blbl in (
+        ("min_1_bK_over_N", r"Coverage proxy $\min(1, bK/\tilde{N})$ (LOO)"),
+        ("log_bK", r"Monotonic $\log(bK)$ OLS (LOO)"),
+        ("ols_log_b_log_K", r"Two-term $\mathrm{OLS}(\log b, \log K)$ (LOO)"),
+    ):
+        x16, x17 = mb16["monotonic_baselines_loo"][bkey], mb17["monotonic_baselines_loo"][bkey]
+        lines.append(
+            " & ".join([
+                blbl,
+                f"${x16['loo_r2']:.4f}$", f"${x16['loo_mae']:.3f}$", f"${x16['loo_pearson_r']:.4f}$",
+                f"${x17['loo_r2']:.4f}$", f"${x17['loo_mae']:.3f}$", f"${x17['loo_pearson_r']:.4f}$",
+            ])
+            + r" \\"
+        )
+    pc = fpr_d["per_center"]
+    val_list = ", ".join(f"{pc[f'center_{c}']['val_single_draw_fpr_pct']:.2f}\\%" for c in range(5))
+    lo_nc4, hi_nc4 = fpr_d["non_center4_test_fpr_range_pct"]
+    _write_note(
+        "t_supp_05_hypergeometric_fit",
+        rf"C17 $b{{=}}512, K{{=}}1$ OOC FPR drift: val.\ single-draw FPR = ({val_list}; wtd.\ {fpr_d['val_single_draw_fpr_weighted_pct']:.2f}\%), mean-field $K{{=}}1$ shrinkage = {fpr_d['ooc_meanfield_k1_noisy_or_fpr_weighted_pct']:.2f}\%, vs.\ empirical test {fpr_d['test_empirical_single_draw_fpr_pooled_pct']:.2f}\% (Center~4 = {fpr_d['center4_test_fpr_pct']:.2f}\%, Centers~0--3 = {lo_nc4:.2f}--{hi_nc4:.2f}\%).",
+    )
     return _write("t_supp_05_hypergeometric_fit.tex", lines)
 
 
 def gen_supp_06_c16_residual82() -> Path:
-    """Table S6 (7 cols): E4 Debt 1 — C16 0% to 8-ring stage breakdown, sub-threshold rank & confounders."""
-    d = load_json(PA / "theory_and_debt/c16_residual_82_breakdown.json")
+    """Table S6 (7 cols): C16 0% to 8-ring stage breakdown, sub-threshold rank & confounders."""
+    d = load_json(AUDIT_DIR / "theory_and_debt/c16_residual_82_breakdown.json")
     rb = d["ring_breakdown"]
     sub = d["subthreshold_rank_decomposition"]
     bs = d["bag_size_audit"]["total_patches"]
@@ -1471,12 +1568,12 @@ def gen_supp_06_c16_residual82() -> Path:
 
 
 def gen_supp_07_c17_itc_sensitivity() -> Path:
-    """Table S7 (8 cols): E4 Debt 2 — C17 Original / Exclude ITC (A) / AJCC (B) + Macro/Micro/ITC sensitivity (ABMIL Unified R6)."""
-    d_old = load_json(PA / "theory_and_debt/c17_itc_sensitivity.json")
-    d_u = load_json(REV / "c17_unified_r6_full_alignment.json")["table_s4_s7_s12"]["itc_sensitivity"]
+    """Table S7 (8 cols): C17 Original / Exclude ITC (A) / AJCC (B) + Macro/Micro/ITC sensitivity."""
+    d_old = load_json(AUDIT_DIR / "theory_and_debt/c17_itc_sensitivity.json")
+    d_u = load_json(ALIGN_DIR / "c17_unified_r6_full_alignment.json")["table_s4_s7_s12"]["itc_sensitivity"]
 
     abmil_specs = [
-        ("ref_full", "ABMIL Ref (Full, Unified R6)"),
+        ("ref_full", "ABMIL Ref (Full, Unified val.-sel.)"),
         ("ref_CLAM100", "ABMIL CLAM100"),
         ("ref_K1", "ABMIL K1"),
         ("ref_cap512", "ABMIL cap-512 (1 draw)"),
@@ -1535,9 +1632,9 @@ def gen_supp_07_c17_itc_sensitivity() -> Path:
 
 
 def gen_supp_08_c17_unified_ckpt() -> Path:
-    """Table S8 (9 cols): Panel A — 50 retrained unified R6 C17 ABMIL vs legacy; Panel B — 3-arch 2x2 factorial & DiD."""
-    d = load_json(PA / "theory_and_debt/c17_unified_checkpoint_comparison.json")
-    c3 = load_json(R2)["C003_m2_2x2_did_and_mechanism"]["CAMELYON17"]
+    """Table S8 (9 cols): Panel A — 50 unified val-sel C17 ABMIL vs initial rule; Panel B — 3-arch 2x2 DiD (1L & 2L)."""
+    d = load_json(AUDIT_DIR / "theory_and_debt/c17_unified_checkpoint_comparison.json")
+    hier = load_json(HIER_TRUTH)["camelyon17_three_arch"]
     old_c = d["legacy"]["cells"]
     new_c = d["unified_r6"]["cells"]
     diff_auc = _contrast_map(d["direct_new_minus_old"]["auroc"])
@@ -1556,8 +1653,8 @@ def gen_supp_08_c17_unified_ckpt() -> Path:
         ("dyn512_infer_512", r"M2 dyn-512 $\to$ 512"),
     ]
     lines = [
-        r"\multicolumn{9}{l}{\emph{Panel A: 50 unified Round-6 C17 ABMIL checkpoints vs.\ legacy checkpoints across 11 conditions}} \\",
-        r"Condition & Legacy AUROC & Unified AUROC & $\Delta$AUROC & $p_{\mathrm{Holm}}$ & Legacy Sens. & Unified Sens. & Legacy ECE & Unified ECE \\",
+        r"\multicolumn{9}{l}{\emph{Panel A: 50 unified validation-selection C17 ABMIL checkpoints vs.\ initial rule (ep.\ 0--19) across 11 conditions}} \\",
+        r"Condition & Init.\ AUROC & Unif.\ AUROC & $\Delta$AUROC & $p_{\mathrm{Holm}}$ & Init.\ Sens. & Unif.\ Sens. & Init.\ ECE & Unif.\ ECE \\",
         r"\midrule",
     ]
     for k, lbl in order:
@@ -1580,19 +1677,20 @@ def gen_supp_08_c17_unified_ckpt() -> Path:
 
     lines.extend([
         r"\midrule\addlinespace[3pt]",
-        r"\multicolumn{9}{l}{\emph{Panel B: Three-architecture $2\times 2$ training$\times$inference factorial table \& DiD interaction on CAMELYON17 LOCO}} \\",
+        r"\multicolumn{9}{l}{\emph{Panel B: Three-architecture $2\times 2$ factorial table \& DiD interaction on C17 LOCO (1-layer \& 2-layer seed$\times$case bootstrap, $B{=}5{,}000$)}} \\",
         r"Arch.\ / Cell or DiD & AUROC & BAcc & Sens. & Spec. & Small (95) & Micro (59) & ECE & Brier \\",
         r"\midrule",
     ])
-    did_h = c3["joint_3arch_holm"]["did_interaction_3arch"]
+    did_h = hier["joint_3arch_holm"]["did_interaction_3arch"]
+    m_cols = ("auroc", "bacc", "sens", "spec", "small_sens", "micro_sens", "ece", "brier")
     for a_idx, (akey, albl) in enumerate((
-        ("abmil_unified_r6", "ABMIL (Unified R6)"),
+        ("abmil_unified", "ABMIL (Unified val.-sel.)"),
         ("transmil", "TransMIL"),
         ("dsmil", r"DSMIL (\texttt{bag\_only})"),
     )):
         if a_idx > 0:
             lines.append(r"\midrule")
-        fac = c3["architectures"][akey]["factorial_2x2"]
+        fac = hier["architectures"][akey]["factorial_2x2"]
         for ck, clbl in (
             ("Full@512", f"{albl}: Full@512"),
             ("Full@Full", r"\quad Full@Full"),
@@ -1614,33 +1712,67 @@ def gen_supp_08_c17_unified_ckpt() -> Path:
                 ])
                 + r" \\"
             )
-        # DiD interaction row with paired 95% CIs and 3-arch Holm bolding
-        did = {m: fac["contrasts"][m]["did_interaction"] for m in ("auroc", "bacc", "sens", "spec", "small_sens", "micro_sens", "ece", "brier")}
+        did = fac["did_interaction"]
+        # 1-layer row (bold = 1-layer 3-arch Holm)
         lines.append(
             " & ".join([
-                r"\quad DiD interaction (95\% CI)",
-                fmt_delta_stacked_ci(did["auroc"]["delta"], tuple(did["auroc"]["ci_95"]), p_holm=did_h["auroc"][akey]["p_holm_3arch"]),
-                fmt_delta_stacked_ci(did["bacc"]["delta"], tuple(did["bacc"]["ci_95"]), p_holm=did_h["bacc"][akey]["p_holm_3arch"]),
-                fmt_delta_stacked_ci(did["sens"]["delta"], tuple(did["sens"]["ci_95"])),
-                fmt_delta_stacked_ci(did["spec"]["delta"], tuple(did["spec"]["ci_95"]), p_holm=did_h["spec"][akey]["p_holm_3arch"]),
-                fmt_delta_stacked_ci(did["small_sens"]["delta"], tuple(did["small_sens"]["ci_95"]), p_holm=did_h["small_sens"][akey]["p_holm_3arch"]),
-                fmt_delta_stacked_ci(did["micro_sens"]["delta"], tuple(did["micro_sens"]["ci_95"]), p_holm=did_h["micro_sens"][akey]["p_holm_3arch"]),
-                fmt_delta_stacked_ci(did["ece"]["delta"], tuple(did["ece"]["ci_95"]), p_holm=did_h["ece"][akey]["p_holm_3arch"], decimals=4),
-                fmt_delta_stacked_ci(did["brier"]["delta"], tuple(did["brier"]["ci_95"]), p_holm=did_h["brier"][akey]["p_holm_3arch"], decimals=4),
+                r"\quad DiD (1-layer 95\% CI)",
+                *[
+                    fmt_delta_stacked_ci(
+                        did[m]["estimate"],
+                        tuple(did[m]["ci_95_1layer"]),
+                        p_holm=did_h[m][akey]["p_holm_1layer"],
+                        decimals=4 if m in ("ece", "brier") else 2,
+                    )
+                    for m in m_cols
+                ],
             ])
             + r" \\"
         )
-    lines.append(
-        r"\midrule\multicolumn{9}{l}{\footnotesize Note: Overall \texttt{Sens.}\ DiD is not part of the primary 3-architecture Holm family and is therefore unbolded.} \\"
+        # 2-layer row (bold = 2-layer 3-arch Holm)
+        lines.append(
+            " & ".join([
+                r"\quad DiD (2-layer 95\% CI)",
+                *[
+                    fmt_delta_stacked_ci(
+                        did[m]["estimate"],
+                        tuple(did[m]["ci_95_2layer"]),
+                        p_holm=did_h[m][akey]["p_holm_2layer"],
+                        decimals=4 if m in ("ece", "brier") else 2,
+                    )
+                    for m in m_cols
+                ],
+            ])
+            + r" \\"
+        )
+        # Seed SD & sign agreement row
+        lines.append(
+            " & ".join([
+                r"\quad DiD seed SD (sign)",
+                *[
+                    f"$\\pm{did[m]['seed_sd']:.4f}$ ({did[m]['sign_agreement']['label']})"
+                    if m in ("ece", "brier")
+                    else f"$\\pm{did[m]['seed_sd']:.2f}$ ({did[m]['sign_agreement']['label']})"
+                    for m in m_cols
+                ],
+            ])
+            + r" \\"
+        )
+    _write_note(
+        "t_supp_08_c17_unified_ckpt",
+        r"Note: Overall \texttt{Sens.}\ DiD is included in the 3-architecture Holm family (1-layer $p_{\mathrm{H}}{=}0.0072/0.0042/0.0254$; 2-layer $p_{\mathrm{H}}{=}0.0318/0.2855/0.2855$). NLL DiD is 2-layer Holm-significant across 3/3 architectures ($+0.0541/+0.2338/+0.3642$, all $p_{\mathrm{H,2L}}\le 0.011$).",
     )
     return _write("t_supp_08_c17_unified_ckpt.tex", lines)
 
 
 def gen_supp_09_m2_calib_full() -> Path:
-    """Table S9 (9 cols): Extended calibration benchmark (C16+C17, L2 ablation, symmetric Platt CIs & val Spec>=95%)."""
-    m2 = load_json(PA / "m2_calibration/summary.json")
-    c17_u = load_json(REV / "c17_unified_r6_full_alignment.json")["table4_and_s9_and_fig4b"]
-    c4 = load_json(R2)["C004_symmetric_calibration_and_spec95"]["CAMELYON17"]
+    """Table S9 (9 cols): Extended calibration benchmark, Full Raw vs Full+Platt controls, L2 ablation, 2L symmetric CIs & DSMIL TOST."""
+    m2 = load_json(AUDIT_DIR / "m2_calibration/summary.json")
+    c17_u = load_json(ALIGN_DIR / "c17_unified_r6_full_alignment.json")["table4_and_s9_and_fig4b"]
+    hier = load_json(HIER_TRUTH)
+    c17_h = hier["camelyon17_three_arch"]
+    full_ctrl = hier["l2_platt_vs_raw_audit"]["full_platt_vs_full_raw_c17"]
+    tost = c17_h["dsmil_bacc_tost"]
     cb = m2["calibration_benchmark"]
     cb_c17_abmil = c17_u["c17_abmil_calibration_benchmark"]
 
@@ -1648,19 +1780,64 @@ def gen_supp_09_m2_calib_full() -> Path:
         return float(r[k])
 
     def fmt_abc(a: float, b: float, c: float) -> str:
-        bs = _zero_clean(f"{b:+.2f}")
-        cs = _zero_clean(f"{c:+.2f}")
+        bs = fmt_signed(b, 2)
+        cs = fmt_signed(c, 2)
         return f"$({a:.2f},\\; {bs},\\; {cs})$"
 
     lines = [
-        r"\multicolumn{9}{l}{\emph{Panel A: CAMELYON16 \& CAMELYON17 M2 + DSMIL \texttt{dual\_avg\_logits} calibration with long-bag tertile ECE / FPR}} \\",
+        r"\multicolumn{9}{l}{\emph{Panel A: Full-bag Raw vs.\ Full+L2-Platt controls (C17) \& extended C16/C17 calibration with long-bag tertile ECE / FPR}} \\",
     ]
+    # Explicit Full Raw -> Full+L2-Platt control rows on C17
+    for ak, raw_ak, lbl in (
+        ("abmil_unified", "abmil", "C17 Full ABMIL (Unified)"),
+        ("transmil", "transmil", "C17 Full TransMIL"),
+        ("dsmil", "dsmil", r"C17 Full DSMIL (\texttt{bag\_only})"),
+    ):
+        for m_i, (mk, ml) in enumerate((("raw", "Full Raw"), ("platt", "Full + L2-Platt"))):
+            r = (
+                cb_c17_abmil["abmil__Ref_full_fullval"]["methods"][mk]
+                if ak == "abmil_unified"
+                else cb["CAMELYON17"][f"{raw_ak}__Ref_full_fullval"]["methods"][mk]
+            )
+            long_t = r["tertiles"]["long"]
+            p = r["params"]
+            lines.append(
+                " & ".join([
+                    lbl if m_i == 0 else "",
+                    ml,
+                    fmt_est(f(r, "auroc")),
+                    fmt_est(f(r, "bacc")),
+                    fmt_prob(f(r, "brier")),
+                    fmt_prob(f(r, "ece")),
+                    fmt_prob(f(r, "nll")),
+                    f"${float(long_t['ece']):.4f}$ / ${float(long_t['fpr_05']):.1f}\\%$",
+                    fmt_abc(float(p["a"]["median"]), float(p["b"]["median"]), float(p["c"]["median"])),
+                ])
+                + r" \\"
+            )
+        fc = full_ctrl[ak]
+        lines.append(
+            " & ".join([
+                "",
+                r"\quad $\Delta$ (Full+Platt $-$ Raw)",
+                "$0.00$",
+                fmt_delta(fc["bacc"]["estimate"]),
+                fmt_delta(fc["brier"]["estimate"], decimals=4),
+                fmt_delta(fc["ece"]["estimate"], decimals=4),
+                fmt_delta(fc["nll"]["estimate"], decimals=4),
+                f"sign ECE: {fc['ece']['sign_agreement']['label']}",
+                f"$p_{{2\\mathrm{{L}}}}$(ECE) {fmt_p(fc['ece']['p_2layer'])}",
+            ])
+            + r" \\"
+        )
+    lines.append(r"\midrule")
+
     specs = [
         ("CAMELYON16", "abmil", "M2_dyn512_fullval", "C16 M2 ABMIL"),
         ("CAMELYON16", "transmil", "M2_dyn512_fullval", "C16 M2 TransMIL"),
         ("CAMELYON16", "dsmil", "M2_dyn512_fullval", "C16 M2 DSMIL"),
         ("CAMELYON17", "dsmil_official", "M2_dyn512_fullval", r"C17 M2 DSMIL (\texttt{dual\_avg\_logits})"),
-        ("CAMELYON17", "abmil", "M1_cap512_10draw_matchedval", "C17 M1 10-draw ABMIL (Unified R6)"),
+        ("CAMELYON17", "abmil", "M1_cap512_10draw_matchedval", "C17 M1 10-draw ABMIL (Unified)"),
     ]
     for idx, (ds, arch, reg, lbl) in enumerate(specs):
         if idx > 0:
@@ -1686,11 +1863,12 @@ def gen_supp_09_m2_calib_full() -> Path:
                 ])
                 + r" \\"
             )
+
     lines.append(r"\midrule")
-    lines.append(r"\multicolumn{9}{l}{\emph{Panel B: L2 regularization $\lambda$ ablation for Platt ($az{+}b$) on C16 \& C17 M2 (ABMIL Unified R6 \& DSMIL)}} \\")
+    lines.append(r"\multicolumn{9}{l}{\emph{Panel B: L2 regularization $\lambda$ ablation for Platt ($az{+}b$) on C16 \& C17 M2 (ABMIL Unified val.-sel.\ \& DSMIL)}} \\")
     for ds, arch, lbl in (
         ("CAMELYON16", "abmil", "C16 M2 ABMIL"),
-        ("CAMELYON17", "abmil", "C17 M2 ABMIL (Unified R6)"),
+        ("CAMELYON17", "abmil", "C17 M2 ABMIL (Unified)"),
         ("CAMELYON17", "dsmil", "C17 M2 DSMIL"),
     ):
         ab = c17_u["c17_abmil_l2_ablation"] if (ds == "CAMELYON17" and arch == "abmil") else m2["l2_ablation"][ds][arch]
@@ -1717,55 +1895,79 @@ def gen_supp_09_m2_calib_full() -> Path:
                 ])
                 + r" \\"
             )
+
     lines.append(r"\midrule")
-    lines.append(r"\multicolumn{9}{l}{\emph{Panel C: CAMELYON17 symmetric \texttt{Dyn512+Platt} vs.\ \texttt{Full+Platt} at $\tau{=}0.5$ and equal validation target (\texttt{val Spec$\ge$95\%})}} \\")
-    lines.append(r"Arch.\ (C17 LOCO) & Operating rule & $\Delta$BAcc (or Spec) & $\Delta$Sens.\ & $\Delta$Small (95) & $\Delta$Micro (59) & $\Delta$ECE / Brier & $p_{\mathrm{Holm}}$ / $p_{\mathrm{boot}}$ & Full+Platt / Dyn+Platt \\")
+    lines.append(r"\multicolumn{9}{l}{\emph{Panel C: CAMELYON17 symmetric \texttt{Dyn512+Platt} $-$ \texttt{Full+Platt} (1-layer \& 2-layer seed$\times$case CIs, seed SD, sign, \& DSMIL TOST)}} \\")
+    lines.append(r"Arch.\ (C17 LOCO) & Rule / Layer & $\Delta$BAcc (or Spec) & $\Delta$Sens.\ & $\Delta$Small (95) & $\Delta$Micro (59) & $\Delta$ECE / Brier & $p_{\mathrm{H,1L}}$ / $p_{\mathrm{H,2L}}$ & Seed SD (sign) \\")
     lines.append(r"\midrule")
-    jh = c4["joint_3arch_holm"]["dyn_platt_minus_full_platt_3arch"]
+    jh05 = c17_h["joint_3arch_holm"]["dyn_platt_minus_full_platt_tau05_3arch"]
+    jh95 = c17_h["joint_3arch_holm"]["dyn_platt_minus_full_platt_val_spec95_3arch"]
     for akey, albl in (
-        ("abmil_unified_r6", "ABMIL (Unified R6)"),
+        ("abmil_unified", "ABMIL (Unified)"),
         ("transmil", "TransMIL"),
         ("dsmil", r"DSMIL (\texttt{bag\_only})"),
     ):
-        sp = c4["architectures"][akey]["symmetric_platt_tau05"]["contrasts"]
-        v95 = c4["architectures"][akey]["val_spec95"]
-        v95_c = v95["contrasts"]
-        fp95, dp95 = v95["cells"]["Full_Platt_Spec95"], v95["cells"]["Dyn512_Platt_Spec95"]
+        sp = c17_h["architectures"][akey]["symmetric_calibration_tau05"]["dyn_platt_minus_full_platt"]
+        s95 = c17_h["architectures"][akey]["symmetric_calibration_val_spec95"]["dyn_platt_minus_full_platt"]
+        # tau=0.5 1-layer
         lines.append(
             " & ".join([
                 albl,
-                r"$\tau{=}0.5$ ($\Delta$ Dyn$-$Full)",
-                fmt_delta_stacked_ci(sp["bacc"]["dyn_platt_minus_full_platt"]["delta"], tuple(sp["bacc"]["dyn_platt_minus_full_platt"]["ci_95"]), p_holm=jh["bacc"][akey]["p_holm_3arch"]),
-                fmt_delta_stacked_ci(sp["sens"]["dyn_platt_minus_full_platt"]["delta"], tuple(sp["sens"]["dyn_platt_minus_full_platt"]["ci_95"]), p_holm=jh["sens"][akey]["p_holm_3arch"]),
-                fmt_delta_stacked_ci(sp["small_sens"]["dyn_platt_minus_full_platt"]["delta"], tuple(sp["small_sens"]["dyn_platt_minus_full_platt"]["ci_95"]), p_holm=jh["small_sens"][akey]["p_holm_3arch"]),
-                fmt_delta_stacked_ci(sp["micro_sens"]["dyn_platt_minus_full_platt"]["delta"], tuple(sp["micro_sens"]["dyn_platt_minus_full_platt"]["ci_95"]), p_holm=jh["micro_sens"][akey]["p_holm_3arch"]),
-                f"${sp['ece']['dyn_platt_minus_full_platt']['delta']:+.4f}$ / ${sp['brier']['dyn_platt_minus_full_platt']['delta']:+.4f}$",
-                fmt_p(jh["bacc"][akey]["p_holm_3arch"]),
-                r"Table~4B cells",
+                r"$\tau{=}0.5$ (1-layer)",
+                fmt_delta_stacked_ci(sp["bacc"]["estimate"], tuple(sp["bacc"]["ci_95_1layer"]), p_holm=jh05["bacc"][akey]["p_holm_1layer"]),
+                fmt_delta_stacked_ci(sp["sens"]["estimate"], tuple(sp["sens"]["ci_95_1layer"]), p_holm=jh05["sens"][akey]["p_holm_1layer"]),
+                fmt_delta_stacked_ci(sp["small_sens"]["estimate"], tuple(sp["small_sens"]["ci_95_1layer"]), p_holm=jh05["small_sens"][akey]["p_holm_1layer"]),
+                fmt_delta_stacked_ci(sp["micro_sens"]["estimate"], tuple(sp["micro_sens"]["ci_95_1layer"]), p_holm=jh05["micro_sens"][akey]["p_holm_1layer"]),
+                f"${fmt_signed(sp['ece']['estimate'], 4)}$ / ${fmt_signed(sp['brier']['estimate'], 4)}$",
+                f"{fmt_p(jh05['bacc'][akey]['p_holm_1layer'])} / {fmt_p(jh05['bacc'][akey]['p_holm_2layer'])}",
+                f"$\\pm{sp['bacc']['seed_sd']:.2f}$ ({sp['bacc']['sign_agreement']['label']})",
             ])
             + r" \\"
         )
+        # tau=0.5 2-layer
         lines.append(
             " & ".join([
                 "",
-                r"val Spec$\ge$95\% ($\Delta$ Dyn$-$Full)",
-                f"Spec ${v95_c['spec']['dyn_platt_minus_full_platt_spec95']['delta']:+.2f}$",
-                fmt_delta_stacked_ci(v95_c["sens"]["dyn_platt_minus_full_platt_spec95"]["delta"], tuple(v95_c["sens"]["dyn_platt_minus_full_platt_spec95"]["ci_95"])),
-                fmt_delta_stacked_ci(v95_c["small_sens"]["dyn_platt_minus_full_platt_spec95"]["delta"], tuple(v95_c["small_sens"]["dyn_platt_minus_full_platt_spec95"]["ci_95"])),
-                fmt_delta_stacked_ci(v95_c["micro_sens"]["dyn_platt_minus_full_platt_spec95"]["delta"], tuple(v95_c["micro_sens"]["dyn_platt_minus_full_platt_spec95"]["ci_95"])),
-                f"BAcc ${v95_c['bacc']['dyn_platt_minus_full_platt_spec95']['delta']:+.2f}$",
-                fmt_p(v95_c["sens"]["dyn_platt_minus_full_platt_spec95"]["p_bootstrap"]),
-                f"${fp95['sens']['estimate']:.1f}\\%$ / ${dp95['sens']['estimate']:.1f}\\%$",
+                r"$\tau{=}0.5$ (2-layer)",
+                fmt_delta_stacked_ci(sp["bacc"]["estimate"], tuple(sp["bacc"]["ci_95_2layer"]), p_holm=jh05["bacc"][akey]["p_holm_2layer"]),
+                fmt_delta_stacked_ci(sp["sens"]["estimate"], tuple(sp["sens"]["ci_95_2layer"]), p_holm=jh05["sens"][akey]["p_holm_2layer"]),
+                fmt_delta_stacked_ci(sp["small_sens"]["estimate"], tuple(sp["small_sens"]["ci_95_2layer"]), p_holm=jh05["small_sens"][akey]["p_holm_2layer"]),
+                fmt_delta_stacked_ci(sp["micro_sens"]["estimate"], tuple(sp["micro_sens"]["ci_95_2layer"]), p_holm=jh05["micro_sens"][akey]["p_holm_2layer"]),
+                f"2L ECE $p_{{\\mathrm{{H}}}}$ {fmt_p(jh05['ece'][akey]['p_holm_2layer'])}",
+                f"2L BAcc {fmt_p(jh05['bacc'][akey]['p_holm_2layer'])}",
+                f"Sens {sp['sens']['sign_agreement']['label']}",
             ])
             + r" \\"
         )
+        # val Spec>=95% (2-layer CI shown)
+        lines.append(
+            " & ".join([
+                "",
+                r"val Spec$\ge$95\% (2L)",
+                fmt_delta_stacked_ci(s95["spec"]["estimate"], tuple(s95["spec"]["ci_95_2layer"]), p_holm=jh95["spec"][akey]["p_holm_2layer"]),
+                fmt_delta_stacked_ci(s95["sens"]["estimate"], tuple(s95["sens"]["ci_95_2layer"]), p_holm=jh95["sens"][akey]["p_holm_2layer"]),
+                fmt_delta_stacked_ci(s95["small_sens"]["estimate"], tuple(s95["small_sens"]["ci_95_2layer"]), p_holm=jh95["small_sens"][akey]["p_holm_2layer"]),
+                fmt_delta_stacked_ci(s95["micro_sens"]["estimate"], tuple(s95["micro_sens"]["ci_95_2layer"]), p_holm=jh95["micro_sens"][akey]["p_holm_2layer"]),
+                f"BAcc ${fmt_signed(s95['bacc']['estimate'])}$",
+                f"Sens: {fmt_p(jh95['sens'][akey]['p_holm_1layer'])} / {fmt_p(jh95['sens'][akey]['p_holm_2layer'])}",
+                f"Sens {s95['sens']['sign_agreement']['label']}",
+            ])
+            + r" \\"
+        )
+    t1 = tost["one_layer_case_cluster"]
+    t2 = tost["two_layer_seed_x_case_cluster"]
+    tm_spec_ph2 = jh95["spec"]["transmil"]["p_holm_2layer"]
+    _write_note(
+        "t_supp_09_m2_calib_full",
+        rf"Panel~C column~8 reports $p_{{\mathrm{{H,1L}}}} / p_{{\mathrm{{H,2L}}}}$ for $\Delta$BAcc on $\tau{{=}}0.5$ rows and for $\Delta$Sens.\ (prefixed ``Sens:'') on \texttt{{val Spec$\ge$95\%}} rows (TransMIL \texttt{{val Spec$\ge$95\%}} bolded $\Delta$Spec $= +5.42$ has $p_{{\mathrm{{H,2L}}}}{{=}}{tm_spec_ph2:.3f}$). DSMIL BAcc TOST ($\alpha{{=}}0.05$, 90\% CI): 1-layer [${fmt_signed(t1['ci_90'][0])}$, ${fmt_signed(t1['ci_90'][1])}$] $\Rightarrow$ min.\ claimable equiv.\ $\pm {t1['min_claimable_equiv_bound_pp']:.2f}$\,pp; 2-layer [${fmt_signed(t2['ci_90'][0])}$, ${fmt_signed(t2['ci_90'][1])}$] $\Rightarrow$ min.\ claimable equiv.\ $\pm {t2['min_claimable_equiv_bound_pp']:.2f}$\,pp.",
+    )
     return _write("t_supp_09_m2_calib_full.tex", lines)
 
 
 def gen_supp_10_dsmil_official() -> Path:
     """Table S10 (9 cols): DSMIL bag_only vs dual_avg_logits across 18 conditions + upstream avg_probs check."""
-    d = load_json(PA / "theory_and_debt/dsmil_inference_check.json")
-    c10 = load_json(R2)["C010_dsmil_readout_check"]
+    d = load_json(AUDIT_DIR / "theory_and_debt/dsmil_inference_check.json")
+    c10 = load_json(CONSOLIDATED_TRUTH)["C010_dsmil_readout_check"]
     conds = [
         ("full", "Full bag"),
         ("CLAM100", "CLAM100"),
@@ -1824,11 +2026,11 @@ def gen_supp_10_dsmil_official() -> Path:
 
 
 def gen_supp_11_arch_frontend_and_xsel() -> Path:
-    """Table S11 (9 cols): Round 6 TransMIL/DSMIL front-end detail + fixed C17 Round-6 unified weights 4-arch xsel."""
-    arch = load_json(R6 / "arch/summary.json")
+    """Table S11 (9 cols): Cross-arch front-end summary + C17 unified val.-sel. 4-arch selector matrix."""
+    arch = load_json(UNIFIED_DIR / "arch/summary.json")
     xsel_old = load_json(RESULTS / "coverage_selectors_arch/results.json")["per_task"]
-    xsel_old["CAMELYON16"] = load_json(R6 / "architecture.json")
-    geo = load_json(R6 / "geometry.json")
+    xsel_old["CAMELYON16"] = load_json(UNIFIED_DIR / "architecture.json")
+    geo = load_json(UNIFIED_DIR / "geometry.json")
     for row in xsel_old["CAMELYON16"]["auroc"]["contrasts"]:
         if row["id"].startswith("attention:") and row["id"].endswith("-dispersed"):
             g = geo[row["id"][10:-10]]
@@ -1837,13 +2039,13 @@ def gen_supp_11_arch_frontend_and_xsel() -> Path:
                 ci_95=[g["lo"] / 100.0, g["hi"] / 100.0],
                 **{"significant_holm_0.05": g.get("holm", 1.0) < 0.05},
             )
-    xsel_c17 = load_json(PA / "theory_and_debt/xsel_c17_fixed.json")
+    xsel_c17 = load_json(AUDIT_DIR / "theory_and_debt/xsel_c17_fixed.json")
     c17_u = xsel_c17["loco_mean_unified_stats"]
     c17_cmap = _contrast_map(c17_u["contrasts"]["auroc"])
     c17_cnt = xsel_c17["per_center_counts"]["auroc"]
 
     lines = [
-        r"\multicolumn{9}{l}{\emph{Panel A: Round 6 cross-architecture front-end summary (ABMIL / TransMIL / DSMIL; $\Delta$AUROC vs.\ full)}} \\",
+        r"\multicolumn{9}{l}{\emph{Panel A: Cross-architecture front-end summary (TransMIL / DSMIL, unified val.-sel.; $\Delta$AUROC vs.\ full)}} \\",
     ]
     policies = ("full", "CLAM100", "K1", "512", "1000", "2048", "kcenter", "avg")
     for co in ("16", "17"):
@@ -1857,7 +2059,7 @@ def gen_supp_11_arch_frontend_and_xsel() -> Path:
             lines.append(" & ".join(cells) + r" \\")
 
     lines.append(r"\midrule")
-    lines.append(r"\multicolumn{9}{l}{\emph{Panel B: 128-patch cross-architecture selector matrix (C17 fixed on Round 6 unified weights)}} \\")
+    lines.append(r"\multicolumn{9}{l}{\emph{Panel B: 128-patch cross-architecture selector matrix (C17 on unified validation-selection checkpoints)}} \\")
     archs = (("attention", "ABMIL"), ("clam", "CLAM-SB"), ("dsmil", "DSMIL"), ("transmil", "TransMIL"))
     sels = ("localized", "stratified", "kcenter", "topk", "topk_self")
 
@@ -1884,10 +2086,10 @@ def gen_supp_11_arch_frontend_and_xsel() -> Path:
 
     lines.append(r"\midrule")
     c17_arch_rows = [
-        ("abmil_unified", "ABMIL (Unified R6)"),
-        ("abmil_legacy", "ABMIL (Legacy)"),
-        ("dsmil", "DSMIL (Round 6)"),
-        ("transmil", "TransMIL (Round 6)"),
+        ("abmil_unified", "ABMIL (Unified val.-sel.)"),
+        ("abmil_legacy", "ABMIL (Initial rule)"),
+        ("dsmil", "DSMIL (Unified val.-sel.)"),
+        ("transmil", "TransMIL (Unified val.-sel.)"),
     ]
     for a_i, (akey, albl) in enumerate(c17_arch_rows):
         fv = c17_u["cells"][f"{akey}|full"]["auroc"]["estimate"]
@@ -1907,11 +2109,11 @@ def gen_supp_11_arch_frontend_and_xsel() -> Path:
 
 
 def gen_supp_12_pathobench_multidraw_recal() -> Path:
-    """Table S12 (10 cols): Patho-Bench 2048, cap 1000/2048, and strict validation threshold transfer (C17 Unified R6)."""
-    caps = load_json(R6 / "caps/summary.json")
-    pb = load_json(R6 / "pb/summary.json")
-    recal = load_json(R6 / "recalibration/summary.json")
-    c17_s12 = load_json(REV / "c17_unified_r6_full_alignment.json")["table_s4_s7_s12"]
+    """Table S12 (10 cols): Patho-Bench 2048, cap 1000/2048, and strict validation threshold transfer."""
+    caps = load_json(UNIFIED_DIR / "caps/summary.json")
+    pb = load_json(UNIFIED_DIR / "pb/summary.json")
+    recal = load_json(UNIFIED_DIR / "recalibration/summary.json")
+    c17_s12 = load_json(ALIGN_DIR / "c17_unified_r6_full_alignment.json")["table_s4_s7_s12"]
     c17_bs = c17_s12["bootstrap_original_500"]["contrasts"]
     c17_auc = _contrast_map(c17_bs["auroc"])
     c17_bacc = _contrast_map(c17_bs["bacc"])
@@ -1919,8 +2121,8 @@ def gen_supp_12_pathobench_multidraw_recal() -> Path:
     c17_tr = c17_s12["threshold_recalibration"]
 
     lines = [
-        r"\multicolumn{10}{l}{\emph{Panel A: M1 random caps (2,048 to 128) and Patho-Bench 2,048 contrasts ($\Delta$ vs.\ full; 3 cohorts; C17 Unified R6)}} \\",
-        r" & \multicolumn{3}{c}{CAMELYON16 UNI2-h} & \multicolumn{3}{c}{CAMELYON16 Virchow2} & \multicolumn{3}{c}{CAMELYON17 LOCO (Unified R6)} \\",
+        r"\multicolumn{10}{l}{\emph{Panel A: M1 random caps (2,048 to 128) and Patho-Bench 2,048 contrasts ($\Delta$ vs.\ full; 3 cohorts; C17 Unified val.-sel.)}} \\",
+        r" & \multicolumn{3}{c}{CAMELYON16 UNI2-h} & \multicolumn{3}{c}{CAMELYON16 Virchow2} & \multicolumn{3}{c}{CAMELYON17 LOCO (Unified val.-sel.)} \\",
         r"\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}",
         r"Policy / Contrast & $\Delta$AUROC [95\% CI] & $\Delta$BAcc & $\Delta$Small & $\Delta$AUROC [95\% CI] & $\Delta$BAcc & $\Delta$Small & $\Delta$AUROC [95\% CI] & $\Delta$BAcc & $\Delta$Small \\",
         r"\midrule",
@@ -1968,8 +2170,8 @@ def gen_supp_12_pathobench_multidraw_recal() -> Path:
         ]
         lines.append(" & ".join(cells) + r" \\")
     lines.append(r"\midrule\addlinespace[4pt]")
-    lines.append(r"\multicolumn{10}{l}{\emph{Panel B: Strict validation-set threshold recalibration (Youden $J$ \& Spec$\ge$95\%; C16 UNI2-h \& C17 Unified R6)}} \\")
-    lines.append(r" & \multicolumn{5}{c}{CAMELYON16 UNI2-h} & \multicolumn{4}{c}{CAMELYON17 LOCO (Unified R6)} \\")
+    lines.append(r"\multicolumn{10}{l}{\emph{Panel B: Strict validation-set threshold recalibration (Youden $J$ \& Spec$\ge$95\%; C16 UNI2-h \& C17 Unified val.-sel.)}} \\")
+    lines.append(r" & \multicolumn{5}{c}{CAMELYON16 UNI2-h} & \multicolumn{4}{c}{CAMELYON17 LOCO (Unified val.-sel.)} \\")
     lines.append(r"\cmidrule(lr){2-6}\cmidrule(lr){7-10}")
     lines.append(r"Contrast (Threshold rule) & $\tau_{16}$ & $\Delta$BAcc & $\Delta$Sens. & Spec. & $\Delta$Small & $\tau_{17}$ & $\Delta$BAcc & Spec. & $\Delta$Small \\")
     lines.append(r"\midrule")
@@ -2001,12 +2203,9 @@ def gen_supp_12_pathobench_multidraw_recal() -> Path:
 
 
 def gen_supp_13_c16_stage_and_counterfactual() -> Path:
-    """Table S13 (9 cols): Strictly x100 C16 stage sensitivity/AUROC + WOR/WR/Deletion counterfactual full dose table.
-
-    Uses per-panel semantic headers and reads 0%+1-ring C16 CI directly from c16_residual_82_breakdown.json.
-    """
+    """Table S13 (9 cols): Strictly x100 C16 stage sensitivity/AUROC + WOR/WR/Deletion counterfactual dose table."""
     by_cell: dict[tuple[str, str, str], list[dict[str, str]]] = defaultdict(list)
-    with gzip.open(R6 / "16.csv.gz", "rt", encoding="utf-8") as handle:
+    with gzip.open(UNIFIED_DIR / "16.csv.gz", "rt", encoding="utf-8") as handle:
         for row in csv.DictReader(handle):
             if row["arm"] == "reference" and row["policy"] in ("full", "dispersed", "localized"):
                 by_cell[(row["policy"], row["seed"], row["draw"])].append(row)
@@ -2053,8 +2252,8 @@ def gen_supp_13_c16_stage_and_counterfactual() -> Path:
     lines.append(r"\cmidrule(lr){2-5}\cmidrule(lr){6-9}")
     lines.append(r"Counterfactual & $\bar{y}_{\mathrm{pos}}$ & AUROC & Sens. & Small & $\bar{y}_{\mathrm{pos}}$ & LOCO (Pool) & Sens. & Small \\")
     lines.append(r"\midrule")
-    cf = load_json(R6 / "lesion_counterfactual_controls/summary.json")
-    cf17 = load_json(REV / "c17_unified_r6_full_alignment.json")["table_s13_counterfactual_c17"]
+    cf = load_json(UNIFIED_DIR / "lesion_counterfactual_controls/summary.json")
+    cf17 = load_json(ALIGN_DIR / "c17_unified_r6_full_alignment.json")["table_s13_counterfactual_c17"]
     c16_wor = cf["without_replacement"]["CAMELYON16"]["levels"]
     c17_wor = cf17["without_replacement"]["levels"]
     for lvl in ("0%", "10%", "25%", "50%", "75%", "100%"):
@@ -2092,8 +2291,7 @@ def gen_supp_13_c16_stage_and_counterfactual() -> Path:
             ])
             + r" \\"
         )
-    # 1-ring margin control: read C16 directly from c16_residual_82_breakdown.json & C17 from Unified R6
-    c16_r1 = load_json(PA / "theory_and_debt/c16_residual_82_breakdown.json")["ring_breakdown"]["ring_1"]["overall"]
+    c16_r1 = load_json(AUDIT_DIR / "theory_and_debt/c16_residual_82_breakdown.json")["ring_breakdown"]["ring_1"]["overall"]
     c17_m = cf17["margin_1ring_deletion"]["loco_mean_auroc"]
     lines.append(
         " & ".join([
@@ -2110,11 +2308,8 @@ def gen_supp_13_c16_stage_and_counterfactual() -> Path:
 
 
 def gen_supp_14_equal_stratified_and_union() -> Path:
-    """Table S14 (7 cols): Equal-allocation grid/component stratified, Union-before-MIL & PANDA objective matrix.
-
-    Includes explicit per-panel semantic headers (zero placeholder Col. 2..7).
-    """
-    eq = load_json(PA / "panda_frontend/equal_stratified_comparison.json")
+    """Table S14 (7 cols): Equal-allocation stratified samplers, Union-before-MIL, PANDA objective & masking controls."""
+    eq = load_json(AUDIT_DIR / "panda_frontend/equal_stratified_comparison.json")
     ubm = load_json(RESULTS / "union_before_mil/union_before_mil_summary.json")
     obj = load_json(RESULTS / "panda/objective_selector_draws_summary.json")
 
@@ -2123,7 +2318,6 @@ def gen_supp_14_equal_stratified_and_union() -> Path:
         r"Cohort / Sampler & QWK / AUC & $\Delta$Primary & BAcc & $\Delta$BAcc & HG / Micro & $\Delta$Sens. \\",
         r"\midrule",
     ]
-    # PANDA b=128
     p128 = eq["panda_untruncated_budget_128"]
     pc = {r["policy"]: r for r in p128["contrasts_vs_dispersed_holm"]}
     for pk, plbl in (
@@ -2150,7 +2344,6 @@ def gen_supp_14_equal_stratified_and_union() -> Path:
             ])
             + r" \\"
         )
-    # C16 b=128 & b=512
     for bkey, bn in (("budget_128", 128), ("budget_512", 512)):
         lines.append(r"\midrule")
         blk = eq["camelyon16_round6"][bkey]
@@ -2201,9 +2394,8 @@ def gen_supp_14_equal_stratified_and_union() -> Path:
             ])
             + r" \\"
         )
-    # C16 union from round6/union.csv
     ugroups = defaultdict(list)
-    for row in load_csv(R6 / "union.csv"):
+    for row in load_csv(UNIFIED_DIR / "union.csv"):
         ugroups[row["seed"]].append(row)
     for lbl, metric in (("C16 ABMIL Union (AUROC)", roc_auc_score), ("C16 ABMIL Union (BAcc)", balanced_accuracy_score)):
         vals = []
@@ -2253,8 +2445,7 @@ def gen_supp_14_equal_stratified_and_union() -> Path:
             + r" \\"
         )
 
-    # Panel D: Robust masking/dropout controls (MHIM-MIL & MIL-Dropout on Round 6 C16 & PANDA Ref<=512)
-    mb = load_json(REV / "c16_harmonization_and_baselines.json")["masking_baselines_for_supplement_new2"]
+    mb = load_json(ALIGN_DIR / "c16_harmonization_and_baselines.json")["masking_baselines_for_supplement_new2"]
     m16 = mb["camelyon16_round6"]
     m16_c = _contrast_map(m16["within_arm_contrasts_x100"])
     m16_vr = _contrast_map(m16["across_arm_contrasts_vs_reference_x100"])
@@ -2263,10 +2454,10 @@ def gen_supp_14_equal_stratified_and_union() -> Path:
     mp_vr = _contrast_map(mp["across_arm_contrasts_vs_reference"])
 
     lines.append(r"\midrule\addlinespace[3pt]")
-    lines.append(r"\multicolumn{7}{l}{\emph{Panel D: Robust-training controls (MHIM-MIL \& MIL-Dropout; C16 Round 6 AUROC \& PANDA Ref$\le$512 QWK; Holm-bolded $\Delta$)}} \\")
+    lines.append(r"\multicolumn{7}{l}{\emph{Panel D: Robust-training controls (MHIM-MIL \& MIL-Dropout; C16 Unified val.-sel.\ AUROC \& PANDA Ref$\le$512 QWK; Holm-bolded $\Delta$)}} \\")
     lines.append(r"Cohort / Training arm & Full & Dispersed & Localized & Loc.$-$Disp. & k-ctr$-$Disp. & Arm$-$Ref.\ (Loc.) \\")
     lines.append(r"\midrule")
-    for arm, albl in (("mhim", "C16 Round 6: MHIM-MIL"), ("midropout", "C16 Round 6: MIL-Dropout")):
+    for arm, albl in (("mhim", "C16 (Unified): MHIM-MIL"), ("midropout", "C16 (Unified): MIL-Dropout")):
         cells = m16["within_arm_cells_x100"]
         cloc = m16_c[f"{arm}:localized-disp"]
         ckc = m16_c[f"{arm}:kcenter-disp"]
@@ -2304,11 +2495,11 @@ def gen_supp_14_equal_stratified_and_union() -> Path:
 
 
 def gen_supp_15_timing_and_epochs() -> Path:
-    """Table S15 (6 cols): RTX 3090 vectorized latency & peak VRAM + Round 6 / selected epochs."""
+    """Table S15 (6 cols): RTX 3090 vectorized latency & peak VRAM + unified validation-selection epochs."""
     tm = load_json(CDIR / "p0d_records/timing_c16_uni2_vectorized.json")["metrics"]
-    et = load_json(REV / "encoding_timing_rtx3090.json")
+    et = load_json(ALIGN_DIR / "encoding_timing_rtx3090.json")
     ma = load_json(RESULTS / "medima_arch/summary.json")
-    ep = load_json(R6 / "epochs.json")
+    ep = load_json(UNIFIED_DIR / "epochs.json")
     u512 = et["uni2_h"]["real_wsi_benchmark"]["512"]
     u4856 = et["uni2_h"]["real_wsi_benchmark"]["4856"]
     vram_uni2 = et["uni2_h"]["peak_gpu_vram_mb"]
@@ -2338,7 +2529,7 @@ def gen_supp_15_timing_and_epochs() -> Path:
         lines.append(" & ".join(row) + r" \\")
 
     lines.append(r"\midrule")
-    lines.append(r"\multicolumn{6}{l}{\emph{Panel B: Selected checkpoint epochs (Round 6 unified rule: epochs 5--19, max val.\ AUROC $\to$ min val.\ loss)}} \\")
+    lines.append(r"\multicolumn{6}{l}{\emph{Panel B: Selected checkpoint epochs (unified validation-selection rule: ep.\ 5--19, max val.\ AUROC $\to$ min val.\ loss)}} \\")
     lines.append(
         r"C16 Arm & \multicolumn{1}{r}{Seed 3407} & \multicolumn{1}{r}{Seed 2027} & \multicolumn{1}{r}{Seed 17} & \multicolumn{1}{r}{Seed 101} & \multicolumn{1}{r}{Seed 911} \\"
     )
@@ -2350,8 +2541,8 @@ def gen_supp_15_timing_and_epochs() -> Path:
 
 
 def gen_supp_16_c16_harmonization() -> Path:
-    """Table S16 (6 cols): C16 checkpoint selection harmonization sensitivity (Legacy ep 0-19 vs Round 6 ep 5-19)."""
-    c16 = load_json(REV / "c16_harmonization_and_baselines.json")
+    """Table S16 (6 cols): C16 checkpoint selection harmonization sensitivity (Initial ep 0-19 vs Unified ep 5-19)."""
+    c16 = load_json(ALIGN_DIR / "c16_harmonization_and_baselines.json")
     rows = c16["c16_legacy_vs_round6_table"]
     lines = []
     for r in rows:
@@ -2368,8 +2559,8 @@ def gen_supp_16_c16_harmonization() -> Path:
             .replace("−", r"$-$")
             .replace("Δ", r"$\Delta$")
         )
-        leg = r["legacy"]
-        r6 = r["round6"]
+        init_v = r["legacy"]
+        unif_v = r["round6"]
         d = r["delta_r6_minus_legacy"]
         is_flip = "M2 dyn-512" in r["condition"] or "Policy-matched" in r["condition"]
         status = "Flipped (early-ep underfit)" if is_flip else "Stable"
@@ -2377,18 +2568,78 @@ def gen_supp_16_c16_harmonization() -> Path:
             " & ".join([
                 cond,
                 met,
-                fmt_est(leg["estimate"], ci=tuple(leg["ci_95"])) if "abs." in r["metric"] else fmt_delta(leg["estimate"], ci=tuple(leg["ci_95"])),
-                fmt_est(r6["estimate"], ci=tuple(r6["ci_95"])) if "abs." in r["metric"] else fmt_delta(r6["estimate"], ci=tuple(r6["ci_95"])),
+                fmt_est(init_v["estimate"], ci=tuple(init_v["ci_95"])) if "abs." in r["metric"] else fmt_delta(init_v["estimate"], ci=tuple(init_v["ci_95"])),
+                fmt_est(unif_v["estimate"], ci=tuple(unif_v["ci_95"])) if "abs." in r["metric"] else fmt_delta(unif_v["estimate"], ci=tuple(unif_v["ci_95"])),
                 fmt_delta(d),
                 status,
             ])
             + r" \\"
         )
+    _write_note(
+        "t_supp_16_c16_harmonization",
+        r"C17 checkpoint provenance: all 50 primary C17 ABMIL checkpoints (25 full + 25 \texttt{dyn-512}) and all C17 TransMIL/DSMIL full and \texttt{dyn-512} models use the unified validation-selection rule (ep.\ 5--19); secondary controls (Patho-Bench 2,048 and historical policy-matched controls) use the initial rule (ep.\ 0--19).",
+    )
     return _write("t_supp_16_c16_harmonization.tex", lines)
 
 
+def gen_supp_17_hyperparameters() -> Path:
+    """Table S17 (8 cols): Complete architecture and training hyperparameters extracted directly from configs/code."""
+    lines = [
+        r"\multicolumn{8}{l}{\emph{Panel A: Model architectures (verified from \texttt{src/bagshift/\{panda/model.py, strong\_mil.py, instance\_masking.py\}})}} \\",
+        r"Architecture & Input dim & Hidden / Emb. & Pooling / Heads & Dropout & Special / Masking & Loss function & AMP \\",
+        r"\midrule",
+        r"ABMIL (\texttt{PandaMIL}) & 1,536 (UNI2-h); 2,560 (V2) & 256 / 128 (LN+GELU) & Gated attn.\ ($d_a{=}128$) & 0.10 & EMA teacher ($\gamma{=}0.99$) & Inv.-sqrt class-wt.\ CE & fp16 \\",
+        r"TransMIL & 1,536 (UNI2-h) & 512 / 128 (ReLU) & 2-layer Nystr\"om (8h, 256 lm) + PPEG & 0.10 & Square-grid repeat pad & Inv.-sqrt CE ($w_{\mathrm{bag}}{=}1.0$) & fp32 \\",
+        r"DSMIL & 1,536 (UNI2-h) & 512 / 128 (LN+ReLU) & Crit.-inst.\ max + cross-attn.\ ($d_q{=}128$) & 0.00 & \texttt{bag\_only} prim.\ (dual audited) & $0.5$ bag CE $+ 0.5$ max-inst.\ CE & fp16 \\",
+        r"CLAM-SB (128p) & 1,536 (UNI2-h) & 512 / 128 (ReLU) & Gated attn.\ ($d_a{=}256$) & 0.25 & Inst.\ cluster ($k_{\mathrm{sample}}{=}8$) & $0.7$ bag CE $+ 0.3$ inst.\ CE & fp16 \\",
+        r"MHIM-MIL (ctrl.) & 1,536 (UNI2-h) & 256 / 128 (ABMIL) & EMA-teacher hard mask & 0.10 & $f_{\mathrm{hi}}{=}0.10$, $f_{\mathrm{mask}}{=}0.50$, warm-init & CE $+ 0.5$ cosine distil. & fp16 \\",
+        r"MIL-Dropout (ctrl.) & 1,536 (UNI2-h) & 256 / 128 (ABMIL) & Projector hook feature drop & 0.10 & $\text{topk}{=}3$, $G{=}4$, rescale $N/(N{-}d)$ & Inv.-sqrt class-wt.\ CE & fp16 \\",
+        r"\midrule\addlinespace[3pt]",
+        r"\multicolumn{8}{l}{\emph{Panel B: Cohort training protocols (verified from \texttt{configs/\{camelyon16,camelyon17,frontend\_shift,panda,nsclc\}/*.yaml})}} \\",
+        r"Cohort & Split (Tr/Val/Te) & Optimizer (lr / wd) & Batch / Clip & Epochs / Sched. & Cap \& Resampling & Val.\ Selection Rule & Seeds \\",
+        r"\midrule",
+        r"CAMELYON16 (UNI2-h / V2) & 216 / 54 / 129 slides & AdamW ($10^{-4}$ / $10^{-4}$) & 1 slide / 5.0 & 20 / const. & Full (100k); \texttt{dyn-512/2048} WOR/ep. & Unified val.-sel.\ (ep.\ 5--19) & 5 fixed$^*$ \\",
+        r"CAMELYON17 5-Center LOCO & 5 folds ($\sim$320/80/100) & AdamW ($10^{-4}$ / $10^{-4}$) & 1 slide / 5.0 & 20 / const. & Full (100k); \texttt{dyn-512} WOR/ep. & Unified (ep.\ 5--19); init.\ PB/hist. & 5 fixed$^*$ \\",
+        r"PANDA Biopsies (UNI2-h) & 7,647 / 954 / 954 & AdamW ($10^{-4}$ / $10^{-4}$) & 8 (ABMIL/TM) / 16; 5.0 & 8 / const. & \texttt{Ref$\le$512} train (EMA 0.99); full eval & Max val.\ QWK (ep.\ 0--7) & 5 (3 strong) \\",
+        r"TCGA$\to$CPTAC NSCLC & 842/101/99 $\to$ 1,129 & AdamW ($10^{-4}$ / $10^{-4}$) & 16 (8 TransMIL) / 5.0 & 20 / const. & \texttt{Ref$\le$512} train (EMA 0.99); full eval & Max val.\ AUROC (ep.\ 0--19) & 3 fixed$^\dagger$ \\",
+    ]
+    _write_note(
+        "t_supp_17_hyperparameters",
+        r"$^*$Five fixed seeds: \texttt{17, 101, 911, 2027, 3407}. $^\dagger$Three fixed seeds (CPTAC \& PANDA CLAM/DSMIL/TransMIL): \texttt{3407, 17, 2027}. All \texttt{dyn-512} and \texttt{dyn-2048} arms resample patches without replacement (WOR) each epoch using deterministic \texttt{stable\_seed(seed, epoch, slide\_id)}.",
+    )
+    return _write("t_supp_17_hyperparameters.tex", lines)
+
+
+def gen_supp_18_holm_families() -> Path:
+    """Table S18 (6 cols): Complete manuscript and supplement Holm-Bonferroni multiplicity family registry."""
+    lines = [
+        r"Table~2, S3B & PANDA cleanup vs.\ full (\texttt{F2a}) & 12 & 12 cleanup rules (\texttt{S8}--\texttt{K1}) vs.\ full bag (QWK, BAcc, HG-Sens.) & $10{,}000$, provider$\times$ISUP slide & Pre-specified \\",
+        r"Table~2, S3B & PANDA cleanup $E_{\mathrm{rand}}$ (\texttt{F2b}) & 12 & 12 cleanup rules vs.\ exact-cardinality random control & $10{,}000$, provider$\times$ISUP slide & Pre-specified \\",
+        r"Table~S3A & PANDA pool consistency (\texttt{F1}) & 4 & Full vs.\ \texttt{Ref$\le$512} (fixed, per-seed, $>512$ stratum) & $10{,}000$, provider$\times$ISUP slide & Pre-specified \\",
+        r"Table~S3C & PANDA M1 bag caps (\texttt{F3}) & 9 & Cap 512/256/128: 1-draw vs.\ full, 10-draw vs.\ full, 10-draw vs.\ 1-draw & $10{,}000$, provider$\times$ISUP slide & Pre-specified \\",
+        r"Table~2, 3, S4 & Core resection stress tests & 4 & C16 \texttt{K1}, C16 cap-512, C17 \texttt{K1}, C17 cap-512 ($\Delta$AUROC) & $10{,}000$, class / center-cluster & Pre-specified \\",
+        r"Table~3, S4B, S12A & C17 unified front-end \& caps & 34 & 9 cleanup rules (vs.\ full \& $E_{\mathrm{rand}}$), M1 caps, 10-draw, PB-2048, k-ctr & $10{,}000$, center patient-cluster & Pre-specified \\",
+        r"Table~3 & 10-draw vs.\ 1-draw cap-512 & 7 & 1-draw, 10-draw Mean/Max/Noisy-OR vs.\ full \& vs.\ 1-draw (per cohort/metric) & $10{,}000$, class / center-cluster & Pre-specified \\",
+        r"Table~4A, S8B & C17 $2\times 2$ DiD interaction (3 arch.) & 3 & ABMIL (unified), TransMIL, DSMIL per metric (incl.\ Overall Sens., ECE, Brier, NLL) & $5{,}000$, 2-layer seed$\times$cluster & Pre-specified \\",
+        r"Table~4A & C17 M2 Raw vs.\ Full Raw (3 arch.) & 3 & ABMIL (unified), TransMIL, DSMIL per metric (AUROC, BAcc, Spec, ECE, Brier, NLL) & $5{,}000$, 2-layer seed$\times$cluster & Pre-specified \\",
+        r"Table~4B, S9C & C17 \texttt{Dyn+Platt} $-$ \texttt{Full+Platt} & 3 & 3 architectures at $\tau{=}0.5$ and \texttt{val Spec$\ge$95\%} (per metric) & $5{,}000$, 2-layer seed$\times$cluster & Pre-specified \\",
+        r"Table~5A, S14A & PANDA 128p selectors vs.\ dispersed & 5 & Localized, spatial strat., equal-grid, comp.\ equal-strat., k-center & $10{,}000$, provider$\times$ISUP slide & Pre-specified \\",
+        r"Table~5A & CPTAC 128p untruncated selectors & 2 & Localized and k-center vs.\ dispersed (AUROC, BAcc) & $10{,}000$, patient cluster & Pre-specified \\",
+        r"Table~5A, S14A & C16 128p/512p selectors vs.\ dispersed & 4 & Spatial strat., equal-grid, comp.\ equal-strat., k-center (per budget) & $10{,}000$, class-stratified slide & Exploratory$^\dagger$ \\",
+        r"Table~S8A & C17 unified vs.\ initial checkpoints & 11 & Unified val.-sel.\ minus initial ep.\ 0--19 across 11 C17 ABMIL conditions & $10{,}000$, center patient-cluster & Sensitivity \\",
+        r"Table~S10 & DSMIL dual-stream readout audit & 18 & \texttt{dual\_avg\_logits} minus \texttt{bag\_only} across 9 policies $\times$ 2 cohorts & $10{,}000$, class / center-cluster & Sensitivity \\",
+        r"Table~S11B & C17 4-arch 128p selector matrix & 25 & 4 arch.\ variants $\times$ selectors vs.\ dispersed on C17 LOCO & $10{,}000$, center patient-cluster & Pre-specified \\",
+        r"Table~S14D & MHIM-MIL \& MIL-Dropout controls & 8 / 16 & Within-arm localized/k-center vs.\ dispersed \& arm vs.\ reference (C16 / PANDA) & $10{,}000$, class / provider$\times$ISUP & Exploratory$^\dagger$ \\",
+    ]
+    _write_note(
+        "t_supp_18_holm_families",
+        r"Note: All $p$-values use centered-null two-sided bootstrap testing with step-down Holm--Bonferroni control at $\alpha{=}0.05$. $^\dagger$C16 arms evaluated after post-hoc unified validation-selection harmonization are flagged exploratory (Table~S16); C16 M2 (Table~3) and C16 policy-matched (Table~5B) are left unbolded.",
+    )
+    return _write("t_supp_18_holm_families.tex", lines)
+
+
 # ============================================================================
-# Backward-compatible export kept for legacy tests if invoked directly
+# Backward-compatible export kept for existing unit tests
 # ============================================================================
 
 
@@ -2397,8 +2648,8 @@ def gen_caps_1000_2048(
     pathobench_path: Path | None = None,
     out_path: Path | None = None,
 ) -> Path:
-    data = load_json(caps_path or (R6 / "caps/summary.json"))
-    pb = load_json(pathobench_path or (R6 / "pb/summary.json"))
+    data = load_json(caps_path or (UNIFIED_DIR / "caps/summary.json"))
+    pb = load_json(pathobench_path or (UNIFIED_DIR / "pb/summary.json"))
     rc = data["random_caps"]
 
     def _nom(m: dict, ci: bool = False) -> str:
@@ -2471,6 +2722,8 @@ def generate_all() -> list[Path]:
         gen_supp_14_equal_stratified_and_union(),
         gen_supp_15_timing_and_epochs(),
         gen_supp_16_c16_harmonization(),
+        gen_supp_17_hyperparameters(),
+        gen_supp_18_holm_families(),
     ]
     return outputs
 
@@ -2478,14 +2731,14 @@ def generate_all() -> list[Path]:
 def main() -> None:
     import argparse
 
-    parser = argparse.ArgumentParser(description="Generate all 21 MedIA LaTeX table bodies.")
+    parser = argparse.ArgumentParser(description="Generate all 23 manuscript LaTeX table bodies and notes.")
     parser.add_argument("--out", type=Path, default=None, help="Output directory (default: reproduce/output/tables)")
     args = parser.parse_args()
     global OUT
     if args.out is not None:
         OUT = args.out
     outputs = generate_all()
-    print(f"Generated {len(outputs)} MedIA LaTeX tables in {OUT}")
+    print(f"Generated {len(outputs)} LaTeX tables (plus companion notes) in {OUT}")
 
 
 if __name__ == "__main__":

@@ -141,11 +141,12 @@ def main() -> None:
     ]
 
     fig, axes = plt.subplots(
-        1, 4, figsize=(S.MEDIMA_DOUBLE, 3.05), sharey=True,
-        gridspec_kw=dict(wspace=0.14, left=0.245, right=0.985, bottom=0.19, top=0.89),
+        1, 4, figsize=(S.MEDIMA_DOUBLE, 3.12), sharey=True,
+        gridspec_kw=dict(wspace=0.14, left=0.245, right=0.988, bottom=0.20, top=0.90),
     )
 
     for p_idx, (ax, (metric, title)) in enumerate(zip(axes, panels)):
+        S.add_grid(ax, axis="x")
         lo_all, hi_all = -1.0, 1.0
         for y, (rid, _) in zip(ys, rows):
             if y % 2 == 0:
@@ -159,40 +160,47 @@ def main() -> None:
                 est, lo, hi = r["estimate"], r["ci_low"], r["ci_high"]
                 lo_all = min(lo_all, lo)
                 hi_all = max(hi_all, hi)
-                filled = (lo > 0 or hi < 0) or (lo == hi)
-                ax.errorbar(
-                    est, y + dy, xerr=[[est - lo], [hi - est]],
-                    fmt=mk, color=col, ms=4.0, lw=S.ELW, capsize=0,
-                    mfc=col if filled else "white", zorder=3,
-                )
+                if lo == hi:
+                    # No-CI point estimate uses distinct diamond marker (never confused with significant CI)
+                    ax.plot(
+                        est, y + dy, marker="D", color=col, mfc=col, mec=S.CHARCOAL,
+                        mew=0.55, ms=4.0, ls="none", zorder=4,
+                    )
+                else:
+                    filled = lo > 0 or hi < 0
+                    ax.errorbar(
+                        est, y + dy, xerr=[[est - lo], [hi - est]],
+                        fmt=mk, color=col, ms=4.2, lw=S.ELW, capsize=0,
+                        mfc=col if filled else "white", zorder=3,
+                    )
             if none_cnt == 2 and p_idx == 0:
                 ax.text(-5.8, y, "n/a (rank-invariant)", ha="center", va="center",
-                        fontsize=6.5, color=S.MUTED, style="italic", zorder=4,
-                        bbox=dict(facecolor="white", edgecolor="none", pad=1.2))
+                        fontsize=6.9, color=S.MUTED, style="italic", zorder=4,
+                        bbox=dict(facecolor="white", edgecolor="none", pad=1.0))
 
-        ax.axvline(0, color=S.MUTED, lw=0.65, ls="--", zorder=1)
+        ax.axvline(0, color=S.MUTED, lw=0.7, ls="--", zorder=1)
         for sy in sep_ys:
             ax.axhline(sy, color=S.LIGHT, lw=0.65, zorder=1)
         step = 5 if metric in ("auroc", "bacc") else 10
         xlo = math.floor((lo_all - 1.8) / step) * step
         xhi = math.ceil((hi_all + 1.8) / step) * step
         ax.set_xlim(xlo, xhi)
-        ax.set_title(title, fontsize=7.3, pad=4)
         S.despine_forest(ax)
-        S.panel_label(ax, "abcd"[p_idx], x_pt=-2, y_pt=12)
+        S.panel_label(ax, "abcd"[p_idx], title, x_pt=-2, y_pt=5)
 
     axes[0].set_yticks(ys)
-    axes[0].set_yticklabels([lbl for _, lbl in rows], fontsize=6.7)
+    axes[0].set_yticklabels([lbl for _, lbl in rows], fontsize=7.3)
     axes[0].set_ylim(-0.6, n_rows - 0.4)
 
-    fig.supxlabel("Change vs. full bag (points, ×100)", fontsize=7.4, y=0.075, x=0.61)
+    fig.supxlabel("Change vs. full bag (points, ×100)", fontsize=7.9, y=0.082, x=0.615)
     handles = [
-        Line2D([], [], marker="o", color=S.BLUE, ls="", ms=4.2, label="C16 UNI2-h"),
-        Line2D([], [], marker="s", color=S.RED, ls="", ms=4.2, label="C17 LOCO"),
-        Line2D([], [], marker="o", color=S.MUTED, mfc="white", ls="", ms=4.2, label="95% CI includes 0"),
+        Line2D([], [], marker="o", color=S.BLUE, ls="", ms=4.3, label="C16 UNI2-h"),
+        Line2D([], [], marker="s", color=S.RED, ls="", ms=4.3, label="C17 LOCO"),
+        Line2D([], [], marker="o", color=S.CHARCOAL, mfc="white", ls="", ms=4.3, label="Open: 95% CI incl. 0"),
+        Line2D([], [], marker="D", color=S.MUTED, mfc=S.MUTED, mec=S.CHARCOAL, mew=0.55, ls="", ms=4.1, label="Diamond: point est. (no CI)"),
     ]
-    fig.legend(handles=handles, loc="lower center", ncol=3, frameon=False, fontsize=6.7,
-               handletextpad=0.3, columnspacing=1.4, bbox_to_anchor=(0.61, 0.005))
+    fig.legend(handles=handles, loc="lower center", ncol=4, frameon=False, fontsize=7.1,
+               handletextpad=0.25, columnspacing=0.95, bbox_to_anchor=(0.56, 0.002))
 
     S.save_figure(fig, "fig5_frontend_forest")
     print("Saved fig5_frontend_forest.{pdf,png}")

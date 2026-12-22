@@ -35,7 +35,6 @@ def main() -> None:
     m2_all = S.load_json(S.PA / "m2_calibration/summary.json")
     m2 = c17_u["m2_cross_arch_with_joint_holm"]["CAMELYON17"]
     cb_dsmil = m2_all["calibration_benchmark"]["CAMELYON17"]["dsmil__M2_dyn512_fullval"]["methods"]
-    tm = S.load_json(S.RESULTS / "frontend_shift_c/p0d_records/timing_c16_uni2_vectorized.json")["metrics"]
 
     emp_phys = pf["CLAM100_phys"]["retention"]["overall"]["empty_bags_pct"]
     emp_pix = pf["CLAM100_pixel"]["retention"]["overall"]["empty_bags_pct"]
@@ -54,9 +53,6 @@ def main() -> None:
     dsmil_pl_br = float(cb_dsmil["platt"]["brier"])
     dsmil_pl_bacc = float(cb_dsmil["platt"]["bacc"])
     dsmil_fp_bacc = float(r2_c4["architectures"]["dsmil"]["symmetric_platt_tau05"]["cells"]["Full_Platt"]["bacc"]["estimate"])
-
-    t_full = tm["mil_ms_full_h2d_gpu"]["median"]
-    t_kc = tm["select_ms_kcenter_512_gpu"]["median"]
 
     W, H = 10.0, 4.0
     fig = plt.figure(figsize=(W, H))
@@ -182,7 +178,7 @@ def main() -> None:
             fontsize=8.8, color=S.CHARCOAL, va="center")
     bg.text(7.04, 1.09, f"BAcc {dsmil_pl_bacc:.1f}% (Full+Platt {dsmil_fp_bacc:.1f}%)",
             fontsize=8.8, color=S.GREEN, fontweight="bold", va="center")
-    bg.text(7.04, 0.79, f"Full ABMIL {t_full:.2f} ms vs. k-ctr {t_kc:.1f} ms",
+    bg.text(7.04, 0.79, "Cached full bag > k-ctr on BAcc & ECE",
             fontsize=8.6, color=S.CHARCOAL, va="center")
     rbox(bg, 7.03, 0.26, 2.64, 0.36, fc="white", ec=S.CHARCOAL, lw=0.75, r=0.05, z=2)
     bg.text(8.35, 0.44, "$ bagshift-audit run -c audit.yaml",

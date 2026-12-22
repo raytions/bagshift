@@ -27,7 +27,7 @@ S.configure()
 
 
 def main() -> None:
-    # --- Load Panel a real slide (test_110, Round 6) ---
+    # --- Load Panel a real slide (test_110) ---
     slide = "test_110"
     npz = np.load(HERE / "case_assets/test_110_case.npz")
     coords = torch.from_numpy(npz["coords"]).long()
@@ -36,7 +36,7 @@ def main() -> None:
     step = int(npz["level0_span"])
     n = len(coords)
 
-    # Round 6 probabilities for test_110 (ground truth from hit_multiplicity_and_test110.json)
+    # Slide probabilities for test_110 (ground truth from hit_multiplicity_and_test110.json)
     sr = pd.read_csv(S.R6 / "native_clam_c16/slide_records.csv.gz")
     sr = sr[(sr["slide_id"] == slide) & (~sr["control"].astype(bool))]
     p_full = float(sr[sr["variant"] == "full"]["probability"].mean())
@@ -85,13 +85,13 @@ def main() -> None:
     }
 
     # --- Compose 2-column layout (Panel a left 48%, Panel b right 52% stacked b1+b2) ---
-    fig = plt.figure(figsize=(S.MEDIMA_DOUBLE, 3.65))
+    fig = plt.figure(figsize=(S.MEDIMA_DOUBLE, 3.72))
 
-    # Panel a: 2x2 grid of real slide maps on left half (generous vertical gap between rows!)
+    # Panel a: 2x2 grid of real slide maps on left half (vertically aligned with Panel b top!)
     xy = coords.numpy() / 1000.0
     x_positions = [0.015, 0.245]
-    y_positions = [0.585, 0.105]
-    pw, ph = 0.215, 0.295
+    y_positions = [0.565, 0.095]
+    pw, ph = 0.215, 0.285
     for idx, (title, keep_idx, prob, prob_10d) in enumerate(views):
         col = idx % 2
         row = idx // 2
@@ -107,7 +107,7 @@ def main() -> None:
         ax.set_aspect("equal")
         ax.invert_yaxis()
         ax.axis("off")
-        ax.set_title(title, fontsize=6.7, pad=1.5, fontweight="bold" if idx == 0 else "normal")
+        ax.set_title(title, fontsize=7.3, pad=1.5, fontweight="bold" if idx == 0 else "normal")
         n_tum = int(tumor[keep].sum())
         missed = prob < 0.5
         if prob_10d is not None:
@@ -115,67 +115,68 @@ def main() -> None:
         else:
             txt = f"{len(keep_idx):,} patches | {n_tum}/18 tumor\n$\\hat{{y}} = {prob:.2f}$" + (" (missed)" if missed else "")
         ax.text(0.5, -0.02, txt, transform=ax.transAxes, ha="center", va="top",
-                fontsize=6.4 if prob_10d is not None else 6.5, fontweight="bold" if missed else "normal",
+                fontsize=7.1 if prob_10d is not None else 7.2, fontweight="bold" if missed else "normal",
                 color=S.RED if missed else S.CHARCOAL, linespacing=1.15)
         if idx == 0:
-            S.panel_label(ax, "a", "C16 micrometastasis (test_110)", x_pt=-4, y_pt=24)
+            S.panel_label(ax, "a", "C16 micrometastasis (test_110)", x_pt=-4, y_pt=25)
 
     # Panel b top: Empty-bag rate by center (Karolinska vs Radboud)
-    ax_b1 = fig.add_axes([0.555, 0.56, 0.43, 0.34])
+    ax_b1 = fig.add_axes([0.56, 0.57, 0.425, 0.34])
+    S.add_grid(ax_b1, axis="y")
     xs = np.arange(len(sweep_keys))
     bw = 0.34
-    ax_b1.bar(xs - bw / 2, empty_k, width=bw, color=S.BLUE, label="PANDA Karolinska (n=497)")
-    ax_b1.bar(xs + bw / 2, empty_r, width=bw, color=S.RED, label="PANDA Radboud (n=457)")
-    # C16 baseline line at 0%
-    ax_b1.axhline(0, color=S.CHARCOAL, lw=0.6)
+    ax_b1.bar(xs - bw / 2, empty_k, width=bw, color=S.BLUE, label="PANDA Karolinska (n=497)", zorder=2)
+    ax_b1.bar(xs + bw / 2, empty_r, width=bw, color=S.RED, label="PANDA Radboud (n=457)", zorder=2)
+    ax_b1.axhline(0, color=S.CHARCOAL, lw=0.7)
+    ax_b1.axvline(4.5, color=S.MUTED, lw=0.6, ls=":", zorder=1)
     for i, val in enumerate(empty_all):
         if i == 4:
             y_top = max(empty_k[i], empty_r[i])
             ax_b1.text(i, y_top + 1.8, f"{val:.1f}%\n(nat. {nat_pix_pct:.0f}%)", ha="center", va="bottom",
-                       fontsize=6.2, fontweight="bold", color=S.CHARCOAL, linespacing=1.05)
-    # Unified callout for CLAM100_phys (2.1% grid / 8.4% native HT; 9.8x / 5.7x center skew)
+                       fontsize=7.0, fontweight="bold", color=S.CHARCOAL, linespacing=1.05)
     ax_b1.annotate(
         f"2.1% grid (nat. {nat_phys_pct:.1f}%)\n9.8× / {nat_phys_skew:.1f}× center skew",
-        xy=(3 + bw / 2, empty_r[3] + 0.5), xytext=(1.60, 26.5),
-        fontsize=6.3, fontweight="bold", color=S.RED, ha="center", linespacing=1.1,
+        xy=(3 + bw / 2, empty_r[3] + 0.5), xytext=(1.55, 25.5),
+        fontsize=7.0, fontweight="bold", color=S.RED, ha="center", linespacing=1.1,
         arrowprops=dict(arrowstyle="->", color=S.RED, lw=0.8, shrinkA=0, shrinkB=2),
     )
-    ax_b1.set_ylim(0, 62)
+    ax_b1.set_ylim(0, 64)
+    ax_b1.set_yticks([0, 20, 40, 60])
     ax_b1.set_xticks(xs)
     ax_b1.set_xticklabels([])
     ax_b1.set_ylabel("Empty bags (%)")
-    ax_b1.legend(loc="upper left", fontsize=6.5, handlelength=1.2)
-    S.panel_label(ax_b1, "b", "Resection (79.7 mm²) vs. biopsy (8.8 mm²)", x_pt=-14, y_pt=6)
+    ax_b1.legend(loc="upper left", fontsize=7.1, handlelength=1.2)
+    S.panel_label(ax_b1, "b", "Resection (79.7 mm²) vs. biopsy (8.8 mm²)", x_pt=-16, y_pt=9)
 
     # Panel b bottom: Performance delta (PANDA fallback, PANDA no-fallback, C16 resection)
-    ax_b2 = fig.add_axes([0.555, 0.14, 0.43, 0.36])
+    ax_b2 = fig.add_axes([0.56, 0.14, 0.425, 0.36])
+    S.add_grid(ax_b2, axis="y")
     ax_b2.axhline(0, color=S.MUTED, lw=0.65, ls="--", zorder=1)
-    ax_b2.plot(xs, dqwk_fb, color=S.BLUE, marker="o", ms=4.2, lw=1.2, label="PANDA ΔQWK (with fallback)")
+    ax_b2.axvline(4.5, color=S.MUTED, lw=0.6, ls=":", zorder=1)
+    ax_b2.plot(xs, dqwk_fb, color=S.BLUE, marker="o", ms=4.3, lw=1.25, label="PANDA ΔQWK (with fallback)", zorder=3)
     valid_nofb = [i for i, v in enumerate(dqwk_nofb) if not np.isnan(v)]
-    ax_b2.plot(valid_nofb, [dqwk_nofb[i] for i in valid_nofb], color=S.RED, marker="s", ms=4.2,
-               lw=1.2, ls="-", label="PANDA ΔQWK (no fallback)")
-    # Plot C16 resection points at matched indices: 0.50->1 (S32), 1.50->3 (CLAM100), K1->5
+    ax_b2.plot(valid_nofb, [dqwk_nofb[i] for i in valid_nofb], color=S.RED, marker="s", ms=4.3,
+               lw=1.25, ls="-", label="PANDA ΔQWK (forced ISUP-0)", zorder=3)
     c16_x = [1, 3, 5]
     c16_y = [c16_d["S32"], c16_d["CLAM100"], c16_d["K1"]]
-    ax_b2.plot(c16_x, c16_y, color=S.GREEN, marker="D", ms=4.2, lw=1.1, ls=":", label="C16 ΔAUROC (resection)")
+    ax_b2.plot(c16_x, c16_y, color=S.GREEN, marker="D", ms=4.3, lw=1.15, ls=":", label="C16 ΔAUROC (resection)", zorder=3)
 
-    # Key direct value callouts (positioned cleanly without overlap)
-    ax_b2.text(2.82, dqwk_nofb[3] - 4.2, f"{dqwk_nofb[3]:.1f}", ha="right", va="top",
-               fontsize=6.5, color=S.RED, fontweight="bold")
-    ax_b2.text(4 - 0.12, dqwk_nofb[4] + 1.5, f"{dqwk_nofb[4]:.1f}", ha="right", va="bottom",
-               fontsize=6.5, color=S.RED, fontweight="bold")
-    ax_b2.text(5, c16_y[-1] - 3.2, f"{c16_y[-1]:.1f}", ha="center", va="top",
-               fontsize=6.5, color=S.GREEN, fontweight="bold")
+    ax_b2.text(2.85, dqwk_nofb[3] - 4.2, f"{dqwk_nofb[3]:.1f}", ha="right", va="top",
+               fontsize=7.2, color=S.RED, fontweight="bold")
+    ax_b2.text(3.75, dqwk_nofb[4] + 2.2, f"{dqwk_nofb[4]:.1f}", ha="right", va="bottom",
+               fontsize=7.2, color=S.RED, fontweight="bold")
+    ax_b2.text(5, c16_y[-1] - 3.6, f"{c16_y[-1]:.1f}", ha="center", va="top",
+               fontsize=7.2, color=S.GREEN, fontweight="bold")
     ax_b2.text(3, c16_y[1] + 2.2, "+0.03", ha="center", va="bottom",
-               fontsize=6.5, color=S.GREEN, fontweight="bold")
+               fontsize=7.2, color=S.GREEN, fontweight="bold")
 
-    ax_b2.set_ylim(-45, 7)
+    ax_b2.set_ylim(-46, 8)
     ax_b2.set_yticks([0, -10, -20, -30, -40])
     ax_b2.set_xticks(xs)
-    ax_b2.set_xticklabels(sweep_lbls, fontsize=6.6)
+    ax_b2.set_xticklabels(sweep_lbls, fontsize=7.2)
     ax_b2.set_xlabel("Cleanup threshold (mm²) / rule")
     ax_b2.set_ylabel("Δ vs. full (×100)")
-    ax_b2.legend(loc="lower left", fontsize=6.5, handlelength=1.4)
+    ax_b2.legend(loc="lower left", fontsize=7.0, handlelength=1.35)
 
     S.save_figure(fig, "fig2_specimen_contrast")
     print("Saved fig2_specimen_contrast.{pdf,png}")

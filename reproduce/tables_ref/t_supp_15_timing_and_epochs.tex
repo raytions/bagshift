@@ -14,7 +14,7 @@ Post-enc.\ (GPU) & 10-draw random ABMIL ($b{=}512$) & 15.9 & 20.3 & --- & 2.8$\t
 Post-enc.\ (GPU) & Attention top-$k$ selector ($b{=}512$) & 1.21 & 2.39 & --- & Needs full encoded bag \\
 Post-enc.\ (GPU) & Feature k-center ($b{=}128$ / $512$) & 12.3 / 47.3 & 20.6 / 81.2 & --- & 8.3$\times$ slower than full \\
 \midrule
-\multicolumn{6}{l}{\emph{Panel B: Selected checkpoint epochs (Round 6 unified rule: epochs 5--19, max val.\ AUROC $\to$ min val.\ loss)}} \\
+\multicolumn{6}{l}{\emph{Panel B: Selected checkpoint epochs (unified validation-selection rule: ep.\ 5--19, max val.\ AUROC $\to$ min val.\ loss)}} \\
 C16 Arm & \multicolumn{1}{r}{Seed 3407} & \multicolumn{1}{r}{Seed 2027} & \multicolumn{1}{r}{Seed 17} & \multicolumn{1}{r}{Seed 101} & \multicolumn{1}{r}{Seed 911} \\
 \midrule
 UNI2-h full & \multicolumn{1}{r}{19} & \multicolumn{1}{r}{18} & \multicolumn{1}{r}{13} & \multicolumn{1}{r}{17} & \multicolumn{1}{r}{19} \\

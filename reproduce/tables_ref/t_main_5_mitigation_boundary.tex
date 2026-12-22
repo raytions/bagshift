@@ -1,12 +1,12 @@
 \multicolumn{7}{l}{\emph{Panel A: Controlled 128-patch spatial coverage, pre-encoding equal-stratified failure, and post-encoding k-center}} \\
 PANDA untruncated ($n{=}954$) & QWK & $94.13$ & $92.67$ & 74.60 ($\mathbf{-18.08}$) & 92.32 ($-0.36$) & 91.29 ($\mathbf{-1.39}$) \\
-CPTAC untruncated ($435$ pts) & AUROC & $96.81$ & $96.73$ & $94.17$ & --- & 95.23 ($\mathbf{-1.50}$); BAcc $\mathbf{-4.78}$ \\
-CAMELYON16 UNI2-h ($n{=}129$) & AUROC & $99.84$ & $91.02$ & $73.24$ & 83.33 ($\mathbf{-7.69}$) & 99.70 ($\mathbf{+8.68}$) \\
+CPTAC untruncated ($435$ pts) & AUROC & $96.81$ & $96.73$ & 94.17 ($\mathbf{-2.56}$) & --- & 95.23 ($\mathbf{-1.50}$); BAcc $\mathbf{-4.78}$ \\
+CAMELYON16 UNI2-h ($n{=}129$) & AUROC & $99.84$ & $91.02$ & 73.24 ($\mathbf{-17.78}$) & 83.33 ($\mathbf{-7.69}$) & 99.70 ($\mathbf{+8.68}$) \\
 \quad C16 Micro-Sens.\ ($b{=}128$) & Micro-Sens. & $91.11$ & $33.41$ & --- & 11.85 ($\mathbf{-21.56}$) & 94.52 ($\mathbf{+61.11}$) \\
-CAMELYON17 LOCO (Unified R6, $n{=}500$) & AUROC & $95.26$ & $82.31$ & $65.68$ & --- & 95.01 ($\mathbf{+12.70}$) \\
+CAMELYON17 LOCO (Unified val.-sel., $n{=}500$) & AUROC & $95.26$ & $82.31$ & 65.68 ($\mathbf{-16.62}$) & --- & 95.01 ($\mathbf{+12.70}$) \\
 \midrule
-\multicolumn{7}{l}{\emph{Panel B: Policy-matched training negative control \& RTX~3090 per-slide latency (MIL in ms; UNI2-h encoding in s)}} \\
-Policy-matched train (C16 loc.) & AUROC & 96.61 & 78.81 & 54.15 & vs.\ Ref.: $\mathbf{-19.08}$ & Negative control \\
+\multicolumn{7}{l}{\emph{Panel B: Policy-matched training negative control (C16$^\dagger$ exploratory) \& RTX~3090 per-slide latency (MIL in ms; UNI2-h in s)}} \\
+Policy-matched train (C16 loc.)$^\dagger$ & AUROC & 96.61 & 78.81 & 54.15 & Init.\ ($-1.12$) / Unif.\ ($-19.08$) & Exploratory neg.\ ctrl. \\
 Full-bag MIL (ABMIL GPU / H2D) & Latency (ms) & 0.95 / 5.67 & DSMIL: 1.29 & TransMIL: 8.30 & p95 H2D: 14.34 & Zero truncation loss \\
 Post-encoding truncation ($b{=}128/512$) & Latency (ms) & 1-draw: 1.33 & 10-draw: 15.9 & k-ctr 128: 12.3 & k-ctr 512: 47.3 & 8.3$\times$ slower \\
 Pre-encoding UNI2-h ($b{=}512 / 4{,}856$) & Latency (s) & GPU: 3.46 / 31.68 & E2E: 32.2 / 96.8 & 9.1$\times$ / 3.0$\times$ cap & 5,583$\times$ full MIL & Pre-enc.\ bottleneck \\

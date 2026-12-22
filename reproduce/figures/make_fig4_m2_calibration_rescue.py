@@ -1,12 +1,12 @@
-"""Figure 4: Cross-architecture M2 (dyn-512 -> full) collapse, mechanism & zero-leakage calibration rescue.
+"""Figure 4: Cross-architecture M2 (dyn-512 -> full) calibration gap, logit decomposition & calibration.
 
-Panel a: C17 LOCO M2 delta across ABMIL, TransMIL, DSMIL (bag_only & dual_avg_logits):
-         AUROC stays flat/positive (+1.00) while Specificity plunges (-4.76 to -13.60) and ECE doubles.
-Panel b: Full-bag cross-regime logit gap (Dyn512@Full - Full@Full, Delta z) across 3 architectures (top) +
-         DSMIL C17 dyn-512 negative logit vs. log10(N_i) extreme-value correlation (rho=+0.235, p=2.4e-5) (bottom).
-Panel c: Zero-leakage validation-fitted calibration (Raw / TS / L2-Platt / BS-Cal) on C17 M2 (3 archs)
-         and k-center 512 (3 archs): Brier & ECE showing TS worsens ECE while L2-Platt rescues all
-         architectures and beats full-bag DSMIL (Brier 0.0503 vs 0.0633; BAcc 92.88%).
+Panel a: C17 LOCO M2 delta across ABMIL (Unified), TransMIL, DSMIL (bag_only & dual_avg_logits):
+         AUROC stays flat/positive (+1.00) while Specificity drops (-1.8 to -13.6).
+Panel b: Full-bag cross-regime logit gap (Dyn512@Full - Full@Full; top) versus smaller
+         within-model expansion logit shift (Dyn512@Full - Dyn512@512; bottom) across
+         Unified ABMIL, TransMIL, and DSMIL (loaded from closure_derived_stats.json).
+Panel c: Validation-fitted calibration (Raw / TS / L2-Platt / BS-Cal) on C17 M2 (3 archs)
+         and k-center 512 (2 archs): TS worsens ECE while L2-Platt improves drifted regimes.
 """
 from __future__ import annotations
 
@@ -15,7 +15,6 @@ from pathlib import Path
 
 import matplotlib.pyplot as plt
 import numpy as np
-import pandas as pd
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -26,15 +25,11 @@ S.configure()
 
 def main() -> None:
     m2 = S.load_json(S.PA / "m2_calibration/summary.json")
-    mech = S.load_json(S.PA / "m2_calibration/mechanism_diagnostics.json")
     c17_u = S.load_json(S.PA / "revision_t1t2/c17_unified_r6_full_alignment.json")["table4_and_s9_and_fig4b"]
+    logit_dec = S.load_json(S.PA / "revision_truth/closure_derived_stats.json")["c17_logit_decomposition"]
     m2_cross = c17_u["m2_cross_arch_with_joint_holm"]
     cb = m2["calibration_benchmark"]
     cb_c17_abmil = c17_u["c17_abmil_calibration_benchmark"]
-    mech_c17_abmil = c17_u["c17_abmil_mechanism_diagnostics"]
-
-    # Load pre-aggregated C17 DSMIL dyn-512 negative test slide logits (n=318 negative slides)
-    neg_slide = pd.read_csv(S.PA / "m2_calibration/dsmil_c17_neg_slides.csv.gz")
 
     fig = plt.figure(figsize=(S.MEDIMA_DOUBLE, 2.88))
 
@@ -73,52 +68,47 @@ def main() -> None:
     ax_a.legend(loc="lower left", fontsize=7.0, handlelength=1.1, labelspacing=0.16)
     S.panel_label(ax_a, "a", "C17 LOCO M2 (Dyn−Full)", x_pt=-14, y_pt=5)
 
-    # --- Panel b (split top: Neg vs Pos Δz; bottom: DSMIL negative logit vs log10 N) ---
+    # --- Panel b (split top: cross-regime gap Dyn@Full - Full@Full; bottom: within-model expansion Dyn@Full - Dyn@512) ---
     ax_b1 = fig.add_axes([0.415, 0.57, 0.232, 0.32])
     S.add_grid(ax_b1, axis="y")
     a3 = ["abmil", "transmil", "dsmil"]
     a3_lbls = ["ABMIL", "TransMIL", "DSMIL"]
-    neg_dz = [
-        mech_c17_abmil["abmil__cap512_dyn"]["neg_logit"]["delta_mean"] if a == "abmil" else mech["CAMELYON17"][f"{a}__cap512_dyn"]["neg_logit"]["delta_mean"]
-        for a in a3
-    ]
-    pos_dz = [
-        mech_c17_abmil["abmil__cap512_dyn"]["pos_logit"]["delta_mean"] if a == "abmil" else mech["CAMELYON17"][f"{a}__cap512_dyn"]["pos_logit"]["delta_mean"]
-        for a in a3
-    ]
+    neg_dz = [logit_dec[a]["neg"]["cross_regime_full_bag_gap"] for a in a3]
+    pos_dz = [logit_dec[a]["pos"]["cross_regime_full_bag_gap"] for a in a3]
     x3 = np.arange(3)
     w3 = 0.33
     ax_b1.axhline(0, color=S.CHARCOAL, lw=0.65)
     ax_b1.bar(x3 - w3 / 2, neg_dz, width=w3, color=S.RED, label="Neg. Δz", zorder=2)
     ax_b1.bar(x3 + w3 / 2, pos_dz, width=w3, color=S.BLUE, label="Pos. Δz", zorder=2)
     for i in range(3):
-        ax_b1.text(x3[i] - w3 / 2, neg_dz[i] + 0.22, f"+{neg_dz[i]:.1f}", ha="center", va="bottom",
-                   fontsize=7.0, color=S.RED, fontweight="bold")
+        ax_b1.text(x3[i] - w3 / 2, neg_dz[i] + 0.22, f"+{neg_dz[i]:.2f}", ha="center", va="bottom",
+                   fontsize=6.8, color=S.RED, fontweight="bold")
     ax_b1.set_ylim(-2.6, 7.1)
     ax_b1.set_yticks([-2, 0, 2, 4, 6])
     ax_b1.set_xticks(x3)
     ax_b1.set_xticklabels(a3_lbls, fontsize=7.0)
-    ax_b1.set_ylabel("Full-bag Δz (Dyn−Full)")
-    ax_b1.legend(loc="upper left", fontsize=6.8, handlelength=1.0, labelspacing=0.14)
-    S.panel_label(ax_b1, "b", "Cross-regime Δz & log N", x_pt=-14, y_pt=5)
+    ax_b1.set_ylabel("Cross-regime Δz")
+    ax_b1.legend(loc="upper left", fontsize=6.6, handlelength=1.0, labelspacing=0.14)
+    S.panel_label(ax_b1, "b", "Cross-regime vs. expansion Δz", x_pt=-14, y_pt=5)
 
     ax_b2 = fig.add_axes([0.415, 0.17, 0.232, 0.30])
-    S.add_grid(ax_b2, axis="both")
-    logn = np.log10(neg_slide["reference_count"].to_numpy())
-    zval = neg_slide["logit"].to_numpy()
-    ax_b2.scatter(logn, zval, s=5.5, color=S.PURPLE, alpha=0.45, lw=0, rasterized=True, zorder=2)
-    coef = np.polyfit(logn, zval, 1)
-    xs_line = np.linspace(logn.min(), logn.max(), 50)
-    ax_b2.plot(xs_line, np.polyval(coef, xs_line), color=S.CHARCOAL, lw=1.25, zorder=3)
-    ax_b2.axhline(0, color=S.RED, ls="--", lw=0.75, zorder=2)
-    dsmil_rho = mech["CAMELYON17"]["dsmil__cap512_dyn"]["logit_vs_log_ratio_neg"]["spearman_rho"]
-    ax_b2.text(0.97, 0.04, f"DSMIL neg. ($n=318$)\n$\\rho=+{dsmil_rho:.3f},\\ p=2.4\\times 10^{{-5}}$",
-               transform=ax_b2.transAxes, ha="right", va="bottom", fontsize=6.7, color=S.CHARCOAL,
-               bbox=dict(boxstyle="round,pad=0.16", fc="white", ec="none", alpha=0.88), zorder=4)
-    ax_b2.set_xlabel(r"$\log_{10} N$")
-    ax_b2.set_ylabel("DSMIL neg. z")
-    ax_b2.set_ylim(-9.5, 4.8)
-    ax_b2.set_yticks([-8, -4, 0, 4])
+    S.add_grid(ax_b2, axis="y")
+    neg_exp = [logit_dec[a]["neg"]["within_model_dyn_expansion_drift"] for a in a3]
+    pos_exp = [logit_dec[a]["pos"]["within_model_dyn_expansion_drift"] for a in a3]
+    ax_b2.axhline(0, color=S.CHARCOAL, lw=0.65)
+    ax_b2.bar(x3 - w3 / 2, neg_exp, width=w3, color=S.RED, zorder=2)
+    ax_b2.bar(x3 + w3 / 2, pos_exp, width=w3, color=S.BLUE, zorder=2)
+    for i in range(3):
+        ax_b2.text(x3[i] - w3 / 2 - 0.05, neg_exp[i] + 0.14, f"+{neg_exp[i]:.2f}", ha="center", va="bottom",
+                   fontsize=6.5, color=S.RED, fontweight="bold")
+        ax_b2.text(x3[i] + w3 / 2 + 0.03, pos_exp[i] + 0.14, f"+{pos_exp[i]:.2f}", ha="center", va="bottom",
+                   fontsize=6.5, color=S.BLUE)
+    ax_b2.set_ylim(-0.35, 3.45)
+    ax_b2.set_yticks([0, 1, 2, 3])
+    ax_b2.set_xticks(x3)
+    ax_b2.set_xticklabels(a3_lbls, fontsize=7.0)
+    ax_b2.set_xlabel("Dyn@Full − Dyn@512 (within-model)")
+    ax_b2.set_ylabel("Expansion Δz")
 
     # --- Panel c: Zero-leakage calibration rescue (ALL data points 100% unobstructed!) ---
     ax_c = fig.add_axes([0.728, 0.17, 0.262, 0.72])
@@ -180,7 +170,7 @@ def main() -> None:
     S.despine_forest(ax_c)
     ax_c.legend(loc="lower right", fontsize=6.8, ncol=2, handletextpad=0.2, columnspacing=0.5,
                 bbox_to_anchor=(1.02, -0.02))
-    S.panel_label(ax_c, "c", "Zero-leakage calibration", x_pt=-14, y_pt=5)
+    S.panel_label(ax_c, "c", "Validation-fitted calibration", x_pt=-14, y_pt=5)
 
     S.save_figure(fig, "fig4_m2_calibration_rescue")
     print("Saved fig4_m2_calibration_rescue.{pdf,png}")

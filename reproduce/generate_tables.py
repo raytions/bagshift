@@ -281,10 +281,10 @@ def gen_main_2_specimen_audit() -> Path:
             + r" \\"
         )
 
-    # A025 (CLAM tcga.csv a_t=16 @40x preset): 0/954 empty, Delta QWK = 0.00
+    # A025 (physical >0.25 mm^2, >=16p; matches CLAM tcga.csv a_t=16 at 40x, NOT 20x)
     lines.append(
         panda_row(
-            r"\texttt{A025} (\texttt{tcga.csv}, $>$0.25\,mm$^2$)",
+            r"\texttt{A025} (phys.\ $>$0.25\,mm$^2$, $\ge$16p)",
             "A025",
             "---",
             "---",
@@ -300,6 +300,16 @@ def gen_main_2_specimen_audit() -> Path:
             "A050",
             f"{p0_kept['S32']:.1f}",
             fmt_delta(c16_s32),
+            include_nofb=True,
+        )
+    )
+    # A100 (unmodified 20x CLAM tcga.csv a_t=16 -> 0.97-1.05 mm^2 on PANDA)
+    lines.append(
+        panda_row(
+            r"\texttt{A100} (20$\times$ \texttt{tcga.csv}, $>$1.00\,mm$^2$)",
+            "A100",
+            "---",
+            "---",
             include_nofb=True,
         )
     )
@@ -431,14 +441,18 @@ def gen_main_3_frontend_caps() -> Path:
     lines.append(r"\midrule")
     lines.append(r"\multicolumn{11}{l}{\emph{Front-end tissue cleanup ($\Delta$ vs.\ full bag)}} \\")
 
+    def _unadj(val: float) -> str:
+        """Format a signed delta not tested in a Holm family, marked with section symbol."""
+        return fmt_delta(val) + r"$^\S$"
+
     nc = native["native_CLAM100 - full"]
     lines.append(
         " & ".join([
             r"Native CLAM ($a_t{=}100$, raw WSI)",
-            fmt_delta(nc["auroc"]["estimate"]),
-            fmt_delta(nc["bacc"]["estimate"]),
-            fmt_delta(nc["sens"]["estimate"]),
-            fmt_delta(nc["small_sens"]["estimate"]),
+            _unadj(nc["auroc"]["estimate"]),
+            _unadj(nc["bacc"]["estimate"]),
+            _unadj(nc["sens"]["estimate"]),
+            _unadj(nc["small_sens"]["estimate"]),
             "---", "---", "---", "---", "---", "---",
         ])
         + r" \\"
@@ -447,9 +461,9 @@ def gen_main_3_frontend_caps() -> Path:
     lines.append(
         " & ".join([
             r"Grid CLAM100 (keep $>$1.50\,mm$^2$)",
-            fmt_delta(g16["auroc"]["estimate"]), fmt_delta(g16["bacc"]["estimate"]),
-            fmt_delta(g16["sens"]["estimate"]), fmt_delta(g16["small_sens"]["estimate"]),
-            fmt_delta(gv2["auroc"]["estimate"]), fmt_delta(gv2["small_sens"]["estimate"]),
+            _unadj(g16["auroc"]["estimate"]), _unadj(g16["bacc"]["estimate"]),
+            _unadj(g16["sens"]["estimate"]), _unadj(g16["small_sens"]["estimate"]),
+            _unadj(gv2["auroc"]["estimate"]), _unadj(gv2["small_sens"]["estimate"]),
             *_c17_d4("grid_CLAM100"),
         ])
         + r" \\"
@@ -459,8 +473,8 @@ def gen_main_3_frontend_caps() -> Path:
         " & ".join([
             r"Keep largest (\texttt{K1}; manual)",
             fmt_delta(k16["auroc"]["estimate"], p_holm=core["c16_K1"]["holm"]),
-            fmt_delta(k16["bacc"]["estimate"]), fmt_delta(k16["sens"]["estimate"]), fmt_delta(k16["small_sens"]["estimate"]),
-            fmt_delta(kv2["auroc"]["estimate"]), fmt_delta(kv2["small_sens"]["estimate"]),
+            _unadj(k16["bacc"]["estimate"]), _unadj(k16["sens"]["estimate"]), _unadj(k16["small_sens"]["estimate"]),
+            _unadj(kv2["auroc"]["estimate"]), _unadj(kv2["small_sens"]["estimate"]),
             *_c17_d4("K1"),
         ])
         + r" \\"
@@ -473,9 +487,9 @@ def gen_main_3_frontend_caps() -> Path:
     lines.append(
         " & ".join([
             r"Patho-Bench matched 2,048 (default)",
-            fmt_delta(p16["auroc"]["estimate"]), fmt_delta(p16["bacc"]["estimate"]),
-            fmt_delta(p16["sens"]["estimate"]), fmt_delta(p16["small_sens"]["estimate"]),
-            fmt_delta(pv2["auroc"]["estimate"]), fmt_delta(pv2["small_sens"]["estimate"]),
+            _unadj(p16["auroc"]["estimate"]), _unadj(p16["bacc"]["estimate"]),
+            _unadj(p16["sens"]["estimate"]), _unadj(p16["small_sens"]["estimate"]),
+            _unadj(pv2["auroc"]["estimate"]), _unadj(pv2["small_sens"]["estimate"]),
             *_c17_d4("pathobench_2048_matched"),
         ])
         + r" \\"
@@ -487,8 +501,8 @@ def gen_main_3_frontend_caps() -> Path:
         " & ".join([
             r"M1 cap-512 (1 draw, $\tau{=}0.5$)",
             fmt_delta(m16["auroc"]["estimate"], p_holm=core["c16_cap512"]["holm"]),
-            fmt_delta(m16["bacc"]["estimate"]), fmt_delta(m16["sens"]["estimate"]), fmt_delta(m16["small_sens"]["estimate"]),
-            fmt_delta(mv2["d_auroc_vs_full"]["estimate"]), fmt_delta(mv2["d_small_sens_vs_full"]["estimate"]),
+            _unadj(m16["bacc"]["estimate"]), _unadj(m16["sens"]["estimate"]), _unadj(m16["small_sens"]["estimate"]),
+            _unadj(mv2["d_auroc_vs_full"]["estimate"]), _unadj(mv2["d_small_sens_vs_full"]["estimate"]),
             *_c17_d4("m1_cap512_1draw"),
         ])
         + r" \\"
@@ -497,9 +511,9 @@ def gen_main_3_frontend_caps() -> Path:
     lines.append(
         " & ".join([
             r"M1 cap-512 (10-draw Mean, $\tau{=}0.5$)",
-            fmt_delta(d16["d_auroc"]["estimate"]), fmt_delta(d16["d_bacc"]["estimate"]),
-            fmt_delta(d16["d_sens"]["estimate"]), fmt_delta(d16["d_small_sens"]["estimate"]),
-            fmt_delta(dv2["d_auroc"]["estimate"]), fmt_delta(dv2["d_small_sens"]["estimate"]),
+            _unadj(d16["d_auroc"]["estimate"]), _unadj(d16["d_bacc"]["estimate"]),
+            _unadj(d16["d_sens"]["estimate"]), _unadj(d16["d_small_sens"]["estimate"]),
+            _unadj(dv2["d_auroc"]["estimate"]), _unadj(dv2["d_small_sens"]["estimate"]),
             *_c17_d4("m1_cap512_10draw_mean"),
         ])
         + r" \\"
@@ -529,15 +543,15 @@ def gen_main_3_frontend_caps() -> Path:
         " & ".join([
             r"\quad + val.\ Spec$\ge$95\% threshold$^\ddagger$",
             "---",
-            fmt_delta(r16["d_bacc_vs_full"]["estimate"]),
-            fmt_delta(r16["d_sens_vs_full"]["estimate"]),
-            fmt_delta(r16["d_small_sens_vs_full"]["estimate"]),
+            _unadj(r16["d_bacc_vs_full"]["estimate"]),
+            _unadj(r16["d_sens_vs_full"]["estimate"]),
+            _unadj(r16["d_small_sens_vs_full"]["estimate"]),
             "---",
-            fmt_delta(rv2["d_small_sens_vs_full"]["estimate"]) if rv2 else "---",
+            _unadj(rv2["d_small_sens_vs_full"]["estimate"]) if rv2 else "---",
             "---",
-            fmt_delta(r17["bacc"]["estimate"]),
-            fmt_delta(r17["sens"]["estimate"]),
-            fmt_delta(r17["small_sens"]["estimate"]),
+            _unadj(r17["bacc"]["estimate"]),
+            _unadj(r17["sens"]["estimate"]),
+            _unadj(r17["small_sens"]["estimate"]),
         ])
         + r" \\"
     )
@@ -545,9 +559,9 @@ def gen_main_3_frontend_caps() -> Path:
     lines.append(
         " & ".join([
             r"M1 cap-512 (10-draw Max, $\tau{=}0.5$)",
-            fmt_delta(x16["d_auroc"]["estimate"]), fmt_delta(x16["d_bacc"]["estimate"]),
-            fmt_delta(x16["d_sens"]["estimate"]), fmt_delta(x16["d_small_sens"]["estimate"]),
-            fmt_delta(xv2["d_auroc"]["estimate"]), fmt_delta(xv2["d_small_sens"]["estimate"]),
+            _unadj(x16["d_auroc"]["estimate"]), _unadj(x16["d_bacc"]["estimate"]),
+            _unadj(x16["d_sens"]["estimate"]), _unadj(x16["d_small_sens"]["estimate"]),
+            _unadj(xv2["d_auroc"]["estimate"]), _unadj(xv2["d_small_sens"]["estimate"]),
             *_c17_d4("m1_cap512_10draw_max"),
         ])
         + r" \\"
@@ -556,9 +570,9 @@ def gen_main_3_frontend_caps() -> Path:
     lines.append(
         " & ".join([
             r"M1 cap-512 (10-draw Noisy-OR, $\tau{=}0.5$)",
-            fmt_delta(o16["d_auroc"]["estimate"]), fmt_delta(o16["d_bacc"]["estimate"]),
-            fmt_delta(o16["d_sens"]["estimate"]), fmt_delta(o16["d_small_sens"]["estimate"]),
-            fmt_delta(ov2["d_auroc"]["estimate"]), fmt_delta(ov2["d_small_sens"]["estimate"]),
+            _unadj(o16["d_auroc"]["estimate"]), _unadj(o16["d_bacc"]["estimate"]),
+            _unadj(o16["d_sens"]["estimate"]), _unadj(o16["d_small_sens"]["estimate"]),
+            _unadj(ov2["d_auroc"]["estimate"]), _unadj(ov2["d_small_sens"]["estimate"]),
             *_c17_d4("m1_cap512_10draw_noisy_or"),
         ])
         + r" \\"
@@ -568,25 +582,25 @@ def gen_main_3_frontend_caps() -> Path:
     lines.append(
         " & ".join([
             r"M1 cap-512 (feature k-center, 1 draw)",
-            fmt_delta(kc16["d_auroc_vs_full"]["estimate"]), fmt_delta(kc16["d_bacc_vs_full"]["estimate"]),
-            fmt_delta(kc16["d_sens_vs_full"]["estimate"]), fmt_delta(kc16["d_small_sens_vs_full"]["estimate"]),
-            fmt_delta(kcv2["d_auroc_vs_full"]["estimate"]), fmt_delta(kcv2["d_small_sens_vs_full"]["estimate"]),
+            _unadj(kc16["d_auroc_vs_full"]["estimate"]), _unadj(kc16["d_bacc_vs_full"]["estimate"]),
+            _unadj(kc16["d_sens_vs_full"]["estimate"]), _unadj(kc16["d_small_sens_vs_full"]["estimate"]),
+            _unadj(kcv2["d_auroc_vs_full"]["estimate"]), _unadj(kcv2["d_small_sens_vs_full"]["estimate"]),
             *_c17_d4("m1_cap512_kcenter"),
         ])
         + r" \\"
     )
 
     lines.append(r"\midrule")
-    lines.append(r"\multicolumn{11}{l}{\emph{Training-cap mismatch (M2: Slideflow/STAMP dynamic 512 training, deployed on full bags)}} \\")
+    lines.append(r"\multicolumn{11}{l}{\emph{Dynamic training cap (M2: Slideflow/STAMP dynamic 512 training, deployed on full bags)}} \\")
     m2_c17 = t3_c17["m2_dyn512_to_full_fixed05"]
     # C16 M2 cells explicitly unbolded (exploratory post-hoc validation-selection rule; marked with dagger)
     lines.append(
         " & ".join([
             r"M2 dyn-512 $\to$ full ($\tau{=}0.5$, ABMIL; C16$^\dagger$)",
-            fmt_delta(m2_c16["auroc"]["estimate"]),
-            fmt_delta(m2_c16["bacc"]["estimate"]),
-            fmt_delta(m2_c16["sens"]["estimate"]),
-            fmt_delta(m2_c16["small_sens"]["estimate"]),
+            _unadj(m2_c16["auroc"]["estimate"]),
+            _unadj(m2_c16["bacc"]["estimate"]),
+            _unadj(m2_c16["sens"]["estimate"]),
+            _unadj(m2_c16["small_sens"]["estimate"]),
             "---", "---",
             fmt_delta(m2_c17["auroc"]["estimate"], p_holm=m2_c17["auroc"].get("holm")),
             fmt_delta(m2_c17["bacc"]["estimate"], p_holm=m2_c17["bacc"].get("holm")),
@@ -601,16 +615,16 @@ def gen_main_3_frontend_caps() -> Path:
         " & ".join([
             r"\quad + full-val Spec$\ge$95\% threshold$^\ddagger$",
             "---",
-            fmt_delta(rc16["bacc"]["estimate"]), fmt_delta(rc16["sens"]["estimate"]), fmt_delta(rc16["small_sens"]["estimate"]),
+            _unadj(rc16["bacc"]["estimate"]), _unadj(rc16["sens"]["estimate"]), _unadj(rc16["small_sens"]["estimate"]),
             "---", "---",
             "---",
-            fmt_delta(rc17["bacc"]["estimate"]), fmt_delta(rc17["sens"]["estimate"]), fmt_delta(rc17["small_sens"]["estimate"]),
+            _unadj(rc17["bacc"]["estimate"]), _unadj(rc17["sens"]["estimate"]), _unadj(rc17["small_sens"]["estimate"]),
         ])
         + r" \\"
     )
     _write_note(
         "t_main_3_frontend_caps",
-        r"$^\dagger$Exploratory on C16 (post-hoc unified validation-selection rule; Table~S16; unbolded). $^\ddagger$Both \texttt{+ val.\ Spec$\ge$95\% threshold} rows report $\Delta$ vs.\ \texttt{Full @ val.\ Spec$\ge$95\%}; realized test Spec.\ for 10-draw Mean is $99.75\%$ on C16 ($\Delta{=}-0.25$) and $91.73\%$ on C17 ($\Delta{=}-2.27$ [$-3.92$, $-0.59$] vs.\ full $93.99\%$). Equal-specificity Mean vs.\ Max appears in Table~S12C.",
+        r"$^\S$Cell not included in a Holm-adjusted family (unbolded does not imply non-significance; Table~S18). $^\dagger$Exploratory on C16 (post-hoc unified validation-selection rule; Table~S16; unbolded). $^\ddagger$Both \texttt{+ val.\ Spec$\ge$95\% threshold} rows report $\Delta$ vs.\ \texttt{Full @ val.\ Spec$\ge$95\%}; realized test Spec.\ for 10-draw Mean is $99.75\%$ on C16 ($\Delta{=}-0.25$) and $91.73\%$ on C17 ($\Delta{=}-2.27$ [$-3.92$, $-0.59$] vs.\ full $93.99\%$). Exploratory equal-specificity Mean vs.\ Max appears in Table~S12C.",
     )
     return _write("t_main_3_frontend_caps.tex", lines)
 
@@ -806,7 +820,7 @@ def gen_main_4_m2_calibration() -> Path:
         )
     _write_note(
         "t_main_4_m2_calibration",
-        r"Note: Panel~A DiD arises because full-bag models gain calibration upon expansion (\texttt{Full@Full}$-$\texttt{Full@512} ECE $-0.0303$ to $-0.0431$), whereas dynamic-512 models stay poorly calibrated (\texttt{Dyn512@Full}$-$\texttt{Dyn512@512} ECE $+0.0056/-0.0059/+0.0111$, all NS; Table~S8B). Panel~B covers the 7 target-shift settings (Brier/NLL/BAcc improve 7/7, ECE 6/7); on low-drift in-domain C16 M2 (Table~S9A), fixed $\lambda{=}10^{-2}$ L2-Platt worsens NLL across 3/3 architectures ($0.1413\to 0.1662$, $0.1213\to 0.1504$, $0.0911\to 0.1314$). Per-center C17 M2 FPR appears in Table~S19.",
+        r"Note: Panel~A DiD arises because full-bag models gain calibration upon expansion (\texttt{Full@Full}$-$\texttt{Full@512} ECE $-0.0303$ to $-0.0431$), whereas dynamic-512 models stay poorly calibrated (\texttt{Dyn512@Full}$-$\texttt{Dyn512@512} ECE $+0.0056/-0.0059/+0.0111$, all NS; Table~S8B). Panel~B shows the 7 shifted settings improved by L2-Platt (7/7 Brier/NLL/BAcc, 6/7 ECE); across all 10 shifted settings including low-drift in-domain C16 M2 (Table~S9A), L2-Platt ($\lambda{=}10^{-2}$) improves NLL and Brier in 7/10 (worsening C16 M2 NLL across 3/3 architectures: $0.1413\to 0.1662$, $0.1213\to 0.1504$, $0.0911\to 0.1314$). Per-center C17 M2 FPR appears in Table~S19.",
     )
     return _write("t_main_4_m2_calibration.tex", lines)
 
@@ -1058,9 +1072,9 @@ def gen_supp_03_panda_biopsy_full() -> Path:
     rule_order = [
         ("S8", r"\texttt{S8} ($<$8p)"),
         ("S32", r"\texttt{S32} ($<$32p)"),
-        ("A025", r"\texttt{A025} ($>$0.25\,mm$^2$)"),
+        ("A025", r"\texttt{A025} (phys.\ $>$0.25\,mm$^2$)"),
         ("A050", r"\texttt{A050} ($>$0.50\,mm$^2$)"),
-        ("A100", r"\texttt{A100} ($>$1.00\,mm$^2$)"),
+        ("A100", r"\texttt{A100} (20$\times$ \texttt{tcga.csv}, $>$1.00\,mm$^2$)"),
         ("CLAM100_phys", r"\texttt{CLAM100\_phys} ($>$1.50\,mm$^2$, $\ge$92p)"),
         ("CLAM100_phys_r48", r"\texttt{CLAM100\_phys\_r48} ($\ge$100p)"),
         ("A200", r"\texttt{A200} ($>$2.00\,mm$^2$)"),
@@ -1101,7 +1115,7 @@ def gen_supp_03_panda_biopsy_full() -> Path:
     for rid, lbl in (
         ("A050", r"\texttt{A050} ($>$0.50\,mm$^2$)"),
         ("S32", r"\texttt{S32} ($<$32p)"),
-        ("A100", r"\texttt{A100} ($>$1.00\,mm$^2$)"),
+        ("A100", r"\texttt{A100} (20$\times$ \texttt{tcga.csv}, $>$1.00\,mm$^2$)"),
         ("CLAM100_phys", r"\texttt{CLAM100\_phys} ($\ge$92p)"),
         ("CLAM100_phys_r48", r"\texttt{CLAM100\_phys\_r48} ($\ge$100p)"),
         ("A200", r"\texttt{A200} ($>$2.00\,mm$^2$)"),
@@ -1639,6 +1653,14 @@ def gen_supp_08_c17_unified_ckpt() -> Path:
     old_c = d["legacy"]["cells"]
     new_c = d["unified_r6"]["cells"]
     diff_auc = _contrast_map(d["direct_new_minus_old"]["auroc"])
+    diff_bacc = _contrast_map(d["direct_new_minus_old"]["bacc"])
+    diff_spec = _contrast_map(d["direct_new_minus_old"]["spec"])
+    diff_sens = _contrast_map(d["direct_new_minus_old"]["sens"])
+
+    def _delta_p(entry: dict[str, Any]) -> str:
+        ds = fmt_delta(entry["delta"], p_holm=entry["p_holm"])
+        ps = fmt_p(entry["p_holm"])
+        return rf"\begin{{tabular}}[c]{{@{{}}r@{{}}}}{ds}\\[-1.5pt]{{\fontsize{{5.6}}{{6.2}}\selectfont $p_{{\mathrm{{H}}}}$ {ps}}}\end{{tabular}}"
 
     order = [
         ("ref_full", "Full bag (ref.)"),
@@ -1654,23 +1676,24 @@ def gen_supp_08_c17_unified_ckpt() -> Path:
         ("dyn512_infer_512", r"M2 dyn-512 $\to$ 512"),
     ]
     lines = [
-        r"\multicolumn{9}{l}{\emph{Panel A: 50 unified validation-selection C17 ABMIL checkpoints vs.\ initial rule (ep.\ 0--19) across 11 conditions}} \\",
-        r"Condition & Init.\ AUROC & Unif.\ AUROC & $\Delta$AUROC & $p_{\mathrm{Holm}}$ & Init.\ Sens. & Unif.\ Sens. & Init.\ ECE & Unif.\ ECE \\",
+        r"\multicolumn{9}{l}{\emph{Panel A: 50 unified validation-selection C17 ABMIL checkpoints vs.\ initial rule (ep.\ 0--19) across 11 conditions (bold: $p_{\mathrm{H}}<0.05$)}} \\",
+        r"Condition & Init./Unif.\ AUROC & $\Delta$AUROC ($p_{\mathrm{H}}$) & Init./Unif.\ BAcc & $\Delta$BAcc ($p_{\mathrm{H}}$) & Init./Unif.\ Spec. & $\Delta$Spec.\ ($p_{\mathrm{H}}$) & $\Delta$Sens. & Unif.\ ECE \\",
         r"\midrule",
     ]
     for k, lbl in order:
         oc, nc = old_c[k], new_c[k]
-        da = diff_auc[f"new_minus_old|{k}"]
+        ck = f"new_minus_old|{k}"
+        da, db, dsp, dsn = diff_auc[ck], diff_bacc[ck], diff_spec[ck], diff_sens[ck]
         lines.append(
             " & ".join([
                 lbl,
-                fmt_est(oc["auroc"]["estimate"]),
-                fmt_est(nc["auroc"]["estimate"]),
-                fmt_delta(da["delta"], p_holm=da["p_holm"]),
-                fmt_p(da["p_holm"]),
-                fmt_est(oc["sens"]["estimate"]),
-                fmt_est(nc["sens"]["estimate"]),
-                fmt_prob(oc["ece"]),
+                f"${oc['auroc']['estimate']:.2f}$ / ${nc['auroc']['estimate']:.2f}$",
+                _delta_p(da),
+                f"${oc['bacc']['estimate']:.2f}$ / ${nc['bacc']['estimate']:.2f}$",
+                _delta_p(db),
+                f"${oc['spec']['estimate']:.2f}$ / ${nc['spec']['estimate']:.2f}$",
+                _delta_p(dsp),
+                fmt_delta(dsn["delta"], p_holm=dsn["p_holm"]),
                 fmt_prob(nc["ece"]),
             ])
             + r" \\"
@@ -1792,7 +1815,7 @@ def gen_supp_08_c17_unified_ckpt() -> Path:
         )
     _write_note(
         "t_supp_08_c17_unified_ckpt",
-        r"Note: Overall \texttt{Sens.}\ DiD is included in the 3-architecture Holm family (1-layer $p_{\mathrm{H}}{=}0.0072/0.0042/0.0254$; 2-layer $p_{\mathrm{H}}{=}0.0318/0.2855/0.2855$). NLL DiD is 2-layer Holm-significant across 3/3 architectures ($+0.0541/+0.2338/+0.3642$, all $p_{\mathrm{H,2L}}\le 0.011$). Within-model expansion confirms that dynamic-512 ECE does not worsen significantly from 512 to full ($+0.0056/-0.0059/+0.0111$, all 2L CIs include $0$) while Brier improves ($-0.0295/-0.0164/-0.0127$); positive ECE DiD arises because full-bag training gains substantial calibration upon expansion ($-0.0303/-0.0431/-0.0345$).",
+        r"Note: In Panel~A, switching from initial (ep.\ 0--19) to unified (ep.\ 5--19) C17 ABMIL checkpoints yields 0/11 Holm-significant differences in AUROC or Sens., whereas fixed-threshold Spec.\ (10/11 Holm-significant, e.g., Full $-2.17$, Noisy-OR $-10.76$) and BAcc (6/11 Holm-significant) shift materially. In Panel~B, overall \texttt{Sens.}\ DiD is included in the 3-architecture Holm family (1-layer $p_{\mathrm{H}}{=}0.0072/0.0042/0.0254$; 2-layer $p_{\mathrm{H}}{=}0.0318/0.2855/0.2855$); NLL DiD is 2-layer Holm-significant across 3/3 architectures ($+0.0541/+0.2338/+0.3642$, all $p_{\mathrm{H,2L}}\le 0.011$). Within-model expansion confirms dynamic-512 ECE does not worsen significantly from 512 to full ($+0.0056/-0.0059/+0.0111$, all 2L CIs include $0$), while Brier improves significantly on ABMIL ($-0.0295$ [$-0.0398, -0.0201$]) with non-significant point reductions on TransMIL ($-0.0164$ [$-0.0356, +0.0026$]) and DSMIL ($-0.0127$ [$-0.0335, +0.0080$]); positive ECE DiD arises because full-bag training gains calibration upon expansion ($-0.0303/-0.0431/-0.0345$).",
     )
     return _write("t_supp_08_c17_unified_ckpt.tex", lines)
 
@@ -1991,7 +2014,7 @@ def gen_supp_09_m2_calib_full() -> Path:
     tm_spec_ph2 = jh95["spec"]["transmil"]["p_holm_2layer"]
     _write_note(
         "t_supp_09_m2_calib_full",
-        rf"Panel~C column~8 reports $p_{{\mathrm{{H,1L}}}} / p_{{\mathrm{{H,2L}}}}$ for $\Delta$BAcc on $\tau{{=}}0.5$ rows and for $\Delta$Sens.\ (prefixed ``Sens:'') on \texttt{{val Spec$\ge$95\%}} rows (TransMIL \texttt{{val Spec$\ge$95\%}} bolded $\Delta$Spec $= +5.42$ has $p_{{\mathrm{{H,2L}}}}{{=}}{tm_spec_ph2:.3f}$). DSMIL BAcc TOST ($\alpha{{=}}0.05$, 90\% CI): 1-layer [${fmt_signed(t1['ci_90'][0])}$, ${fmt_signed(t1['ci_90'][1])}$] $\Rightarrow$ min.\ claimable equiv.\ $\pm {t1['min_claimable_equiv_bound_pp']:.2f}$\,pp; 2-layer [${fmt_signed(t2['ci_90'][0])}$, ${fmt_signed(t2['ci_90'][1])}$] $\Rightarrow$ min.\ claimable equiv.\ $\pm {t2['min_claimable_equiv_bound_pp']:.2f}$\,pp.",
+        rf"Panel~A AUROC is evaluated directly on logits (preserving exact monotonic invariance under TS and Platt; on C16 M2, unregularized TS hits the upper search bound $a{{=}}10.0$ in 5/5 TransMIL, 5/5 DSMIL, and 3/5 ABMIL seeds, causing NLL spikes). For C17 Full+L2-Platt controls, equal-mass 10-bin ECE likewise rises on TransMIL ($0.0571\to 0.0786$, $+0.0215$) and DSMIL ($0.0677\to 0.0834$, $+0.0157$; ABMIL $0.0866\to 0.0859$). Panel~C column~8 reports $p_{{\mathrm{{H,1L}}}} / p_{{\mathrm{{H,2L}}}}$ for $\Delta$BAcc on $\tau{{=}}0.5$ rows and for $\Delta$Sens.\ (prefixed ``Sens:'') on \texttt{{val Spec$\ge$95\%}} rows (TransMIL \texttt{{val Spec$\ge$95\%}} bolded $\Delta$Spec $= +5.42$ has $p_{{\mathrm{{H,2L}}}}{{=}}{tm_spec_ph2:.3f}$; all 3/3 small-lesion $\Delta$Small contrasts are non-significant after 2-layer Holm, $p_{{\mathrm{{H,2L}}}}{{=}}0.060$--$0.106$). DSMIL BAcc TOST ($\alpha{{=}}0.05$, 90\% CI): 1-layer [${fmt_signed(t1['ci_90'][0])}$, ${fmt_signed(t1['ci_90'][1])}$] $\Rightarrow$ min.\ claimable equiv.\ $\pm {t1['min_claimable_equiv_bound_pp']:.2f}$\,pp; 2-layer [${fmt_signed(t2['ci_90'][0])}$, ${fmt_signed(t2['ci_90'][1])}$] $\Rightarrow$ min.\ claimable equiv.\ $\pm {t2['min_claimable_equiv_bound_pp']:.2f}$\,pp.",
     )
     return _write("t_supp_09_m2_calib_full.tex", lines)
 
@@ -2231,17 +2254,17 @@ def gen_supp_12_pathobench_multidraw_recal() -> Path:
                 ])
                 + r" \\"
             )
-    # Panel C: Equal-specificity 10-draw Mean vs Max (zero-leakage val Spec>=95% & matched test Spec>=95%)
+    # Panel C: Exploratory equal-specificity 10-draw Mean vs Max (val Spec>=95% & matched test Spec>=95%)
     closure = load_json(CLOSURE_TRUTH)["mean_vs_max_equal_spec"]
     lines.extend([
         r"\midrule\addlinespace[4pt]",
-        r"\multicolumn{10}{l}{\emph{Panel C: Equal-specificity 10-draw Mean vs.\ Max at cap-512 (zero-leakage val.\ Spec$\ge$95\% \& matched test Spec$\ge$95\%)}} \\",
+        r"\multicolumn{10}{l}{\emph{Panel C (Exploratory): Equal-specificity 10-draw Mean vs.\ Max at cap-512 (val.\ Spec$\ge$95\% \& matched test Spec$\ge$95\%)}} \\",
         r"Cohort / Arch. & Operating rule & Mean BAcc & Max BAcc & $\Delta$BAcc [95\% CI] & Mean Sens. & Max Sens. & Mean Spec. & Max Spec. & $\Delta$Small (Max$-$Mean) \\",
         r"\midrule",
     ])
     for ck, clbl in (
         ("CAMELYON16_UNI2_ABMIL", "C16 UNI2-h ABMIL"),
-        ("CAMELYON17_LOCO_ABMIL", r"C17 ABMIL$^\dagger$"),
+        ("CAMELYON17_LOCO_ABMIL", "C17 ABMIL (Unif.)"),
         ("CAMELYON17_LOCO_TRANSMIL", "C17 TransMIL"),
         ("CAMELYON17_LOCO_DSMIL", "C17 DSMIL"),
     ):
@@ -2267,7 +2290,7 @@ def gen_supp_12_pathobench_multidraw_recal() -> Path:
             )
     _write_note(
         "t_supp_12_pathobench_multidraw_recal",
-        r"$^\dagger$C17 ABMIL Panel~C uses the saved 10-draw validation/test prediction log (initial ep.\ 0--19 checkpoints; unified-vs-initial invariance verified in Table~S8A); C16 ABMIL, C17 TransMIL, and C17 DSMIL use unified ep.\ 5--19 checkpoints.",
+        r"Panel~C is a post-hoc exploratory comparison across unified ep.\ 5--19 checkpoints for all four rows (C16 ABMIL and C17 ABMIL/TransMIL/DSMIL; C17 ABMIL 10-draw Mean val.\ Spec$\ge$95\% realized test Spec.\ $=91.73\%$ matches Table~3). Matched test Spec$\ge$95\% sets the exact per-center order-statistic threshold guaranteeing Spec$\ge$95\% identically for Mean and Max ($95.00\%$ on C16; $95.59\%$ 5-center mean on C17).",
     )
     return _write("t_supp_12_pathobench_multidraw_recal.tex", lines)
 
@@ -2635,18 +2658,33 @@ def gen_supp_16_c16_harmonization() -> Path:
         d = r["delta_r6_minus_legacy"]
         is_flip = "M2 dyn-512" in r["condition"] or "Policy-matched" in r["condition"]
         is_10draw = "10-draw Mean" in r["condition"]
+        is_pb_uni2 = "Patho-Bench matched 2,048 (UNI2-h)" in r["condition"]
         status = (
             "Flipped (early-ep underfit)"
             if is_flip
-            else ("Stable (AUROC; see Sens.)" if is_10draw else "Stable")
+            else (
+                "Stable (AUROC; see Sens.)"
+                if is_10draw
+                else (r"Unified from inception$^*$" if is_pb_uni2 else "Stable")
+            )
         )
+        init_cell = (
+            r"N/A$^*$"
+            if is_pb_uni2
+            else (
+                fmt_est(init_v["estimate"], ci=tuple(init_v["ci_95"]))
+                if "abs." in r["metric"]
+                else fmt_delta(init_v["estimate"], ci=tuple(init_v["ci_95"]))
+            )
+        )
+        delta_cell = "---" if is_pb_uni2 else fmt_delta(d)
         lines.append(
             " & ".join([
                 cond,
                 met,
-                fmt_est(init_v["estimate"], ci=tuple(init_v["ci_95"])) if "abs." in r["metric"] else fmt_delta(init_v["estimate"], ci=tuple(init_v["ci_95"])),
+                init_cell,
                 fmt_est(unif_v["estimate"], ci=tuple(unif_v["ci_95"])) if "abs." in r["metric"] else fmt_delta(unif_v["estimate"], ci=tuple(unif_v["ci_95"])),
-                fmt_delta(d),
+                delta_cell,
                 status,
             ])
             + r" \\"
@@ -2669,7 +2707,7 @@ def gen_supp_16_c16_harmonization() -> Path:
                 )
     _write_note(
         "t_supp_16_c16_harmonization",
-        r"C17 checkpoint provenance: all 50 primary C17 ABMIL checkpoints (25 full + 25 \texttt{dyn-512}) and all C17 TransMIL/DSMIL full and \texttt{dyn-512} models use the unified validation-selection rule (ep.\ 5--19, adopted post-hoc after initial evaluation; Table~S8A verifies 0/11 Holm-significant differences vs.\ ep.\ 0--19); secondary controls (Patho-Bench 2,048 and historical policy-matched controls) use the initial rule (ep.\ 0--19).",
+        r"$^*$C16 UNI2-h Patho-Bench 2,048 was trained from inception under the unified epochs 5--19 validation-selection rule (no separate ep.\ 0--19 checkpoint exists). C17 checkpoint provenance: all 50 primary C17 ABMIL checkpoints (25 full + 25 \texttt{dyn-512}) and all C17 TransMIL/DSMIL full and \texttt{dyn-512} models use the unified validation-selection rule (ep.\ 5--19, adopted post-hoc after initial evaluation; Table~S8A shows 0/11 Holm-significant differences in AUROC/Sens., while fixed-threshold Spec.\ [10/11] and BAcc [6/11] shift); secondary controls (Patho-Bench 2,048 and historical policy-matched controls) use the initial rule (ep.\ 0--19).",
     )
     return _write("t_supp_16_c16_harmonization.tex", lines)
 
@@ -2735,7 +2773,7 @@ def gen_supp_19_c17_m2_per_center() -> Path:
     pc_all = load_json(CLOSURE_TRUTH)["c17_m2_per_center"]["architectures"]
     lines = []
     for a_idx, (ak, albl) in enumerate((
-        ("abmil", r"ABMIL$^\dagger$"),
+        ("abmil", "ABMIL (Unif.)"),
         ("transmil", "TransMIL"),
         ("dsmil", r"DSMIL (\texttt{bag\_only})"),
     )):
@@ -2778,7 +2816,7 @@ def gen_supp_19_c17_m2_per_center() -> Path:
         )
     _write_note(
         "t_supp_19_c17_m2_per_center",
-        r"Note: Per-center metrics average across 5 training seeds within each held-out CAMELYON17 hospital (counts show negative/positive slides). $^\dagger$ABMIL rows use the saved per-slide prediction log (initial ep.\ 0--19 checkpoints; unified-vs-initial invariance verified in Table~S8A); TransMIL and DSMIL match Table~4 and Table~S8 identically.",
+        r"Note: Per-center metrics average across 5 training seeds within each held-out CAMELYON17 hospital (counts show negative/positive slides). All three architectures use unified ep.\ 5--19 checkpoints matching Table~4 and Table~S8 identically (ABMIL 5-center mean Full FPR $7.37\%$, M2 FPR $9.19\%$, $\Delta$FPR $+1.82$, 2/5 centers with higher M2 FPR).",
     )
     return _write("t_supp_19_c17_m2_per_center.tex", lines)
 

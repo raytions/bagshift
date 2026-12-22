@@ -104,7 +104,7 @@ def weighted_metric_vectors(
     threshold_per_cell: np.ndarray | None = None,
 ) -> dict[str, np.ndarray]:
     """Return [B+1] bootstrap replicate vectors for AUROC, BAcc, Sens, Spec, Small, Brier, NLL, ECE."""
-    comp, _ = _cell_matrices(probs_2d, labels, threshold=0.5)
+    comp, _ = _cell_matrices(logits_2d, labels, threshold=0.0)
     if threshold_per_cell is None:
         hit_pos = (probs_2d >= 0.5).astype(float).mean(axis=0)
     else:
@@ -306,8 +306,10 @@ def run_m2_cross_arch_audit(
                 # Per-seed point deltas for seed SD
                 s_auc, s_bacc = [], []
                 for si in range(len(SEEDS)):
-                    c_f, h_f = _cell_matrices(pf[si : si + 1], y)
-                    c_d, h_d = _cell_matrices(pd_arr[si : si + 1], y)
+                    c_f, _ = _cell_matrices(lf[si : si + 1], y, threshold=0.0)
+                    c_d, _ = _cell_matrices(ld_arr[si : si + 1], y, threshold=0.0)
+                    h_f = (pf[si : si + 1] >= 0.5).astype(float).mean(axis=0)
+                    h_d = (pd_arr[si : si + 1] >= 0.5).astype(float).mean(axis=0)
                     r_f = eval_metrics_from_avg(c_f, h_f, y, small, w[:1])
                     r_d = eval_metrics_from_avg(c_d, h_d, y, small, w[:1])
                     s_auc.append(float(r_d["auroc"][0] - r_f["auroc"][0]))
@@ -642,7 +644,6 @@ def evaluate_calibration_regime(
         vc = val_sub[val_sub.fold_center == c]
         tc = test_sub[test_sub.fold_center == c]
         piv_l = tc.pivot(index=["seed", "draw"], columns="slide_id", values="active_logit")[idx]
-        list(piv_l.index)
 
         # Pre-fit calibrators per seed on validation split
         cals: dict[tuple[str, int], object] = {}

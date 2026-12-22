@@ -79,8 +79,7 @@ def _eval_mode_matched_spec(
     hits_list = []
     for _, row in piv.iterrows():
         s = row.values
-        neg = s[y == 0]
-        tau = float(np.quantile(neg, target_spec, method="higher"))
+        tau = float(fit_spec_threshold(s, y, target_spec))
         hits_list.append((s >= tau).astype(float))
     hits = np.mean(hits_list, axis=0)
     return weighted_op_metrics(hits, y, small, weights)
@@ -125,21 +124,33 @@ def compute_mean_vs_max_equal_spec() -> dict:
     }
     result["CAMELYON16_UNI2_ABMIL"] = c16_res
 
-    # 2. CAMELYON17 LOCO (ABMIL, TransMIL, DSMIL from saved m2_calibration/predictions)
+    # 2. CAMELYON17 LOCO (Unified ep 5-19 ABMIL, TransMIL, DSMIL)
     for arch in ("abmil", "transmil", "dsmil"):
         mn_v_c, mx_v_c, mn_m_c, mx_m_c = [], [], [], []
         taus_mn_all, taus_mx_all = [], []
         for fold in range(5):
-            vf = pd.read_csv(
-                RES / f"plan_a/m2_calibration/predictions/camelyon17_loco{fold}_val_predictions.csv.gz",
-                dtype={"slide_id": str, "patient": str},
-            )
-            tf = pd.read_csv(
-                RES / f"plan_a/m2_calibration/predictions/camelyon17_loco{fold}_test_predictions.csv.gz",
-                dtype={"slide_id": str, "patient": str},
-            )
-            vf = vf[(vf.arch == arch) & (vf.train_arm == "full") & (vf.eval_policy == "cap512")]
-            tf = tf[(tf.arch == arch) & (tf.train_arm == "full") & (tf.eval_policy == "cap512")]
+            if arch == "abmil":
+                vf = pd.read_csv(
+                    RES / f"plan_a/m2_calibration/predictions/camelyon17_loco{fold}_unified_abmil_val_predictions.csv.gz",
+                    dtype={"slide_id": str, "patient": str},
+                )
+                tf = pd.read_csv(
+                    RES / f"plan_a/m2_calibration/predictions/camelyon17_loco{fold}_unified_abmil_test_predictions.csv.gz",
+                    dtype={"slide_id": str, "patient": str},
+                )
+                vf = vf[(vf.train_arm == "full") & (vf.eval_policy == "cap512")]
+                tf = tf[(tf.train_arm == "full") & (tf.eval_policy == "cap512")]
+            else:
+                vf = pd.read_csv(
+                    RES / f"plan_a/m2_calibration/predictions/camelyon17_loco{fold}_val_predictions.csv.gz",
+                    dtype={"slide_id": str, "patient": str},
+                )
+                tf = pd.read_csv(
+                    RES / f"plan_a/m2_calibration/predictions/camelyon17_loco{fold}_test_predictions.csv.gz",
+                    dtype={"slide_id": str, "patient": str},
+                )
+                vf = vf[(vf.arch == arch) & (vf.train_arm == "full") & (vf.eval_policy == "cap512")]
+                tf = tf[(tf.arch == arch) & (tf.train_arm == "full") & (tf.eval_policy == "cap512")]
             sl = tf.drop_duplicates("slide_id").set_index("slide_id").sort_index()
             y = sl.label.values
             sm = (y == 1) & sl.stage.str.lower().isin(["micro", "itc"]).values
@@ -154,13 +165,14 @@ def compute_mean_vs_max_equal_spec() -> dict:
             mn_m_c.append(_eval_mode_matched_spec(tf, sl, y, sm, w, "mean", 0.95))
             mx_m_c.append(_eval_mode_matched_spec(tf, sl, y, sm, w, "max", 0.95))
 
+        src = (
+            "plan_a/m2_calibration/predictions/camelyon17_loco{0..4}_unified_abmil_{val,test}_predictions.csv.gz"
+            if arch == "abmil"
+            else "plan_a/m2_calibration/predictions/camelyon17_loco{0..4}_{val,test}_predictions.csv.gz"
+        )
         result[f"CAMELYON17_LOCO_{arch.upper()}"] = {
-            "source": "plan_a/m2_calibration/predictions/camelyon17_loco{0..4}_{val,test}_predictions.csv.gz",
-            "checkpoint_note": (
-                "initial ep 0-19 ABMIL prediction log (unified-vs-initial invariance verified in Table S8A)"
-                if arch == "abmil"
-                else "unified ep 5-19 checkpoints"
-            ),
+            "source": src,
+            "checkpoint_note": "unified ep 5-19 checkpoints",
             "val_spec95": _summarize_pair(mn_v_c, mx_v_c),
             "matched_test_spec95": _summarize_pair(mn_m_c, mx_m_c),
             "val_tau_median": {"mean": float(np.median(taus_mn_all)), "max": float(np.median(taus_mx_all))},
@@ -170,9 +182,16 @@ def compute_mean_vs_max_equal_spec() -> dict:
 
 def compute_c17_m2_per_center() -> dict:
     out: dict = {
-        "source": "plan_a/m2_calibration/predictions/camelyon17_loco{0..4}_test_predictions.csv.gz",
+        "source": "plan_a/m2_calibration/predictions/camelyon17_loco{0..4}_{unified_abmil_,}test_predictions.csv.gz",
         "architectures": {},
     }
+    abmil_dfs = [
+        pd.read_csv(
+            RES / f"plan_a/m2_calibration/predictions/camelyon17_loco{fold}_unified_abmil_test_predictions.csv.gz",
+            dtype={"slide_id": str, "patient": str},
+        )
+        for fold in range(5)
+    ]
     fold_dfs = [
         pd.read_csv(
             RES / f"plan_a/m2_calibration/predictions/camelyon17_loco{fold}_test_predictions.csv.gz",
@@ -184,8 +203,7 @@ def compute_c17_m2_per_center() -> dict:
     for arch in ("abmil", "transmil", "dsmil"):
         per_center = {}
         for fold in range(5):
-            df = fold_dfs[fold]
-            df = df[df.arch == arch]
+            df = abmil_dfs[fold] if arch == "abmil" else fold_dfs[fold][fold_dfs[fold].arch == arch]
             n_neg = int(df[df.label == 0].slide_id.nunique())
             n_pos = int(df[df.label == 1].slide_id.nunique())
             c_rec: dict = {"center": fold, "n_neg": n_neg, "n_pos": n_pos}
@@ -239,11 +257,7 @@ def compute_c17_m2_per_center() -> dict:
         )
 
         out["architectures"][arch] = {
-            "checkpoint_note": (
-                "initial ep 0-19 ABMIL prediction log (unified-vs-initial invariance verified in Table S8A)"
-                if arch == "abmil"
-                else "unified ep 5-19 checkpoints"
-            ),
+            "checkpoint_note": "unified ep 5-19 checkpoints",
             "per_center": per_center,
             "mean_5centers": mean_rec,
         }
@@ -306,6 +320,16 @@ def compute_c16_10draw_sens_harmonization() -> dict:
 
 
 def compute_c17_logit_decomposition() -> dict:
+    abmil_all = pd.concat(
+        [
+            pd.read_csv(
+                RES / f"plan_a/m2_calibration/predictions/camelyon17_loco{fold}_unified_abmil_test_predictions.csv.gz",
+                dtype={"slide_id": str, "patient": str},
+            )
+            for fold in range(5)
+        ],
+        ignore_index=True,
+    )
     dfs = [
         pd.read_csv(
             RES / f"plan_a/m2_calibration/predictions/camelyon17_loco{fold}_test_predictions.csv.gz",
@@ -317,8 +341,9 @@ def compute_c17_logit_decomposition() -> dict:
     out = {}
     for arch in ("abmil", "transmil", "dsmil"):
         rec = {}
+        arch_df = abmil_all if arch == "abmil" else df_all[df_all.arch == arch]
         for cls_name, lbl in (("neg", 0), ("pos", 1)):
-            sub = df_all[(df_all.arch == arch) & (df_all.label == lbl)]
+            sub = arch_df[arch_df.label == lbl]
             g = sub.groupby(["train_arm", "eval_policy"])["logit"].mean()
             rec[cls_name] = {
                 "full_at_full": float(g[("full", "full")]),
@@ -327,11 +352,7 @@ def compute_c17_logit_decomposition() -> dict:
                 "cross_regime_full_bag_gap": float(g[("cap512_dyn", "full")] - g[("full", "full")]),
                 "within_model_dyn_expansion_drift": float(g[("cap512_dyn", "full")] - g[("cap512_dyn", "cap512")]),
             }
-        rec["checkpoint_note"] = (
-            "initial ep 0-19 ABMIL prediction log (unified cross-regime gap is +1.0620 in c17_unified_r6_full_alignment.json)"
-            if arch == "abmil"
-            else "unified ep 5-19 checkpoints"
-        )
+        rec["checkpoint_note"] = "unified ep 5-19 checkpoints"
         out[arch] = rec
     return out
 

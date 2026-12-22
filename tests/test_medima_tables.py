@@ -219,15 +219,17 @@ def test_medima_key_numbers_match_authoritative_jsons() -> None:
     assert "Full-bag ref." in t2
     assert "0.001--1.55\\,mm$^2$" in t2
     assert r"\texttt{A025}" in t2 and "0 (0.0\\%; 0/0)" in t2
+    assert r"\texttt{A100} (20$\times$ \texttt{tcga.csv}" in t2 and "6 (0.6\\%; 0/6)" in t2
     assert "low-empty" in t2 and "Safe zone" not in t2
     assert "unmod.\\ 20$\\times$" in t2
     assert "hybrid Clopper--Pearson" in t2
     assert "377 (39.5\\%; 157/220)" in t2 and "$-39.54$" in t2
     assert r"\mathbf{-6.49}" in t2
 
-    # Table 3: C16 M2 exploratory dagger unbolded + val Spec>=95% denominator footnote
+    # Table 3: C16 M2 exploratory dagger unbolded + unadjusted section marker + val Spec>=95% denominator footnote
     t3 = _read_with_note("t_main_3_frontend_caps.tex")
     assert r"C16$^\dagger$" in t3
+    assert r"$^\S$" in t3
     assert "Full @ val.\\ Spec$\\ge$95\\%" in t3
     m2_line = next(line for line in t3.splitlines() if r"C16$^\dagger$" in line)
     c16_cells = m2_line.split("&")[1:5]
@@ -239,7 +241,7 @@ def test_medima_key_numbers_match_authoritative_jsons() -> None:
     assert r"\mathbf{-1.59}" not in t4 and r"\mathbf{-2.79}" not in t4
     assert "$-1.59$" in t4 and "$-2.79$" in t4 and "$-0.24$" in t4
     assert r"TOST $\pm1.28$ / $\pm3.23$" in t4
-    assert "6/7" in t4 and "7/7" in t4 and "C16 M2" in t4
+    assert "6/7" in t4 and "7/10" in t4 and "C16 M2" in t4
 
     # Table 5: Localized parenthesized Holm-bolded deltas + C16 policy-matched exploratory dagger unbolded
     t5 = _read_with_note("t_main_5_mitigation_boundary.tex")
@@ -267,24 +269,27 @@ def test_medima_key_numbers_match_authoritative_jsons() -> None:
     assert "$-3.0097$" in ts5 and "$-2.6689$" in ts5 and "$0.9045$" in ts5
     assert "$0.7958$" in ts5 and "23.18\\%" in ts5 and "0.66\\%" in ts5
 
-    # Table S8: 1L & 2L DiD rows + Overall Sens. DiD included in 3-arch Holm
+    # Table S8: Panel A includes Spec & BAcc p_Holm + Panel B 1L/2L DiD rows
     ts8 = _read_with_note("t_supp_08_c17_unified_ckpt.tex")
+    assert r"\mathbf{-2.17}" in ts8 and r"\mathbf{-10.76}" in ts8
     assert "DiD (1-layer 95\\% CI)" in ts8 and "DiD (2-layer 95\\% CI)" in ts8 and "DiD seed SD (sign)" in ts8
     assert r"\mathbf{-3.10}" in ts8  # Overall Sens. DiD ABMIL Holm-significant
 
-    # Table S9: Full Raw -> Full+Platt controls + 2L CIs + Sens: prefix + DSMIL TOST
+    # Table S9: Full Raw -> Full+Platt controls + logit-based TS AUROC invariance + 2L CIs + DSMIL TOST
     ts9 = _read_with_note("t_supp_09_m2_calib_full.tex")
     assert "Full Raw" in ts9 and "Full + L2-Platt" in ts9
     assert "$+0.0153$" in ts9 and "$+0.0040$" in ts9
+    assert "$98.21$" not in ts9 and "$98.56$" not in ts9
     assert "Sens: $0.05$ / $0.19$" in ts9 and "0.022" in ts9
     assert r"\pm 1.28" in ts9 and r"\pm 3.23" in ts9
 
-    # Table S16: clean academic naming + C17 provenance footnote + 10-draw Sens rows
+    # Table S16: clean academic naming + Patho-Bench UNI2-h inception note + C17 provenance footnote
     ts16 = _read_with_note("t_supp_16_c16_harmonization.tex")
     assert "C17 checkpoint provenance" in ts16 and "$-19.08$" in ts16
+    assert "Unified from inception" in ts16
     assert "$-11.43$" in ts16 and "$-20.82$" in ts16
 
-    # Table S17, S18 & S19: hyperparameters, honest Holm classification, and per-center M2
+    # Table S17, S18 & S19: hyperparameters, honest Holm classification, and unified per-center M2
     ts17 = _read_with_note("t_supp_17_hyperparameters.tex")
     assert r"src/bagshift/\{panda/model.py, strong\_mil.py, instance\_masking.py\}" in ts17
     assert "1,536" in ts17 and "2,560" in ts17 and "0.99" in ts17 and "17, 101, 911, 2027, 3407" in ts17
@@ -292,6 +297,7 @@ def test_medima_key_numbers_match_authoritative_jsons() -> None:
     assert "2-layer seed$\\times$cluster" in ts18 and "Exploratory" in ts18 and "Post-hoc" in ts18
     ts19 = _read_with_note("t_supp_19_c17_m2_per_center.tex")
     assert "52.79" in ts19 and "21.72" in ts19 and "Center~4" in ts19
+    assert "$+1.82$" in ts19 and "$+4.76$" not in ts19
 
 
 def test_validation_and_paired_results() -> None:

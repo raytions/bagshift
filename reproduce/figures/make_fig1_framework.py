@@ -169,7 +169,7 @@ def main() -> None:
     cards = [
         ("Specimen-aware\ncleanup floor", 0.90, 1.28, 1.85),        # -> Col 2 (Front-end rules)
         ("Full-bag inference\n(5.7 ms ABMIL)", 2.28, 1.32, 3.05),  # -> Col 2 (Bag caps)
-        ("L2-Platt calib.\n(val-fitted, $az+b$)", 3.70, 1.32, 5.20),  # -> Col 4 (Audit & rescue)
+        ("L2-Platt calib.\n(val-fitted, $az+\\beta_0$)", 3.70, 1.32, 5.20),  # -> Col 4 (Audit & rescue)
         ("bagshift-audit CLI\n(paired QA gate)", 5.12, 1.33, 5.88),   # -> Col 4 (Audit & rescue)
     ]
     for idx, (txt, bx, bw, tx) in enumerate(cards):

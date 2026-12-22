@@ -1,7 +1,7 @@
 """Figure 5: Unified 4-column forest plot of real front-end rules, Patho-Bench 2048, 10-draw & L2-Platt.
 
 100% source-aligned row-for-row with Table 3 & Table 4 (eliminates legacy Table 5 vs. Fig. 6 mismatch):
-  - CLAM100 (<1.50 mm^2)
+  - CLAM100 (keep >1.50 mm^2)
   - Keep largest (K1; manual)
   - Patho-Bench matched 2,048 (default)
   - M1 cap-512 (1 draw, tau=0.5)
@@ -114,7 +114,7 @@ def main() -> None:
         raise ValueError(row_id)
 
     rows = [
-        ("CLAM100", "CLAM100 (<1.50 mm²)"),
+        ("CLAM100", "CLAM100 (>1.50 mm²)"),
         ("K1", "Keep largest (K1; manual)"),
         ("PB2048", "Patho-Bench matched 2,048"),
         ("CAP512", "M1 cap-512 (1 draw, τ=0.5)"),

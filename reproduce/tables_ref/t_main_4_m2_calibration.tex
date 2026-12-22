@@ -1,37 +1,37 @@
-\multicolumn{8}{l}{\emph{Panel A: Cross-architecture M2 calibration drift \& $2\times 2$ DiD on CAMELYON17 LOCO (5 seeds; bold = 2-layer $p_{\mathrm{Holm,2L}}<0.05$)}} \\
+\multicolumn{8}{l}{\emph{Panel A: C17 LOCO M2 vs.\ full \& $2\times 2$ DiD (5 seeds; bold: 2-layer $p_{\mathrm{H,2L}}<0.05$)}} \\
 Architecture & Comparison & AUROC & BAcc & Spec. & Brier & ECE & NLL \\
 \midrule
-ABMIL (Unified val.-sel.) & Full bag (ref., abs.) & $95.26$ & $91.84$ & $92.63$ & $0.0701$ & $0.0651$ & $0.2792$ \\
- & M2 Raw ($\Delta$ vs.\ full) & $-0.16$ & $-1.87$ & $-1.82$ & $+0.0122$ & $\mathbf{+0.0429}$ & $+0.0178$ \\
- & $2\times 2$ DiD interaction & $-0.76$ & $-0.72$ & $\mathbf{+1.66}$ & $+0.0081$ & $\mathbf{+0.0359}$ & $\mathbf{+0.0541}$ \\
+ABMIL (Unif.) & Full bag (ref.) & $95.26$ & $91.84$ & $92.63$ & $0.0701$ & $0.0651$ & $0.2792$ \\
+ & M2 Raw ($\Delta$) & $-0.16$ & $-1.87$ & $-1.82$ & $+0.0122$ & $\mathbf{+0.0429}$ & $+0.0178$ \\
+ & $2\times 2$ DiD & $-0.76$ & $-0.72$ & $\mathbf{+1.66}$ & $+0.0081$ & $\mathbf{+0.0359}$ & $\mathbf{+0.0541}$ \\
 \midrule
-TransMIL & Full bag (ref., abs.) & $95.42$ & $93.52$ & $95.97$ & $0.0542$ & $0.0585$ & $0.4072$ \\
- & M2 Raw ($\Delta$ vs.\ full) & $-0.22$ & $\mathbf{-4.73}$ & $\mathbf{-9.41}$ & $\mathbf{+0.0526}$ & $\mathbf{+0.0595}$ & $+0.1999$ \\
- & $2\times 2$ DiD interaction & $-1.61$ & $\mathbf{-3.09}$ & $\mathbf{-3.61}$ & $\mathbf{+0.0299}$ & $\mathbf{+0.0372}$ & $\mathbf{+0.2338}$ \\
+TransMIL & Full bag (ref.) & $95.42$ & $93.52$ & $95.97$ & $0.0542$ & $0.0585$ & $0.4072$ \\
+ & M2 Raw ($\Delta$) & $-0.22$ & $\mathbf{-4.73}$ & $\mathbf{-9.41}$ & $\mathbf{+0.0526}$ & $\mathbf{+0.0595}$ & $+0.1999$ \\
+ & $2\times 2$ DiD & $-1.61$ & $\mathbf{-3.09}$ & $\mathbf{-3.61}$ & $\mathbf{+0.0299}$ & $\mathbf{+0.0372}$ & $\mathbf{+0.2338}$ \\
 \midrule
-DSMIL (\texttt{bag\_only}) & Full bag (ref., abs.) & $95.84$ & $92.39$ & $93.29$ & $0.0633$ & $0.0700$ & $0.4270$ \\
- & M2 Raw ($\Delta$ vs.\ full) & $+1.00$ & $\mathbf{-4.95}$ & $\mathbf{-12.34}$ & $+0.0500$ & $\mathbf{+0.0705}$ & $+0.0309$ \\
- & $2\times 2$ DiD interaction & $-0.67$ & $\mathbf{-2.32}$ & $-3.10$ & $\mathbf{+0.0260}$ & $\mathbf{+0.0456}$ & $\mathbf{+0.3642}$ \\
+DSMIL (\texttt{bag}) & Full bag (ref.) & $95.84$ & $92.39$ & $93.29$ & $0.0633$ & $0.0700$ & $0.4270$ \\
+ & M2 Raw ($\Delta$) & $+1.00$ & $\mathbf{-4.95}$ & $\mathbf{-12.34}$ & $+0.0500$ & $\mathbf{+0.0705}$ & $+0.0309$ \\
+ & $2\times 2$ DiD & $-0.67$ & $\mathbf{-2.32}$ & $-3.10$ & $\mathbf{+0.0260}$ & $\mathbf{+0.0456}$ & $\mathbf{+0.3642}$ \\
 \midrule\addlinespace[3pt]
-\multicolumn{8}{l}{\emph{Panel B: Symmetric zero-leakage L2-Platt ($\lambda{=}10^{-2}$) on C17 M2 \& Raw$\to$L2-Platt summary across all 7 audited configs}} \\
-Arch.\ / Regime & Method / Contrast & BAcc & Small (95) & Brier & ECE & NLL & 2-layer 95\% CI / Note \\
+\multicolumn{8}{l}{\emph{Panel B: Symmetric L2-Platt ($\lambda{=}10^{-2}$) on C17 M2 \& Raw$\to$L2-Platt (7 target-shift configs)}} \\
+Arch.\ / Regime & Method / Contrast & BAcc & Small & Brier & ECE & NLL & 2L 95\% CI / Note \\
 \midrule
-C17 M2 ABMIL (Unified) & Full + L2-Platt (sym.\ ref.) & $92.10$ & $82.87$ & $0.0653$ & $0.0553$ & $0.2475$ & Full Raw$\to$Platt in Table~S9 \\
- & Dyn + Temp.\ scaling (TS) & $89.97$ & $79.08$ & $0.0800$ & $0.0945$ & $0.2848$ & Sign-preserving ($\Delta$Spec$=0$) \\
- & \textbf{Dyn + L2-Platt ($az{+}b$)} & $\mathbf{90.52}$ & $\mathbf{78.47}$ & $\mathbf{0.0766}$ & $\mathbf{0.0859}$ & $\mathbf{0.2812}$ & vs.\ M2 Raw: $\downarrow$Brier/ECE/NLL \\
- & \quad $\Delta$ (Dyn+Platt $-$ Full+Platt) & $-1.59$ & $-4.40$ & $+0.0113$ & $+0.0306$ & $+0.0337$ & \begin{tabular}[c]{@{}r@{}}BAcc 2L [$-4.19$, $+0.69$]\\[-1.5pt]$p_{\mathrm{H,2L}}{=}0.41$\end{tabular} \\
+C17 M2 ABMIL & Full + L2-Platt & $92.10$ & $82.87$ & $0.0653$ & $0.0553$ & $0.2475$ & Full Raw$\to$Platt: Table~S9 \\
+ & Dyn + TS & $89.97$ & $79.08$ & $0.0800$ & $0.0945$ & $0.2848$ & Sign-pres.\ ($\Delta$Spec$=0$) \\
+ & \textbf{Dyn + L2-Platt ($az{+}\beta_0$)} & $\mathbf{90.52}$ & $\mathbf{78.47}$ & $\mathbf{0.0766}$ & $\mathbf{0.0859}$ & $\mathbf{0.2812}$ & $\downarrow$Brier/ECE/NLL vs.\ Raw \\
+ & \quad $\Delta$ (Dyn$-$Full) & $-1.59$ & $-4.40$ & $+0.0113$ & $+0.0306$ & $+0.0337$ & \begin{tabular}[c]{@{}r@{}}2L [$-4.19$, $+0.69$]\\[-1.5pt]$p_{\mathrm{H,2L}}{=}0.41$\end{tabular} \\
 \midrule
-C17 M2 TransMIL & Full + L2-Platt (sym.\ ref.) & $93.45$ & $83.24$ & $0.0529$ & $0.0738$ & $0.2038$ & Full Raw$\to$Platt in Table~S9 \\
- & Dyn + Temp.\ scaling (TS) & $88.79$ & $83.79$ & $0.0978$ & $0.1324$ & $0.3400$ & Sign-preserving ($\Delta$Spec$=0$) \\
- & \textbf{Dyn + L2-Platt ($az{+}b$)} & $\mathbf{90.66}$ & $\mathbf{81.18}$ & $\mathbf{0.0720}$ & $\mathbf{0.0881}$ & $\mathbf{0.2650}$ & vs.\ M2 Raw: $\downarrow$Brier/ECE/NLL \\
- & \quad $\Delta$ (Dyn+Platt $-$ Full+Platt) & $-2.79$ & $-2.07$ & $+0.0191$ & $+0.0142$ & $+0.0612$ & \begin{tabular}[c]{@{}r@{}}BAcc 2L [$-5.78$, $-0.06$]\\[-1.5pt]$p_{\mathrm{H,2L}}{=}0.17$\end{tabular} \\
+C17 M2 TransMIL & Full + L2-Platt & $93.45$ & $83.24$ & $0.0529$ & $0.0738$ & $0.2038$ & Full Raw$\to$Platt: Table~S9 \\
+ & Dyn + TS & $88.79$ & $83.79$ & $0.0978$ & $0.1324$ & $0.3400$ & Sign-pres.\ ($\Delta$Spec$=0$) \\
+ & \textbf{Dyn + L2-Platt ($az{+}\beta_0$)} & $\mathbf{90.66}$ & $\mathbf{81.18}$ & $\mathbf{0.0720}$ & $\mathbf{0.0881}$ & $\mathbf{0.2650}$ & $\downarrow$Brier/ECE/NLL vs.\ Raw \\
+ & \quad $\Delta$ (Dyn$-$Full) & $-2.79$ & $-2.07$ & $+0.0191$ & $+0.0142$ & $+0.0612$ & \begin{tabular}[c]{@{}r@{}}2L [$-5.78$, $-0.06$]\\[-1.5pt]$p_{\mathrm{H,2L}}{=}0.17$\end{tabular} \\
 \midrule
-C17 M2 DSMIL (\texttt{bag\_only}) & Full + L2-Platt (sym.\ ref.) & $93.12$ & $83.46$ & $0.0525$ & $0.0740$ & $0.2013$ & Full Raw$\to$Platt in Table~S9 \\
- & Dyn + Temp.\ scaling (TS) & $87.44$ & $88.65$ & $0.1019$ & $0.1762$ & $0.3262$ & Sign-preserving ($\Delta$Spec$=0$) \\
- & \textbf{Dyn + L2-Platt ($az{+}b$)} & $\mathbf{92.88}$ & $\mathbf{80.90}$ & $\mathbf{0.0503}$ & $\mathbf{0.0724}$ & $\mathbf{0.1875}$ & vs.\ M2 Raw: $\downarrow$Brier/ECE/NLL \\
- & \quad $\Delta$ (Dyn+Platt $-$ Full+Platt) & $-0.24$ & $-2.56$ & $-0.0022$ & $-0.0016$ & $-0.0138$ & \begin{tabular}[c]{@{}r@{}}BAcc 2L [$-3.93$, $+2.87$]\\[-1.5pt]TOST $\pm1.28$ (1L) / $\pm3.23$ (2L)\end{tabular} \\
+C17 M2 DSMIL & Full + L2-Platt & $93.12$ & $83.46$ & $0.0525$ & $0.0740$ & $0.2013$ & Full Raw$\to$Platt: Table~S9 \\
+ & Dyn + TS & $87.44$ & $88.65$ & $0.1019$ & $0.1762$ & $0.3262$ & Sign-pres.\ ($\Delta$Spec$=0$) \\
+ & \textbf{Dyn + L2-Platt ($az{+}\beta_0$)} & $\mathbf{92.88}$ & $\mathbf{80.90}$ & $\mathbf{0.0503}$ & $\mathbf{0.0724}$ & $\mathbf{0.1875}$ & $\downarrow$Brier/ECE/NLL vs.\ Raw \\
+ & \quad $\Delta$ (Dyn$-$Full) & $-0.24$ & $-2.56$ & $-0.0022$ & $-0.0016$ & $-0.0138$ & \begin{tabular}[c]{@{}r@{}}2L [$-3.93$, $+2.87$]\\[-1.5pt]TOST $\pm1.28$ / $\pm3.23$\end{tabular} \\
 \midrule
-C17 k-center 512 ABMIL & Raw $\to$ L2-Platt & $88.74\to\mathbf{89.08}$ & $86.15\to86.05$ & $0.1068\to\mathbf{0.0929}$ & $0.1040\to0.0872$ & $0.4039\to\mathbf{0.3197}$ & L2-Platt improves 4/4 \\
-C17 k-center 512 TransMIL & Raw $\to$ L2-Platt & $90.09\to\mathbf{91.32}$ & $84.68\to83.86$ & $0.0888\to\mathbf{0.0699}$ & $0.1016\to0.0926$ & $0.5203\to\mathbf{0.2567}$ & L2-Platt improves 4/4 \\
-C17 k-center 512 DSMIL & Raw $\to$ L2-Platt & $91.77\to\mathbf{93.10}$ & $83.67\to83.15$ & $0.0689\to\mathbf{0.0551}$ & $0.0785\to0.0787$ & $0.4192\to\mathbf{0.2109}$ & ECE flat; $\downarrow$Brier/NLL, $\uparrow$BAcc \\
-C16 M1 10-draw ABMIL & Raw $\to$ L2-Platt & $87.14\to\mathbf{92.53}$ & $53.33\to73.33$ & $0.0601\to\mathbf{0.0328}$ & $0.0812\to0.0452$ & $0.1946\to\mathbf{0.1233}$ & Small 53.3$\to$73.3\% \\
+C17 k-ctr ABMIL & Raw $\to$ L2-Platt & $88.74\to\mathbf{89.08}$ & $86.15\to86.05$ & $0.1068\to\mathbf{0.0929}$ & $0.1040\to0.0872$ & $0.4039\to\mathbf{0.3197}$ & Improves 4/4 \\
+C17 k-ctr TransMIL & Raw $\to$ L2-Platt & $90.09\to\mathbf{91.32}$ & $84.68\to83.86$ & $0.0888\to\mathbf{0.0699}$ & $0.1016\to0.0926$ & $0.5203\to\mathbf{0.2567}$ & Improves 4/4 \\
+C17 k-ctr DSMIL & Raw $\to$ L2-Platt & $91.77\to\mathbf{93.10}$ & $83.67\to83.15$ & $0.0689\to\mathbf{0.0551}$ & $0.0785\to0.0787$ & $0.4192\to\mathbf{0.2109}$ & ECE flat; $\downarrow$Brier/NLL \\
+C16 10-draw ABMIL & Raw $\to$ L2-Platt & $87.14\to\mathbf{92.53}$ & $53.33\to73.33$ & $0.0601\to\mathbf{0.0328}$ & $0.0812\to0.0452$ & $0.1946\to\mathbf{0.1233}$ & Small 53.3$\to$73.3\% \\

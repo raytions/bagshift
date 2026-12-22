@@ -2,8 +2,8 @@
 
 Panel a: C17 LOCO M2 delta across ABMIL, TransMIL, DSMIL (bag_only & dual_avg_logits):
          AUROC stays flat/positive (+1.00) while Specificity plunges (-4.76 to -13.60) and ECE doubles.
-Panel b: Mechanism — Neg vs. Pos logit shift (Delta z) across 3 architectures (top) +
-         DSMIL C17 dyn-512 negative logit vs. log10(N_i) extreme-value drift (rho=+0.235, p=2.4e-5) (bottom).
+Panel b: Full-bag cross-regime logit gap (Dyn512@Full - Full@Full, Delta z) across 3 architectures (top) +
+         DSMIL C17 dyn-512 negative logit vs. log10(N_i) extreme-value correlation (rho=+0.235, p=2.4e-5) (bottom).
 Panel c: Zero-leakage validation-fitted calibration (Raw / TS / L2-Platt / BS-Cal) on C17 M2 (3 archs)
          and k-center 512 (3 archs): Brier & ECE showing TS worsens ECE while L2-Platt rescues all
          architectures and beats full-bag DSMIL (Brier 0.0503 vs 0.0633; BAcc 92.88%).
@@ -71,7 +71,7 @@ def main() -> None:
     ax_a.set_xticklabels(albls, fontsize=7.2)
     ax_a.set_ylabel("M2 dyn-512 − full (×100)")
     ax_a.legend(loc="lower left", fontsize=7.0, handlelength=1.1, labelspacing=0.16)
-    S.panel_label(ax_a, "a", "C17 LOCO M2 collapse", x_pt=-14, y_pt=5)
+    S.panel_label(ax_a, "a", "C17 LOCO M2 (Dyn−Full)", x_pt=-14, y_pt=5)
 
     # --- Panel b (split top: Neg vs Pos Δz; bottom: DSMIL negative logit vs log10 N) ---
     ax_b1 = fig.add_axes([0.415, 0.57, 0.232, 0.32])
@@ -98,9 +98,9 @@ def main() -> None:
     ax_b1.set_yticks([-2, 0, 2, 4, 6])
     ax_b1.set_xticks(x3)
     ax_b1.set_xticklabels(a3_lbls, fontsize=7.0)
-    ax_b1.set_ylabel("Mean Δlogit z")
+    ax_b1.set_ylabel("Full-bag Δz (Dyn−Full)")
     ax_b1.legend(loc="upper left", fontsize=6.8, handlelength=1.0, labelspacing=0.14)
-    S.panel_label(ax_b1, "b", "Asymmetric drift & log N", x_pt=-14, y_pt=5)
+    S.panel_label(ax_b1, "b", "Cross-regime Δz & log N", x_pt=-14, y_pt=5)
 
     ax_b2 = fig.add_axes([0.415, 0.17, 0.232, 0.30])
     S.add_grid(ax_b2, axis="both")

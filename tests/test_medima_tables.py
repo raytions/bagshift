@@ -153,6 +153,7 @@ def test_medima_23_tables_zero_drift_columns_and_hygiene(tmp_path: Path) -> None
         "t_supp_16_c16_harmonization.tex": 6,
         "t_supp_17_hyperparameters.tex": 8,
         "t_supp_18_holm_families.tex": 6,
+        "t_supp_19_c17_m2_per_center.tex": 9,
     }
     if not (RESULTS_DIR / "plan_a/revision_truth/hierarchical_m2_bootstrap.json").exists():
         pytest.skip("Revision truth artifacts not present")
@@ -163,13 +164,13 @@ def test_medima_23_tables_zero_drift_columns_and_hygiene(tmp_path: Path) -> None
         for name in expected_cols
         if (TABLES_DIR / f"{Path(name).stem}_note.tex").exists()
     ]
-    assert len(note_names) == 10
+    assert len(note_names) == 12
     expected_notes = {n: (TABLES_DIR / n).read_text(encoding="utf-8") for n in note_names}
 
     mod = _load_generate_tables()
     mod.OUT = tmp_path
     outputs = mod.generate_all()
-    assert len(outputs) == 23
+    assert len(outputs) == 24
 
     for name, ncols in expected_cols.items():
         text = (tmp_path / name).read_text(encoding="utf-8")
@@ -213,14 +214,14 @@ def test_medima_key_numbers_match_authoritative_jsons() -> None:
     t1 = _read_with_note("t_main_1_positioning.tex")
     assert ("yuan2026" + "bagshift") not in t1 and ("2608." + "15970") not in t1
 
-    # Table 2: reference banner, A025, candidate low-empty floor, unmodified 20x CLAM default, hybrid CP bounds, 1.55 mm^2
+    # Table 2: reference banner, A025, low-empty floor, unmodified 20x CLAM default, hybrid CP bounds, 1.55 mm^2
     t2 = _read_with_note("t_main_2_specimen_audit.tex")
-    assert "Reference (full bag, abs." in t2
+    assert "Full-bag ref." in t2
     assert "0.001--1.55\\,mm$^2$" in t2
     assert r"\texttt{A025}" in t2 and "0 (0.0\\%; 0/0)" in t2
-    assert "Candidate low-empty floor" in t2 and "Safe zone" not in t2
-    assert "unmodified 20$\\times$ CLAM default" in t2
-    assert "hybrid pooled-control Clopper--Pearson" in t2
+    assert "low-empty" in t2 and "Safe zone" not in t2
+    assert "unmod.\\ 20$\\times$" in t2
+    assert "hybrid Clopper--Pearson" in t2
     assert "377 (39.5\\%; 157/220)" in t2 and "$-39.54$" in t2
     assert r"\mathbf{-6.49}" in t2
 
@@ -237,8 +238,8 @@ def test_medima_key_numbers_match_authoritative_jsons() -> None:
     assert r"\mathbf{+0.0359}" in t4 and r"\mathbf{+0.0372}" in t4 and r"\mathbf{+0.0456}" in t4
     assert r"\mathbf{-1.59}" not in t4 and r"\mathbf{-2.79}" not in t4
     assert "$-1.59$" in t4 and "$-2.79$" in t4 and "$-0.24$" in t4
-    assert r"TOST $\pm1.28$ (1L) / $\pm3.23$ (2L)" in t4
-    assert "6/7" in t4 and "7/7" in t4
+    assert r"TOST $\pm1.28$ / $\pm3.23$" in t4
+    assert "6/7" in t4 and "7/7" in t4 and "C16 M2" in t4
 
     # Table 5: Localized parenthesized Holm-bolded deltas + C16 policy-matched exploratory dagger unbolded
     t5 = _read_with_note("t_main_5_mitigation_boundary.tex")
@@ -278,16 +279,19 @@ def test_medima_key_numbers_match_authoritative_jsons() -> None:
     assert "Sens: $0.05$ / $0.19$" in ts9 and "0.022" in ts9
     assert r"\pm 1.28" in ts9 and r"\pm 3.23" in ts9
 
-    # Table S16: clean academic naming + C17 provenance footnote
+    # Table S16: clean academic naming + C17 provenance footnote + 10-draw Sens rows
     ts16 = _read_with_note("t_supp_16_c16_harmonization.tex")
     assert "C17 checkpoint provenance" in ts16 and "$-19.08$" in ts16
+    assert "$-11.43$" in ts16 and "$-20.82$" in ts16
 
-    # Table S17 & S18: hyperparameters & Holm families
+    # Table S17, S18 & S19: hyperparameters, honest Holm classification, and per-center M2
     ts17 = _read_with_note("t_supp_17_hyperparameters.tex")
     assert r"src/bagshift/\{panda/model.py, strong\_mil.py, instance\_masking.py\}" in ts17
     assert "1,536" in ts17 and "2,560" in ts17 and "0.99" in ts17 and "17, 101, 911, 2027, 3407" in ts17
     ts18 = _read_with_note("t_supp_18_holm_families.tex")
-    assert "2-layer seed$\\times$cluster" in ts18 and "Pre-specified" in ts18
+    assert "2-layer seed$\\times$cluster" in ts18 and "Exploratory" in ts18 and "Post-hoc" in ts18
+    ts19 = _read_with_note("t_supp_19_c17_m2_per_center.tex")
+    assert "52.79" in ts19 and "21.72" in ts19 and "Center~4" in ts19
 
 
 def test_validation_and_paired_results() -> None:

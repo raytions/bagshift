@@ -17,8 +17,8 @@ bagshift/
 ├── configs/            # Experiment configs for 4 public WSI cohorts (${BAGSHIFT_DATA_ROOT})
 ├── splits/             # De-identified 0-PHI split CSVs (CAMELYON16, CAMELYON17, PANDA, TCGA->CPTAC)
 ├── scripts/            # Training, evaluation, hypergeometric theory, 2x2 DiD, and calibration pipelines
-├── reproduce/          # Self-contained reproduction of all 23 tables (+10 table notes), 10 figures, and graphical abstract
-├── tests/              # Automated unit, CLI, statistical, and zero-drift table regression tests (88 tests)
+├── reproduce/          # Self-contained reproduction of all 24 tables (+12 table notes), 10 figures, and graphical abstract
+├── tests/              # Automated unit, CLI, statistical, and zero-drift table regression tests (91 tests)
 ├── LICENSE             # MIT License
 └── pyproject.toml      # Package metadata and CLI entry point (v1.1.0)
 ```
@@ -151,14 +151,15 @@ bagshift-audit check-env
 
 ## Reproducing All Manuscript Tables & Figures (Zero WSI Download Required)
 
-Self-contained authoritative summary data (`reproduce/results/`, including `reproduce/results/plan_a/revision_truth/hierarchical_m2_bootstrap.json` and `reproduce/results/plan_a/revision_truth/hypergeometric_diagnostics_and_baselines.json`) and offline figure assets (`reproduce/figures/case_assets/`) are included so every table and figure in the manuscript and supplementary material can be regenerated directly from a fresh clone:
+Self-contained authoritative summary data (`reproduce/results/`, including `reproduce/results/plan_a/revision_truth/hierarchical_m2_bootstrap.json`, `reproduce/results/plan_a/revision_truth/hypergeometric_diagnostics_and_baselines.json`, and `reproduce/results/plan_a/revision_truth/closure_derived_stats.json`) and offline figure assets (`reproduce/figures/case_assets/`) are included so every table and figure in the manuscript and supplementary material can be regenerated directly from a fresh clone:
 
 ```bash
-# Regenerate all 23 LaTeX tables (Tables 1-5 and Tables S1-S18, including Table S17 hyperparameters
-# and Table S18 Holm-Bonferroni family ledger) plus 10 companion *_note.tex files into reproduce/output/tables/
+# Regenerate all 24 LaTeX tables (Tables 1-5 and Tables S1-S19, including Table S17 hyperparameters,
+# Table S18 Holm-Bonferroni family ledger, and Table S19 per-center M2 breakdown) plus 12 companion
+# *_note.tex files into reproduce/output/tables/
 PYTHONPATH=src python reproduce/generate_tables.py
 
-# Regenerate all 23 tables, 10 manuscript/supplement figures, and the graphical abstract (11 visuals total)
+# Regenerate all 24 tables, 10 manuscript/supplement figures, and the graphical abstract (11 visuals total)
 PYTHONPATH=src python reproduce/run_all.py
 ```
 
@@ -174,6 +175,9 @@ PYTHONPATH=src python scripts/analysis/run_hierarchical_m2_calibration.py
 
 # Out-of-center hypergeometric FPR decomposition and matched-complexity empirical baselines
 PYTHONPATH=src python scripts/analysis/run_hypergeometric_baselines_and_ooc_diag.py
+
+# Equal-specificity 10-draw Mean vs. Max, per-center CAMELYON17 M2 breakdown, and logit decomposition
+PYTHONPATH=src python scripts/analysis/compute_closure_derived_stats.py
 
 # CAMELYON17 hypergeometric theory validation (fold-isolated, conditional K>=2, full-anchored)
 PYTHONPATH=src python scripts/plan_a/run_r2_c17_theory_unified_r6.py

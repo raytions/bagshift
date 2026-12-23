@@ -271,7 +271,7 @@ def test_cli_run_end_to_end_h5_and_erand(tmp_path: Path):
     assert "Deployment Audit Checklist" in md_text
 
 
-def test_cli_run_from_config_and_pt_features(tmp_path: Path):
+def test_cli_run_from_config_and_pt_features(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     feat_dir, meta_path, ckpt_path = _make_synthetic_audit_fixture(tmp_path, use_pt=True)
     out_dir = tmp_path / "cfg_out"
     cfg_path = tmp_path / "audit.yaml"
@@ -289,6 +289,11 @@ def test_cli_run_from_config_and_pt_features(tmp_path: Path):
     )
     assert audit_cli_main(["run", "--config", str(cfg_path)]) == 0
     assert (out_dir / "audit_report.json").exists()
+
+    # A relative config path resolves against the current directory, not only the repository root
+    monkeypatch.chdir(tmp_path)
+    assert audit_cli_main(["run", "--config", "audit.yaml", "--out", "rel_out"]) == 0
+    assert (tmp_path / "rel_out" / "audit_report.json").exists()
 
 
 def test_cli_summarize_binary_and_grading(tmp_path: Path):

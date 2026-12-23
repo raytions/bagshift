@@ -1101,7 +1101,9 @@ def run_audit(
 
 def run_audit_from_config(config_path: str | Path, overrides: dict[str, Any] | None = None) -> dict[str, Any]:
     """Load YAML audit config and apply optional CLI overrides."""
-    cfg = load_yaml(config_path)
+    # load_yaml anchors relative paths at the repository root, so a config in the caller's directory goes first.
+    config_path = Path(config_path)
+    cfg = load_yaml(config_path.resolve() if config_path.is_file() else config_path)
     merged = {**cfg, **{k: v for k, v in (overrides or {}).items() if v is not None}}
     return run_audit(
         features_dir=merged["features_dir"],

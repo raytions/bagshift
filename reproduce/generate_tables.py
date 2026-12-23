@@ -11,7 +11,7 @@ Enforced conventions:
 - Exploratory post-hoc checkpoint harmonization rows on C16 (M2 and policy-matched) are
   explicitly marked with a dagger and left unbolded.
 - Unified units: AUROC / QWK / BAcc / Sens / Spec / Small / Micro on x100 percentage-point
-  scale (2 decimals); Brier / ECE / NLL to 4 decimals on [0, 1]; timing in ms or s.
+  scale (2 decimals); Brier / ECE on [0, 1] and NLL in nats to 4 decimals; timing in ms or s.
 - Zero signed-zero formatting (-0.00 / +0.00) and zero internal workflow terminology.
 """
 from __future__ import annotations
@@ -83,6 +83,11 @@ def fmt_delta(
     return f"${core}$"
 
 
+def fmt_unadj(val: float) -> str:
+    """Format a signed delta not tested in a Holm family, marked with section symbol."""
+    return fmt_delta(val) + r"$^\S$"
+
+
 def fmt_est(
     val: float,
     ci: tuple[float, float] | None = None,
@@ -140,6 +145,51 @@ def _c16_p0_kept_pct() -> dict[str, float]:
                     float(row["selected_count"]) / float(row["reference_count"]) * 100.0
                 )
     return {var: statistics.mean(vals.values()) for var, vals in per_variant.items()}
+
+
+def pathobench_c17_rule_note() -> str:
+    """Checkpoint-rule caveat shared by Tables 3 and S12, with the same-rule contrast."""
+    c = load_json(UNIFIED_DIR / "pb/summary.json")["CAMELYON17_UNI2"]["contrasts"]["Matched: train 2048, infer 2048 - full"]
+    same_rule = " / ".join(fmt_delta(c[m]["estimate"]) for m in ("auroc", "bacc", "sens", "small_sens"))
+    return (
+        r"$^\P$C17 Patho-Bench checkpoints follow the initial selection rule (ep.\ 0--19), whereas the full-bag reference "
+        r"follows the unified rule (ep.\ 5--19); against the initial-rule full bag, matched 2,048 gives "
+        rf"$\Delta$AUROC / $\Delta$BAcc / $\Delta$Sens.\ / $\Delta$Small of {same_rule}."
+    )
+
+
+# The 10 primary shifted settings behind every "x/10" L2-Platt count.
+SHIFTED_SETTINGS = (
+    *(("CAMELYON17", arch, "M2_dyn512_fullval") for arch in ("abmil", "transmil", "dsmil")),
+    *(("CAMELYON17", arch, "KCenter512_matchedval") for arch in ("abmil", "transmil", "dsmil")),
+    ("CAMELYON16", "abmil", "M1_cap512_10draw_matchedval"),
+    *(("CAMELYON16", arch, "M2_dyn512_fullval") for arch in ("abmil", "transmil", "dsmil")),
+)
+# Every shifted setting fitted on validation scores from its own deployment regime ("x/24" counts in the main text).
+MATCHED_SETTINGS = tuple(
+    (cohort, arch, regime)
+    for cohort in ("CAMELYON16", "CAMELYON17")
+    for arch in ("abmil", "transmil", "dsmil")
+    for regime in ("M2_dyn512_fullval", "KCenter512_matchedval", "M1_cap512_matchedval", "M1_cap512_10draw_matchedval")
+)
+
+
+def platt_improvement_counts(settings: tuple[tuple[str, str, str], ...] = SHIFTED_SETTINGS) -> dict[str, int]:
+    """Count the settings where L2-Platt beats Raw; ``brier4`` compares at the printed four decimals."""
+    cb = load_json(AUDIT_DIR / "m2_calibration/summary.json")["calibration_benchmark"]
+    c17_abmil = load_json(ALIGN_DIR / "c17_unified_r6_full_alignment.json")["table4_and_s9_and_fig4b"]["c17_abmil_calibration_benchmark"]
+    counts: dict[str, int] = defaultdict(int)
+    for cohort, arch, regime in settings:
+        src = c17_abmil if (cohort, arch) == ("CAMELYON17", "abmil") else cb[cohort]
+        methods = src[f"{arch}__{regime}"]["methods"]
+        raw, platt = ({k: float(methods[m][k]) for k in ("bacc", "brier", "ece", "nll")} for m in ("raw", "platt"))
+        won = {k: platt[k] < raw[k] - 1e-9 for k in ("brier", "ece", "nll")}
+        won["bacc"] = platt["bacc"] > raw["bacc"] + 1e-9
+        won["brier4"] = round(platt["brier"], 4) < round(raw["brier"], 4)
+        won["all4"] = won["bacc"] and won["brier4"] and won["ece"] and won["nll"]
+        for k, v in won.items():
+            counts[k] += v
+    return dict(counts)
 
 
 def fmt_prob(val: float, decimals: int = 4, bold: bool = False) -> str:
@@ -299,7 +349,7 @@ def gen_main_2_specimen_audit() -> Path:
             r"\texttt{A050}/\texttt{S32} (low-empty, $\le$0.50\,mm$^2$)",
             "A050",
             f"{p0_kept['S32']:.1f}",
-            fmt_delta(c16_s32),
+            fmt_unadj(c16_s32),
             include_nofb=True,
         )
     )
@@ -323,7 +373,7 @@ def gen_main_2_specimen_audit() -> Path:
             r"\texttt{CLAM100\_phys} (keep $>$1.50\,mm$^2$, $\ge$92p)",
             "CLAM100_phys",
             f"{c16_nat_kept:.1f} / {c16_grid_kept:.1f}",
-            f"{fmt_delta(c16_nat_d)} / {fmt_delta(c16_grid_d)}",
+            f"{fmt_unadj(c16_nat_d)} / {fmt_unadj(c16_grid_d)}",
             include_nofb=True,
         )
     )
@@ -354,7 +404,7 @@ def gen_main_2_specimen_audit() -> Path:
             r"\texttt{K2} (keep 2 largest CCs)",
             "K2",
             f"{p0_kept['K2']:.1f}",
-            fmt_delta(c16_k2),
+            fmt_unadj(c16_k2),
             include_nofb=False,
         )
     )
@@ -368,7 +418,7 @@ def gen_main_2_specimen_audit() -> Path:
             r"\texttt{K1} (keep largest CC; manual)",
             "K1",
             f"{c16_nat_k1_kept:.1f} / {c16_grid_k1_kept:.1f}",
-            f"{fmt_delta(c16_nat_k1_d)} / {fmt_delta(c16_k1_rec['delta'], p_holm=c16_k1_rec['holm'])}",
+            f"{fmt_unadj(c16_nat_k1_d)} / {fmt_delta(c16_k1_rec['delta'], p_holm=c16_k1_rec['holm'])}",
             include_nofb=False,
         )
     )
@@ -441,10 +491,7 @@ def gen_main_3_frontend_caps() -> Path:
     lines.append(r"\midrule")
     lines.append(r"\multicolumn{11}{l}{\emph{Front-end tissue cleanup ($\Delta$ vs.\ full bag)}} \\")
 
-    def _unadj(val: float) -> str:
-        """Format a signed delta not tested in a Holm family, marked with section symbol."""
-        return fmt_delta(val) + r"$^\S$"
-
+    _unadj = fmt_unadj
     nc = native["native_CLAM100 - full"]
     lines.append(
         " & ".join([
@@ -486,7 +533,7 @@ def gen_main_3_frontend_caps() -> Path:
     p16, pv2 = pb["CAMELYON16_UNI2"]["contrasts"][pb_key], pb["CAMELYON16_Virchow2"]["contrasts"][pb_key]
     lines.append(
         " & ".join([
-            r"Patho-Bench matched 2,048 (default)",
+            r"Patho-Bench matched 2,048 (default; C17$^\P$)",
             _unadj(p16["auroc"]["estimate"]), _unadj(p16["bacc"]["estimate"]),
             _unadj(p16["sens"]["estimate"]), _unadj(p16["small_sens"]["estimate"]),
             _unadj(pv2["auroc"]["estimate"]), _unadj(pv2["small_sens"]["estimate"]),
@@ -592,7 +639,8 @@ def gen_main_3_frontend_caps() -> Path:
 
     lines.append(r"\midrule")
     lines.append(r"\multicolumn{11}{l}{\emph{Dynamic training cap (M2: Slideflow/STAMP dynamic 512 training, deployed on full bags)}} \\")
-    m2_c17 = t3_c17["m2_dyn512_to_full_fixed05"]
+    c17_holm34 = c17_u["table_s4_s7_s12"]["bootstrap_original_500"]["contrasts"]
+    m2_c17 = {m: _contrast_map(c17_holm34[m])["dyn512_full_vs_ref_full"] for m in ("auroc", "bacc", "sens", "small_sens")}
     # C16 M2 cells explicitly unbolded (exploratory post-hoc validation-selection rule; marked with dagger)
     lines.append(
         " & ".join([
@@ -602,10 +650,7 @@ def gen_main_3_frontend_caps() -> Path:
             _unadj(m2_c16["sens"]["estimate"]),
             _unadj(m2_c16["small_sens"]["estimate"]),
             "---", "---",
-            fmt_delta(m2_c17["auroc"]["estimate"], p_holm=m2_c17["auroc"].get("holm")),
-            fmt_delta(m2_c17["bacc"]["estimate"], p_holm=m2_c17["bacc"].get("holm")),
-            fmt_delta(m2_c17["sens"]["estimate"], p_holm=m2_c17["sens"].get("holm")),
-            fmt_delta(m2_c17["small_sens"]["estimate"], p_holm=m2_c17["small_sens"].get("holm")),
+            *[fmt_delta(r["delta"], p_holm=r["p_holm"]) for r in m2_c17.values()],
         ])
         + r" \\"
     )
@@ -624,7 +669,7 @@ def gen_main_3_frontend_caps() -> Path:
     )
     _write_note(
         "t_main_3_frontend_caps",
-        r"$^\S$Cell not included in a Holm-adjusted family (unbolded does not imply non-significance; Table~S18). $^\dagger$Exploratory on C16 (post-hoc unified validation-selection rule; Table~S16; unbolded). $^\ddagger$Both \texttt{+ val.\ Spec$\ge$95\% threshold} rows report $\Delta$ vs.\ \texttt{Full @ val.\ Spec$\ge$95\%}; realized test Spec.\ for 10-draw Mean is $99.75\%$ on C16 ($\Delta{=}-0.25$) and $91.73\%$ on C17 ($\Delta{=}-2.27$ [$-3.92$, $-0.59$] vs.\ full $93.99\%$). Exploratory equal-specificity Mean vs.\ Max appears in Table~S12C.",
+        pathobench_c17_rule_note() + r" $^\S$Cell not included in a Holm-adjusted family (unbolded does not imply non-significance; Table~S18). $^\dagger$Exploratory on C16 (post-hoc unified validation-selection rule; Table~S16; unbolded). $^\ddagger$Both \texttt{+ val.\ Spec$\ge$95\% threshold} rows report $\Delta$ vs.\ \texttt{Full @ val.\ Spec$\ge$95\%}; realized test Spec.\ for 10-draw Mean is $99.75\%$ on C16 ($\Delta{=}-0.25$) and $91.73\%$ on C17 ($\Delta{=}-2.27$ [$-3.92$, $-0.59$] vs.\ full $93.99\%$). Exploratory equal-specificity Mean vs.\ Max appears in Table~S12C.",
     )
     return _write("t_main_3_frontend_caps.tex", lines)
 
@@ -818,9 +863,12 @@ def gen_main_4_m2_calibration() -> Path:
             ])
             + r" \\"
         )
+    n = platt_improvement_counts()
     _write_note(
         "t_main_4_m2_calibration",
-        r"Note: Panel~A DiD arises because full-bag models gain calibration upon expansion (\texttt{Full@Full}$-$\texttt{Full@512} ECE $-0.0303$ to $-0.0431$), whereas dynamic-512 models stay poorly calibrated (\texttt{Dyn512@Full}$-$\texttt{Dyn512@512} ECE $+0.0056/-0.0059/+0.0111$, all NS; Table~S8B). Panel~B shows the 7 shifted settings improved by L2-Platt (7/7 Brier/NLL/BAcc, 6/7 ECE); across all 10 shifted settings including low-drift in-domain C16 M2 (Table~S9A), L2-Platt ($\lambda{=}10^{-2}$) improves NLL and Brier in 7/10 (worsening C16 M2 NLL across 3/3 architectures: $0.1413\to 0.1662$, $0.1213\to 0.1504$, $0.0911\to 0.1314$). Per-center C17 M2 FPR appears in Table~S19.",
+        r"Note: Panel~A DiD arises because full-bag models gain calibration upon expansion (\texttt{Full@Full}$-$\texttt{Full@512} ECE $-0.0303$ to $-0.0431$), whereas dynamic-512 models stay poorly calibrated (\texttt{Dyn512@Full}$-$\texttt{Dyn512@512} ECE $+0.0056/-0.0059/+0.0111$, all NS; Table~S8B). Panel~B shows the 7 shifted settings improved by L2-Platt (7/7 Brier/NLL/BAcc, 6/7 ECE); across all 10 shifted settings including low-drift in-domain C16 M2 (Table~S9A), L2-Platt ($\lambda{=}10^{-2}$) improves "
+        rf"BAcc in {n['bacc']}/10, NLL in {n['nll']}/10, ECE in {n['ece']}/10, and four-decimal Brier in {n['brier4']}/10 ({n['brier']}/10 unrounded), with all four improving jointly in {n['all4']}/10; "
+        r"C16 M2 NLL worsens across 3/3 architectures ($0.1413\to 0.1662$, $0.1213\to 0.1504$, $0.0911\to 0.1314$). Per-center C17 M2 FPR appears in Table~S19.",
     )
     return _write("t_main_4_m2_calibration.tex", lines)
 
@@ -1111,6 +1159,8 @@ def gen_supp_03_panda_biopsy_full() -> Path:
         )
     lines.append(r"\midrule")
     lines.append(r"\multicolumn{9}{l}{\emph{Panel B2: Ungradable-rate vs.\ surviving non-empty subset QWK and worst-case forced benign (ISUP~0) sensitivity}} \\")
+    lines.append(r"Rule & Empty (\%) & Scorable $n$ & Subset QWK & Full QWK ($\Delta$) & ISUP-0 QWK & ISUP-0 $\Delta$QWK$^\S$ [95\% CI] & $p$ (unadj.) & ISUP-0 $\Delta$HG-Sens.$^\S$ \\")
+    lines.append(r"\midrule")
     c5_rules = load_json(CONSOLIDATED_TRUTH)["C005_panda_cleanup_and_spotcheck"]["panda_frontend_cleanup_rules"]
     for rid, lbl in (
         ("A050", r"\texttt{A050} ($>$0.50\,mm$^2$)"),
@@ -1224,7 +1274,7 @@ def gen_supp_03_panda_biopsy_full() -> Path:
         )
     _write_note(
         "t_supp_03_panda_biopsy_full",
-        r"$^*$Panel~B: \texttt{CLAM100\_pixel} (with fallback, 88.05\% kept) and \texttt{K1} (87.59\% kept) share byte-identical bags on 944/954 (98.95\%) slides and produce zero prediction flips on the remaining 10 slides, yielding identical four-decimal cohort metrics. \emph{Panel~D:} Hybrid pooled-control Clopper--Pearson 95\% bounds combine the deterministic census count on the 26/26 grid-empty certainty stratum with the pooled Clopper--Pearson interval on the 100-slide control stratum.",
+        r"$^*$Panel~B: \texttt{CLAM100\_pixel} (with fallback, 88.05\% kept) and \texttt{K1} (87.59\% kept) share byte-identical bags on 944/954 (98.95\%) slides and produce zero prediction flips on the remaining 10 slides, yielding identical four-decimal cohort metrics. $^\S$\emph{Panel~B2:} forced ISUP-0 contrasts belong to no Holm family; $p$-values are unadjusted. \emph{Panel~D:} Only the empty rates are Horvitz--Thompson weighted; Kept\%, Jaccard, and the area ratio of the three native rows are unweighted over the 126 inspected slides, in which grid-empty slides are oversampled (26/126). Hybrid pooled-control Clopper--Pearson 95\% bounds combine the deterministic census count on the 26/26 grid-empty certainty stratum with the pooled Clopper--Pearson interval on the 100-slide control stratum.",
     )
     return _write("t_supp_03_panda_biopsy_full.tex", lines)
 
@@ -2014,7 +2064,7 @@ def gen_supp_09_m2_calib_full() -> Path:
     tm_spec_ph2 = jh95["spec"]["transmil"]["p_holm_2layer"]
     _write_note(
         "t_supp_09_m2_calib_full",
-        rf"Panel~A AUROC is evaluated directly on logits (preserving exact monotonic invariance under TS and Platt; on C16 M2, unregularized TS hits the upper search bound $a{{=}}10.0$ in 5/5 TransMIL, 5/5 DSMIL, and 3/5 ABMIL seeds, causing NLL spikes). For C17 Full+L2-Platt controls, equal-mass 10-bin ECE likewise rises on TransMIL ($0.0571\to 0.0786$, $+0.0215$) and DSMIL ($0.0677\to 0.0834$, $+0.0157$; ABMIL $0.0866\to 0.0859$). Panel~C column~8 reports $p_{{\mathrm{{H,1L}}}} / p_{{\mathrm{{H,2L}}}}$ for $\Delta$BAcc on $\tau{{=}}0.5$ rows and for $\Delta$Sens.\ (prefixed ``Sens:'') on \texttt{{val Spec$\ge$95\%}} rows (TransMIL \texttt{{val Spec$\ge$95\%}} bolded $\Delta$Spec $= +5.42$ has $p_{{\mathrm{{H,2L}}}}{{=}}{tm_spec_ph2:.3f}$; all 3/3 small-lesion $\Delta$Small contrasts are non-significant after 2-layer Holm, $p_{{\mathrm{{H,2L}}}}{{=}}0.060$--$0.106$). DSMIL BAcc TOST ($\alpha{{=}}0.05$, 90\% CI): 1-layer [${fmt_signed(t1['ci_90'][0])}$, ${fmt_signed(t1['ci_90'][1])}$] $\Rightarrow$ min.\ claimable equiv.\ $\pm {t1['min_claimable_equiv_bound_pp']:.2f}$\,pp; 2-layer [${fmt_signed(t2['ci_90'][0])}$, ${fmt_signed(t2['ci_90'][1])}$] $\Rightarrow$ min.\ claimable equiv.\ $\pm {t2['min_claimable_equiv_bound_pp']:.2f}$\,pp.",
+        rf"Panel~A AUROC is evaluated directly on logits (preserving exact monotonic invariance under TS and Platt; on C16 M2, unregularized TS hits the search bound $a{{=}}1/T{{=}}10.0$ in 5/5 TransMIL, 5/5 DSMIL, and 3/5 ABMIL seeds, causing NLL spikes). For C17 Full+L2-Platt controls, equal-mass 10-bin ECE likewise rises on TransMIL ($0.0571\to 0.0786$, $+0.0215$) and DSMIL ($0.0677\to 0.0834$, $+0.0157$; ABMIL $0.0866\to 0.0859$). Panel~C column~8 reports $p_{{\mathrm{{H,1L}}}} / p_{{\mathrm{{H,2L}}}}$ for $\Delta$BAcc on $\tau{{=}}0.5$ rows and for $\Delta$Sens.\ (prefixed ``Sens:'') on \texttt{{val Spec$\ge$95\%}} rows (TransMIL \texttt{{val Spec$\ge$95\%}} bolded $\Delta$Spec $= +5.42$ has $p_{{\mathrm{{H,2L}}}}{{=}}{tm_spec_ph2:.3f}$; all 3/3 small-lesion $\Delta$Small contrasts are non-significant after 2-layer Holm, $p_{{\mathrm{{H,2L}}}}{{=}}0.060$--$0.106$). DSMIL BAcc TOST ($\alpha{{=}}0.05$, 90\% CI): 1-layer [${fmt_signed(t1['ci_90'][0])}$, ${fmt_signed(t1['ci_90'][1])}$] $\Rightarrow$ min.\ claimable equiv.\ $\pm {t1['min_claimable_equiv_bound_pp']:.2f}$\,pp; 2-layer [${fmt_signed(t2['ci_90'][0])}$, ${fmt_signed(t2['ci_90'][1])}$] $\Rightarrow$ min.\ claimable equiv.\ $\pm {t2['min_claimable_equiv_bound_pp']:.2f}$\,pp.",
     )
     return _write("t_supp_09_m2_calib_full.tex", lines)
 
@@ -2205,8 +2255,8 @@ def gen_supp_12_pathobench_multidraw_recal() -> Path:
         lines.append(" & ".join(cells) + r" \\")
     lines.append(r"\midrule")
     for key, cid17, lbl in (
-        ("Matched: train 2048, infer 2048 - full", "pb2048_2048_vs_ref_full", r"Patho-Bench matched 2,048 $-$ full"),
-        ("M2: train 2048, infer full - full", "pb2048_full_vs_ref_full", r"Patho-Bench M2 (train 2,048, full $-$ full)"),
+        ("Matched: train 2048, infer 2048 - full", "pb2048_2048_vs_ref_full", r"Patho-Bench matched 2,048 $-$ full (C17$^\P$)"),
+        ("M2: train 2048, infer full - full", "pb2048_full_vs_ref_full", r"Patho-Bench M2 (train 2,048, full $-$ full; C17$^\P$)"),
         ("M3: train 2048, infer full - infer 2048", "pb2048_full_vs_pb2048_2048", r"Patho-Bench M3 (train 2,048, full $-$ 2,048)"),
     ):
         cells = [lbl]
@@ -2290,7 +2340,7 @@ def gen_supp_12_pathobench_multidraw_recal() -> Path:
             )
     _write_note(
         "t_supp_12_pathobench_multidraw_recal",
-        r"Panel~C is a post-hoc exploratory comparison across unified ep.\ 5--19 checkpoints for all four rows (C16 ABMIL and C17 ABMIL/TransMIL/DSMIL; C17 ABMIL 10-draw Mean val.\ Spec$\ge$95\% realized test Spec.\ $=91.73\%$ matches Table~3). Matched test Spec$\ge$95\% sets the exact per-center order-statistic threshold guaranteeing Spec$\ge$95\% identically for Mean and Max ($95.00\%$ on C16; $95.59\%$ 5-center mean on C17).",
+        pathobench_c17_rule_note() + r" The M3 row compares one checkpoint with itself and is unaffected. Panel~C is a post-hoc exploratory comparison across unified ep.\ 5--19 checkpoints for all four rows (C16 ABMIL and C17 ABMIL/TransMIL/DSMIL; C17 ABMIL 10-draw Mean val.\ Spec$\ge$95\% realized test Spec.\ $=91.73\%$ matches Table~3). Matched test Spec$\ge$95\% sets the exact per-center order-statistic threshold guaranteeing Spec$\ge$95\% identically for Mean and Max ($95.00\%$ on C16; $95.59\%$ 5-center mean on C17).",
     )
     return _write("t_supp_12_pathobench_multidraw_recal.tex", lines)
 
@@ -2656,12 +2706,13 @@ def gen_supp_16_c16_harmonization() -> Path:
         init_v = r["legacy"]
         unif_v = r["round6"]
         d = r["delta_r6_minus_legacy"]
-        is_flip = "M2 dyn-512" in r["condition"] or "Policy-matched" in r["condition"]
+        is_underfit_arm = "M2 dyn-512" in r["condition"] or "Policy-matched" in r["condition"]
+        changes_sign = init_v["estimate"] * unif_v["estimate"] < 0
         is_10draw = "10-draw Mean" in r["condition"]
         is_pb_uni2 = "Patho-Bench matched 2,048 (UNI2-h)" in r["condition"]
         status = (
-            "Flipped (early-ep underfit)"
-            if is_flip
+            f"{'Flipped' if changes_sign else 'Amplified'} (early-ep underfit)"
+            if is_underfit_arm
             else (
                 "Stable (AUROC; see Sens.)"
                 if is_10draw
@@ -2707,7 +2758,7 @@ def gen_supp_16_c16_harmonization() -> Path:
                 )
     _write_note(
         "t_supp_16_c16_harmonization",
-        r"$^*$C16 UNI2-h Patho-Bench 2,048 was trained from inception under the unified epochs 5--19 validation-selection rule (no separate ep.\ 0--19 checkpoint exists). C17 checkpoint provenance: all 50 primary C17 ABMIL checkpoints (25 full + 25 \texttt{dyn-512}) and all C17 TransMIL/DSMIL full and \texttt{dyn-512} models use the unified validation-selection rule (ep.\ 5--19, adopted post-hoc after initial evaluation; Table~S8A shows 0/11 Holm-significant differences in AUROC/Sens., while fixed-threshold Spec.\ [10/11] and BAcc [6/11] shift); secondary controls (Patho-Bench 2,048 and historical policy-matched controls) use the initial rule (ep.\ 0--19).",
+        r"Status: ``Flipped'' marks a point estimate that changes sign, ``Amplified'' a same-sign estimate that grows in magnitude, and ``Stable'' an unchanged conclusion (native \texttt{CLAM100} crosses zero only within $\pm 0.05$ points). $^*$C16 UNI2-h Patho-Bench 2,048 was trained from inception under the unified epochs 5--19 validation-selection rule (no separate ep.\ 0--19 checkpoint exists). C17 checkpoint provenance: all 50 primary C17 ABMIL checkpoints (25 full + 25 \texttt{dyn-512}) and all C17 TransMIL/DSMIL full and \texttt{dyn-512} models use the unified validation-selection rule (ep.\ 5--19, adopted post-hoc after initial evaluation; Table~S8A shows 0/11 Holm-significant differences in AUROC/Sens., while fixed-threshold Spec.\ [10/11] and BAcc [6/11] shift); secondary controls (Patho-Bench 2,048 and historical policy-matched controls) use the initial rule (ep.\ 0--19).",
     )
     return _write("t_supp_16_c16_harmonization.tex", lines)
 
@@ -2748,22 +2799,25 @@ def gen_supp_18_holm_families() -> Path:
         r"Table~S3A & PANDA pool consistency (\texttt{F1}) & 4 & Full vs.\ \texttt{Ref$\le$512} (fixed, per-seed, $>512$ stratum) & $10{,}000$, provider$\times$ISUP slide & Exploratory \\",
         r"Table~S3C & PANDA M1 bag caps (\texttt{F3}) & 9 & Cap 512/256/128: 1-draw vs.\ full, 10-draw vs.\ full, 10-draw vs.\ 1-draw & $10{,}000$, provider$\times$ISUP slide & Exploratory \\",
         r"Table~2, 3, S4 & Core resection stress tests & 4 & C16 \texttt{K1}, C16 cap-512, C17 \texttt{K1}, C17 cap-512 ($\Delta$AUROC) & $10{,}000$, class / center-cluster & Post-hoc harm.$^*$ \\",
-        r"Table~3, S4B, S12A & C17 unified front-end \& caps & 34 & 9 cleanup rules (vs.\ full \& $E_{\mathrm{rand}}$), M1 caps, 10-draw, PB-2048, k-ctr & $10{,}000$, center patient-cluster & Post-hoc / Expl. \\",
+        r"Table~3, S4B, S12A & C17 unified front-end \& caps & 34 & 9 rules (vs.\ full \& $E_{\mathrm{rand}}$), 4 caps, 10-draw, k-ctr, strat-512, PB-2048, dyn-512 & $10{,}000$, center patient-cluster & Post-hoc / Expl. \\",
         r"Table~3 & 10-draw vs.\ 1-draw cap-512 & 7 & 1-draw, 10-draw Mean/Max/Noisy-OR vs.\ full \& vs.\ 1-draw (per cohort/metric) & $10{,}000$, class / center-cluster & Exploratory \\",
         r"Table~4A, S8B & C17 $2\times 2$ DiD interaction (3 arch.) & 3 & ABMIL (unified), TransMIL, DSMIL per metric (incl.\ Overall Sens., ECE, Brier, NLL) & $5{,}000$, 2-layer seed$\times$cluster & Exploratory \\",
         r"Table~4A & C17 M2 Raw vs.\ Full Raw (3 arch.) & 3 & ABMIL (unified), TransMIL, DSMIL per metric (AUROC, BAcc, Spec, ECE, Brier, NLL) & $5{,}000$, 2-layer seed$\times$cluster & Exploratory \\",
         r"Table~4B, S9C & C17 \texttt{Dyn+Platt} $-$ \texttt{Full+Platt} & 3 & 3 architectures at $\tau{=}0.5$ and \texttt{val Spec$\ge$95\%} (per metric) & $5{,}000$, 2-layer seed$\times$cluster & Exploratory \\",
-        r"Table~5A, S14A & PANDA 128p selectors vs.\ dispersed & 5 & Localized, spatial strat., equal-grid, comp.\ equal-strat., k-center & $10{,}000$, provider$\times$ISUP slide & Mixed$^\ddagger$ \\",
+        r"Table~5A, S14A & PANDA 128p selectors vs.\ dispersed & 5 / 4 & Localized (Table~5A only), spatial strat., equal-grid, comp.\ equal-strat., k-center & $10{,}000$, provider$\times$ISUP slide & Mixed$^\ddagger$ \\",
         r"Table~5A & CPTAC 128p untruncated selectors & 2 & Localized and k-center vs.\ dispersed (AUROC, BAcc) & $10{,}000$, patient cluster & Exploratory \\",
         r"Table~5A, S14A & C16 128p/512p selectors vs.\ dispersed & 4 & Spatial strat., equal-grid, comp.\ equal-strat., k-center (per budget) & $10{,}000$, class-stratified slide & Exploratory$^\dagger$ \\",
+        r"Table~5A, S11B & C16 ABMIL 128p coverage selectors & 4 & Localized (Table~5A), spatial strat., k-center, attention top-$k$ vs.\ dispersed & $10{,}000$, class-stratified slide & Exploratory$^\dagger$ \\",
         r"Table~S8A & C17 unified vs.\ initial checkpoints & 11 & Unified val.-sel.\ minus initial ep.\ 0--19 across 11 C17 ABMIL conditions & $10{,}000$, center patient-cluster & Sensitivity \\",
-        r"Table~S10 & DSMIL dual-stream readout audit & 18 & \texttt{dual\_avg\_logits} minus \texttt{bag\_only} across 9 policies $\times$ 2 cohorts & $10{,}000$, class / center-cluster & Sensitivity \\",
-        r"Table~S11B & C17 4-arch 128p selector matrix & 25 & 4 arch.\ variants $\times$ selectors vs.\ dispersed on C17 LOCO & $10{,}000$, center patient-cluster & Mixed$^\ddagger$ \\",
-        r"Table~S14D & MHIM-MIL \& MIL-Dropout controls & 8 / 16 & Within-arm localized/k-center vs.\ dispersed \& arm vs.\ reference (C16 / PANDA) & $10{,}000$, class / provider$\times$ISUP & Exploratory$^\dagger$ \\",
+        r"Table~S10 & DSMIL dual-stream readout audit & 34 & Per cohort: 18 dual-stream minus \texttt{bag\_only} \& 16 policy vs.\ full & $10{,}000$, class / center-cluster & Sensitivity \\",
+        r"Table~S11A & Cross-arch.\ front-end summary & 28 & 7 policies $\times$ TransMIL/DSMIL $\times$ C16/C17 vs.\ full ($\Delta$AUROC) & $10{,}000$, class / center-cluster & Exploratory$^\dagger$ \\",
+        r"Table~S11B & PANDA, CPTAC, C16 4-arch 128p matrices & 30 & Per cohort: 4 arch.\ $\times$ selectors vs.\ dispersed \& top-$k$, dispersed vs.\ full & $10{,}000$, slide / patient / slide & Exploratory$^\dagger$ \\",
+        r"Table~S11B & C17 4-arch 128p selector matrix & 25 & 4 arch.\ variants $\times$ selectors vs.\ dispersed (5-center mean; also per center) & $10{,}000$, center patient-cluster & Mixed$^\ddagger$ \\",
+        r"Table~S14D & MHIM-MIL \& MIL-Dropout controls & 8 / 16; 15 & Within-arm selectors (C16 / PANDA); arm vs.\ reference (15 per cohort) & $10{,}000$, class / provider$\times$ISUP & Exploratory$^\dagger$ \\",
     ]
     _write_note(
         "t_supp_18_holm_families",
-        r"Note: All $p$-values use centered-null two-sided bootstrap testing with step-down Holm--Bonferroni control at $\alpha{=}0.05$. Prior frozen protocols pre-registered only: (i) PANDA/C16 localized-vs-dispersed confirmatory replications (fresh seeds, Table~S14C); (ii) C17 ABMIL 128-patch LOCO selectors under initial ep.\ 0--19 checkpoints; and (iii) C16/C17 resection cleanup and fixed-cap pilots under initial checkpoints ($^*$post-hoc harmonized to single-draw estimands and unified ep.\ 5--19 checkpoints). $^\ddagger$Mixed families combine pre-registered localized/ABMIL contrasts with exploratory added selectors or architectures. All PANDA biopsy cleanup, multi-draw, $2\times 2$ DiD, L2-Platt, cross-architecture M2, and untruncated CPTAC families are labeled Exploratory. $^\dagger$C16 arms re-evaluated under unified ep.\ 5--19 selection are flagged exploratory (Table~S16); C16 M2 (Table~3) and C16 policy-matched (Table~5B) are left unbolded.",
+        r"Note: All $p$-values use centered-null two-sided bootstrap testing with step-down Holm--Bonferroni control at $\alpha{=}0.05$. Prior frozen protocols pre-registered only: (i) PANDA/C16 localized-vs-dispersed confirmatory replications (fresh seeds, Table~S14C); (ii) C17 ABMIL 128-patch LOCO selectors under initial ep.\ 0--19 checkpoints; and (iii) C16/C17 resection cleanup and fixed-cap pilots under initial checkpoints ($^*$post-hoc harmonized to single-draw estimands and unified ep.\ 5--19 checkpoints). $^\ddagger$Mixed families combine pre-registered localized/ABMIL contrasts with exploratory added selectors or architectures. All PANDA biopsy cleanup, multi-draw, $2\times 2$ DiD, L2-Platt, cross-architecture M2, and untruncated CPTAC families are labeled Exploratory. $^\dagger$C16 arms re-evaluated under unified ep.\ 5--19 selection are flagged exploratory (Table~S16); C16 M2 (Table~3) and C16 policy-matched (Table~5B) are left unbolded. In Table~S11B, the C16 ABMIL row uses the $m{=}4$ coverage family and the other C16 rows the $m{=}30$ matrix. Tables~S8B and~S9C also list 1-layer patient-cluster $p$-values Holm-adjusted over the same three contrasts. Contrasts outside these families keep unadjusted 95\% CIs and are not bolded, including cells marked $^\S$ in Tables~2, 3, and~S3 and the remaining C16 rule, cap, and checkpoint contrasts in Tables~S4, S12, and~S16.",
     )
     return _write("t_supp_18_holm_families.tex", lines)
 

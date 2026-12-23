@@ -180,9 +180,9 @@ def main() -> None:
             fontsize=8.8, color=S.GREEN, fontweight="bold", va="center")
     bg.text(7.04, 0.79, "Cached full bag > k-ctr on BAcc & ECE",
             fontsize=8.6, color=S.CHARCOAL, va="center")
-    rbox(bg, 7.03, 0.26, 2.64, 0.36, fc="white", ec=S.CHARCOAL, lw=0.75, r=0.05, z=2)
-    bg.text(8.35, 0.44, "$ bagshift-audit run -c audit.yaml",
-            fontsize=8.4, family="monospace", color=S.CHARCOAL, ha="center", va="center", zorder=3)
+    rbox(bg, 6.98, 0.26, 2.74, 0.36, fc="white", ec=S.CHARCOAL, lw=0.75, r=0.05, z=2)
+    bg.text(8.35, 0.44, "bagshift-audit run --config audit.yaml",
+            fontsize=8.0, family="monospace", color=S.CHARCOAL, ha="center", va="center", zorder=3)
 
     out_dir = S.FIG_DIR
     out_dir.mkdir(parents=True, exist_ok=True)

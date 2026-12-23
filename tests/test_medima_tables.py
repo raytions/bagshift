@@ -242,6 +242,11 @@ def test_medima_key_numbers_match_authoritative_jsons() -> None:
     assert "$-1.59$" in t4 and "$-2.79$" in t4 and "$-0.24$" in t4
     assert r"TOST $\pm1.28$ / $\pm3.23$" in t4
     assert "6/7" in t4 and "7/10" in t4 and "C16 M2" in t4
+    # L2-Platt tallies quoted in the manuscript and the submission files
+    mod = _load_generate_tables()
+    assert mod.platt_improvement_counts() == {"bacc": 8, "nll": 7, "ece": 7, "brier": 8, "brier4": 7, "all4": 6}
+    matched = mod.platt_improvement_counts(mod.MATCHED_SETTINGS)
+    assert [matched[k] for k in ("nll", "brier", "ece", "bacc")] == [20, 20, 17, 16]
 
     # Table 5: Localized parenthesized Holm-bolded deltas + C16 policy-matched exploratory dagger unbolded
     t5 = _read_with_note("t_main_5_mitigation_boundary.tex")
@@ -295,6 +300,7 @@ def test_medima_key_numbers_match_authoritative_jsons() -> None:
     assert "1,536" in ts17 and "2,560" in ts17 and "0.99" in ts17 and "17, 101, 911, 2027, 3407" in ts17
     ts18 = _read_with_note("t_supp_18_holm_families.tex")
     assert "2-layer seed$\\times$cluster" in ts18 and "Exploratory" in ts18 and "Post-hoc" in ts18
+    assert sum(line.count("&") > 0 for line in ts18.splitlines()) == 20  # main text and supplement cite 20 families
     ts19 = _read_with_note("t_supp_19_c17_m2_per_center.tex")
     assert "52.79" in ts19 and "21.72" in ts19 and "Center~4" in ts19
     assert "$+1.82$" in ts19 and "$+4.76$" not in ts19

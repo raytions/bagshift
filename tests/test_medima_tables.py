@@ -24,7 +24,7 @@ BANNED_CI = re.compile(
             r"\bStage " + r"1\b",
             "yuan2026" + "bagshift",
             r"2608\." + "15970",
-            "/home/" + "rcyuan",
+            r"/home/[^/]+/",
             "/media/" + "NAS",
             "XT" + "Data",
             "yang" + "lab",
@@ -320,3 +320,18 @@ def test_validation_and_paired_results() -> None:
             assert [row[k] for k in ("delta", "lo", "hi")] == pytest.approx(
                 [estimate[k] for k in ("estimate", "ci_low", "ci_high")]
             )
+
+
+def test_spec95_sensitivity_midpoint_matches_published_results() -> None:
+    mod = _load_generate_tables()
+    sens = mod.spec95_rule_sensitivity()
+    truth = mod.load_json(mod.CLOSURE_TRUTH)["mean_vs_max_equal_spec"]
+    recal = mod.load_json(mod.UNIFIED_DIR / "recalibration/summary.json")["CAMELYON16"]["M2 infer cap512 vs full"]
+    metrics = ("bacc", "sens", "spec", "small_sens")
+    for cohort, key in (("CAMELYON16", "CAMELYON16_UNI2_ABMIL"), ("CAMELYON17", "CAMELYON17_LOCO_ABMIL")):
+        published = truth[key]["val_spec95"]["mean"]
+        assert sens[cohort]["midpoint"]["mean10"] == pytest.approx([published[m]["estimate"] for m in metrics])
+    for rule, regime in (("midpoint", "spec95_recal"), ("tau05", "fixed_05")):
+        assert sens["CAMELYON16"][rule]["draw_pooled"][0] == pytest.approx(recal[regime]["bacc_a"])
+    assert sens["CAMELYON16"]["midpoint"]["full"] == pytest.approx([recal["spec95_recal"][f"{m}_b"] for m in metrics])
+    assert sens["CAMELYON16"]["tau05"]["full"][0] == pytest.approx(recal["fixed_05"]["sens_b"])

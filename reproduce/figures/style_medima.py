@@ -1,4 +1,4 @@
-"""Shared top-journal style module for Medical Image Analysis (MedIA) figures.
+"""Shared style for manuscript figures.
 
 Enforces:
 - Okabe-Ito colorblind-safe academic palette across all 6 main figures, 4 supplement figures, and GA.

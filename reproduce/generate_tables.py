@@ -25,6 +25,7 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Any
 
+import numpy as np
 from sklearn.metrics import balanced_accuracy_score, roc_auc_score
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -243,7 +244,7 @@ def gen_main_1_positioning() -> Path:
     """Table 1 (5 cols): Positioning vs prior patch-selection, robust MIL, and auditing studies."""
     lines = [
         r"\method{} (this work) & Paired front-end \& theory audit & Resection/biopsy rules, caps, M2 calib. & Yes & Yes \\",
-        r"\citet{ahmed2026smalllesion} & Small-lesion audit (492 C17 primary; 386 C16 confirmation) & Budgeted tile acquisition & Yes & Yes \\",
+        r"\citet{ahmed2026smalllesion} & Small-lesion audit (492 C17); release rule (858: 472 C17, 386 C16) & Budgeted tile acquisition & Yes & Yes \\",
         r"TTIS \citep{nguyen2026ttis} & Spatio-semantic selection & Multi-view test-time ensemble & Yes (inference) & No \\",
         r"InfoDPP-PAC \citep{mittal2026infodpp} & Diversity selection & DPP sub-bags & N/A (no MIL) & Selector-only \\",
         r"CIMIL \citep{lin2024cimil} & Counterfactual training & Counterfactual sub-bags & Assessment only & Pseudo labels \\",
@@ -1497,6 +1498,7 @@ def gen_supp_05_hypergeometric_fit() -> Path:
         ("0<sum_tf<=0.5", r"C16 $0<\sum\text{TF}\le 0.5$"),
         ("0.5<sum_tf<=1.5", r"C16 $0.5<\sum\text{TF}\le 1.5$"),
         ("1.5<sum_tf<=3.0", r"C16 $1.5<\sum\text{TF}\le 3.0$"),
+        ("3.0<sum_tf<=10.0", r"C16 $3.0<\sum\text{TF}\le 10.0$"),
         ("sum_tf>10.0", r"C16 $\sum\text{TF}>10.0$"),
     ):
         a = tf16[tfk]
@@ -1546,8 +1548,13 @@ def gen_supp_05_hypergeometric_fit() -> Path:
     pc = fpr_d["per_center"]
     val_list = ", ".join(f"{pc[f'center_{c}']['val_single_draw_fpr_pct']:.2f}\\%" for c in range(5))
     lo_nc4, hi_nc4 = fpr_d["non_center4_test_fpr_range_pct"]
+    per_seed = [
+        " / ".join(f"{by_hit[k]['sens_at_05_per_seed_avg']:.1f}" for k in ("k=0", "k=1", "k=2", "k=3..5", "k>=6"))
+        for by_hit in (hm16, hm17)
+    ]
     _write_note(
         "t_supp_05_hypergeometric_fit",
+        rf"Panel~D Sens.@0.5 thresholds the five-seed mean probability of each view. Averaging per-seed sensitivities, as in Panel~B and the other tables, gives {per_seed[0]}\% on C16 and {per_seed[1]}\% on C17 for $k{{=}}0$, 1, 2, 3--5, and $\ge 6$. "
         rf"C17 $b{{=}}512, K{{=}}1$ OOC FPR drift: val.\ single-draw FPR = ({val_list}; wtd.\ {fpr_d['val_single_draw_fpr_weighted_pct']:.2f}\%), mean-field $K{{=}}1$ shrinkage = {fpr_d['ooc_meanfield_k1_noisy_or_fpr_weighted_pct']:.2f}\%, vs.\ empirical test {fpr_d['test_empirical_single_draw_fpr_pooled_pct']:.2f}\% (Center~4 = {fpr_d['center4_test_fpr_pct']:.2f}\%, Centers~0--3 = {lo_nc4:.2f}--{hi_nc4:.2f}\%).",
     )
     return _write("t_supp_05_hypergeometric_fit.tex", lines)
@@ -2213,8 +2220,30 @@ def gen_supp_11_arch_frontend_and_xsel() -> Path:
     return _write("t_supp_11_arch_frontend_and_xsel.tex", lines)
 
 
+SPEC95_RULES = {
+    "midpoint": "midpoint of adjacent val.\\ negatives (used)",
+    "lower": "lower end of the interval",
+    "next_score": "midpoint to the next val.\\ score",
+    "upper": "upper end of the interval",
+}
+
+
+def spec95_rule_sensitivity() -> dict[str, dict[str, dict[str, np.ndarray]]]:
+    """Load aggregate percentages only. Full and mean10 store BAcc, Sens., Spec., Small
+    (Sens. only for tau05). Single-draw entries store BAcc only.
+    """
+    data = load_json(AUDIT_DIR / "revision_truth/spec95_rule_sensitivity.json")
+    return {
+        cohort: {
+            rule: {regime: np.asarray(values) for regime, values in regimes.items()}
+            for rule, regimes in rules.items()
+        }
+        for cohort, rules in data.items()
+    }
+
+
 def gen_supp_12_pathobench_multidraw_recal() -> Path:
-    """Table S12 (10 cols): Patho-Bench 2048, cap 1000/2048, and strict validation threshold transfer."""
+    """Table S12 (10 cols): Patho-Bench 2048, cap 1000/2048, validation threshold transfer, and cut-off sensitivity."""
     caps = load_json(UNIFIED_DIR / "caps/summary.json")
     pb = load_json(UNIFIED_DIR / "pb/summary.json")
     recal = load_json(UNIFIED_DIR / "recalibration/summary.json")
@@ -2338,9 +2367,46 @@ def gen_supp_12_pathobench_multidraw_recal() -> Path:
                 ])
                 + r" \\"
             )
+    # Panel D: the same Spec>=95% transfer under every admissible cut-off position
+    sens = spec95_rule_sensitivity()
+    lines.extend([
+        r"\midrule\addlinespace[4pt]",
+        r"\multicolumn{10}{l}{\emph{Panel D: Position of the val.\ Spec$\ge$95\% cut-off between adjacent validation negatives (cap-512 vs.\ full, both under the same rule; ABMIL)}} \\",
+        r"Cohort: cut-off rule & Full BAcc & Full Sens. & Full Spec. & \shortstack[r]{10-draw\\$\Delta$BAcc} & \shortstack[r]{10-draw\\$\Delta$Sens.} & \shortstack[r]{10-draw\\$\Delta$Spec.} & \shortstack[r]{10-draw\\$\Delta$Small} & \shortstack[r]{Sens.\ gap\\removed} & \shortstack[r]{1-draw\\$\Delta$BAcc} \\",
+        r"\midrule",
+    ])
+    for cohort, clbl in (("CAMELYON16", "C16"), ("CAMELYON17", "C17")):
+        fixed = sens[cohort]["tau05"]
+        for rule, rlbl in SPEC95_RULES.items():
+            r = sens[cohort][rule]
+            delta = r["mean10"] - r["full"]
+            removed = 1.0 - delta[1] / (fixed["mean10"] - fixed["full"])[0]
+            lines.append(
+                " & ".join([
+                    f"{clbl}: {rlbl}",
+                    *(fmt_est(x) for x in r["full"][:3]),
+                    *(fmt_delta(x) for x in delta),
+                    f"${100 * removed:.0f}\\%$",
+                    fmt_delta(r["draw_pooled"][0] - r["full"][0]),
+                ])
+                + r" \\"
+            )
+    per_draw = {
+        c: [sens[c]["midpoint"][fit][0] - sens[c]["midpoint"]["full"][0] for fit in ("draw_separate", "draw_pooled")]
+        for c in sens
+    }
+    one_draw = {c: [sens[c][rule]["draw_pooled"][0] for rule in SPEC95_RULES] for c in sens}
+    one_draw_fixed = {c: sens[c]["tau05"]["draw_pooled"][0] for c in sens}
+    assert all(max(one_draw[c]) < one_draw_fixed[c] for c in sens)  # claimed in the note below
     _write_note(
         "t_supp_12_pathobench_multidraw_recal",
-        pathobench_c17_rule_note() + r" The M3 row compares one checkpoint with itself and is unaffected. Panel~C is a post-hoc exploratory comparison across unified ep.\ 5--19 checkpoints for all four rows (C16 ABMIL and C17 ABMIL/TransMIL/DSMIL; C17 ABMIL 10-draw Mean val.\ Spec$\ge$95\% realized test Spec.\ $=91.73\%$ matches Table~3). Matched test Spec$\ge$95\% sets the exact per-center order-statistic threshold guaranteeing Spec$\ge$95\% identically for Mean and Max ($95.00\%$ on C16; $95.59\%$ 5-center mean on C17).",
+        pathobench_c17_rule_note() + r" The M3 row compares one checkpoint with itself and is unaffected. "
+        r"Panel~B fits each single-draw (cap-512, cap-128) threshold on validation scores pooled over ten draws; fitting every draw separately gives the same direction and similar size "
+        rf"(cap-512 $\Delta$BAcc at Spec$\ge$95\%: C16 {fmt_delta(per_draw['CAMELYON16'][0])} vs.\ {fmt_delta(per_draw['CAMELYON16'][1])}; C17 {fmt_delta(per_draw['CAMELYON17'][0])} vs.\ {fmt_delta(per_draw['CAMELYON17'][1])}). "
+        r"Panel~C is a post-hoc exploratory comparison across unified ep.\ 5--19 checkpoints for all four rows (C16 ABMIL and C17 ABMIL/TransMIL/DSMIL; C17 ABMIL 10-draw Mean val.\ Spec$\ge$95\% realized test Spec.\ $=91.73\%$ matches Table~3). Matched test Spec$\ge$95\% sets the exact per-center order-statistic threshold guaranteeing Spec$\ge$95\% identically for Mean and Max ($95.00\%$ on C16; $95.59\%$ 5-center mean on C17). "
+        r"Panel~D: all four cut-offs give the same validation specificity, so validation negatives cannot choose among them; C16 has only 54 validation slides (32 negative). ``Sens.\ gap removed'' is relative to the 10-draw $\Delta$Sens.\ at $\tau{=}0.5$ "
+        rf"({fmt_delta((sens['CAMELYON16']['tau05']['mean10'] - sens['CAMELYON16']['tau05']['full'])[0])} C16, {fmt_delta((sens['CAMELYON17']['tau05']['mean10'] - sens['CAMELYON17']['tau05']['full'])[0])} C17). "
+        rf"Because the full-bag reference also moves with the rule, $\Delta$BAcc is not comparable across rules; the single-draw BAcc itself is {min(one_draw['CAMELYON16']):.2f}--{max(one_draw['CAMELYON16']):.2f} on C16 and {min(one_draw['CAMELYON17']):.2f}--{max(one_draw['CAMELYON17']):.2f} on C17 across the four rules, always below its $\tau{{=}}0.5$ value ({one_draw_fixed['CAMELYON16']:.2f}, {one_draw_fixed['CAMELYON17']:.2f}).",
     )
     return _write("t_supp_12_pathobench_multidraw_recal.tex", lines)
 

@@ -46,6 +46,12 @@ def _build_parser() -> argparse.ArgumentParser:
     p_run.add_argument("--bootstrap", type=int, default=None, help="Paired bootstrap replicates (default: 2000).")
     p_run.add_argument("--seed", type=int, default=None, help="Deterministic RNG seed (default: 3407).")
     p_run.add_argument("--device", type=str, default=None, help="Torch device (default: cpu).")
+    p_run.add_argument(
+        "--level0-span",
+        type=int,
+        default=None,
+        help="Level-0 pixels between neighbouring patches; overrides the grid step recorded in the feature files.",
+    )
 
     # summarize
     p_sum = sub.add_parser(
@@ -97,6 +103,11 @@ def _print_env_human(report: dict) -> None:
         print(f"  - {key}: {json.dumps(info)}")
 
 
+def _print_strict_empty(report: dict) -> None:
+    item = report["deployment_checklist"][0]
+    print(f"[{item['status'].upper()}] {item['check']}: {item['detail']}")
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = _build_parser()
     args = parser.parse_args(argv)
@@ -123,6 +134,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             f"Wrote {args.out / 'audit_report.json'} and {args.out / 'audit_report.md'} "
             f"({report['metadata']['n_test_slides']} slides, {len(report['policy_results'])} policies)."
         )
+        _print_strict_empty(report)
         return 0
 
     if args.command == "run":
@@ -139,6 +151,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 "bootstrap": args.bootstrap,
                 "seed": args.seed,
                 "device": args.device,
+                "level0_span": args.level0_span,
             }
             report = run_audit_from_config(args.config, overrides=overrides)
             out_dir = Path(args.out) if args.out is not None else Path(report["metadata"]["out_dir"])
@@ -168,12 +181,14 @@ def main(argv: Sequence[str] | None = None) -> int:
                 n_bootstrap=args.bootstrap if args.bootstrap is not None else 2000,
                 seed=args.seed if args.seed is not None else 3407,
                 device=args.device or "cpu",
+                level0_span=args.level0_span,
             )
             out_dir = args.out
         print(
             f"Audit complete ({report['metadata']['n_test_slides']} test slides, "
             f"{len(report['policy_results'])} policies). Output: {out_dir}"
         )
+        _print_strict_empty(report)
         return 0
 
     parser.error(f"Unknown command: {args.command}")

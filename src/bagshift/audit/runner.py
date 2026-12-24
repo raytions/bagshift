@@ -37,6 +37,7 @@ from bagshift.audit.policies import (
     aggregate_multidraw_probabilities,
     exact_cardinality_random_indices,
     parse_policy_spec,
+    select_cleanup_indices,
     select_policy_indices,
 )
 from bagshift.config import expand_env_vars, load_yaml
@@ -45,6 +46,20 @@ from bagshift.strong_mil import build_strong_mil
 
 
 # ------------------------------------------------------------------ data & model loaders
+def _level0_step(handle: h5py.File) -> int | None:
+    """Read the level-0 grid step from BagShift, TRIDENT, or CLAM metadata; None if none of them is complete."""
+    span = handle.attrs.get("level0_span")
+    if span is not None and int(span) > 0:
+        return int(span)
+    attrs = handle["coords"].attrs if "coords" in handle else {}
+    if "patch_size_level0" in attrs:  # TRIDENT
+        return None if attrs.get("overlap") else int(attrs["patch_size_level0"])
+    # shortcut: upstream CLAM records no stride, so overlapping tiles need an explicit --level0-span.
+    size = attrs.get("step_size", attrs.get("patch_size"))
+    scales = {int(v) for v in np.ravel(attrs.get("downsample", []))}  # CLAM truncates level downsamples
+    return int(size) * scales.pop() if size is not None and len(scales) == 1 else None
+
+
 def load_slide_bag(feature_dir: Path, slide_id: str) -> dict[str, Any]:
     """Load frozen patch features and optional metadata from ``<slide_id>.h5`` or ``.pt``."""
     h5_path = feature_dir / f"{slide_id}.h5"
@@ -73,8 +88,7 @@ def load_slide_bag(feature_dir: Path, slide_id: str) -> dict[str, Any]:
             if "tumor_fraction" in handle:
                 tumor_fraction = torch.from_numpy(handle["tumor_fraction"][:]).float().reshape(-1)
 
-            level0_span = handle.attrs.get("level0_span")
-            grid_step = int(level0_span) if level0_span is not None and int(level0_span) > 0 else None
+            grid_step = _level0_step(handle)
         return {
             "features": features,
             "coords": coords,
@@ -290,6 +304,13 @@ def _fmt(val: float | None, pct: bool = False, signed: bool = False) -> str:
     return f"{sign}{scaled:.2f}" if pct else f"{sign}{scaled:.4f}"
 
 
+def _fmt_strict_empty(row: dict[str, Any], n_slides: int) -> str:
+    n = row["strict_empty_bags"]
+    if n is None:
+        return "not recorded"
+    return f"{n}/{n_slides} ({row['strict_empty_rate'] * 100:.1f}%)" if n else "0"
+
+
 def _render_markdown_report(report: dict[str, Any]) -> str:
     meta = report["metadata"]
     task = meta["task"]
@@ -314,28 +335,28 @@ def _render_markdown_report(report: dict[str, Any]) -> str:
     lines.append("")
     if task == "binary":
         lines.append(
-            "| Policy | Retention | AUROC (%) | ΔAUROC [95% CI] | p_holm | BAcc@0.5 (%) | Sens@0.5 (%) | Spec@0.5 (%) | Brier | ECE |"
+            "| Policy | Retention | Strict-empty bags | AUROC (%) | ΔAUROC [95% CI] | p_holm | BAcc@0.5 (%) | Sens@0.5 (%) | Spec@0.5 (%) | Brier | ECE |"
         )
-        lines.append("|---|---:|---:|---|---:|---:|---:|---:|---:|---:|")
+        lines.append("|---|---:|---:|---:|---|---:|---:|---:|---:|---:|---:|")
         for row in report["policy_results"]:
             ci = row["delta_primary_ci_95"]
             ci_str = f"{_fmt(row['delta_primary'], pct=True, signed=True)} [{_fmt(ci[0], pct=True)}, {_fmt(ci[1], pct=True)}]"
             ret = f"{row['mean_retention'] * 100:.1f}%" if row.get("mean_retention") is not None else "—"
             lines.append(
-                f"| `{row['policy']}` | {ret} | {_fmt(row['metrics']['auroc'], pct=True)} | "
+                f"| `{row['policy']}` | {ret} | {_fmt_strict_empty(row, meta['n_test_slides'])} | {_fmt(row['metrics']['auroc'], pct=True)} | "
                 f"{ci_str} | {_fmt(row['p_holm'])} | {_fmt(row['metrics']['bacc'], pct=True)} | "
                 f"{_fmt(row['metrics']['sens'], pct=True)} | {_fmt(row['metrics']['spec'], pct=True)} | "
                 f"{_fmt(row['metrics']['brier'])} | {_fmt(row['metrics']['ece'])} |"
             )
     else:
-        lines.append("| Policy | Retention | QWK (%) | ΔQWK [95% CI] | p_holm | BAcc (%) |")
-        lines.append("|---|---:|---:|---|---:|---:|")
+        lines.append("| Policy | Retention | Strict-empty bags | QWK (%) | ΔQWK [95% CI] | p_holm | BAcc (%) |")
+        lines.append("|---|---:|---:|---:|---|---:|---:|")
         for row in report["policy_results"]:
             ci = row["delta_primary_ci_95"]
             ci_str = f"{_fmt(row['delta_primary'], pct=True, signed=True)} [{_fmt(ci[0], pct=True)}, {_fmt(ci[1], pct=True)}]"
             ret = f"{row['mean_retention'] * 100:.1f}%" if row.get("mean_retention") is not None else "—"
             lines.append(
-                f"| `{row['policy']}` | {ret} | {_fmt(row['metrics']['qwk'], pct=True)} | "
+                f"| `{row['policy']}` | {ret} | {_fmt_strict_empty(row, meta['n_test_slides'])} | {_fmt(row['metrics']['qwk'], pct=True)} | "
                 f"{ci_str} | {_fmt(row['p_holm'])} | {_fmt(row['metrics']['bacc'], pct=True)} |"
             )
     lines.append("")
@@ -446,6 +467,34 @@ def _render_markdown_report(report: dict[str, Any]) -> str:
 
 def _build_deployment_checklist(report: dict[str, Any]) -> list[dict[str, str]]:
     items: list[dict[str, str]] = []
+    # 0. Strictly empty bags (kept first: the CLI prints this item in the terminal)
+    n_test, n_val = report["metadata"]["n_test_slides"], report["metadata"]["n_val_slides"]
+    emptied = [r for r in report["policy_results"] if r["strict_empty_bags"] or r["strict_empty_val_bags"]]
+    if emptied:
+        found = "; ".join(
+            f"{r['policy']} {_fmt_strict_empty(r, n_test)}"
+            + (f" plus {r['strict_empty_val_bags']}/{n_val} validation slides" if r["strict_empty_val_bags"] else "")
+            + f", scored on {r['empty_bag_fallback'] or 'an unrecorded fallback'}"
+            for r in emptied
+        )
+        items.append({
+            "check": "Strict-empty bags",
+            "status": "warn",
+            "detail": f"No patch passes the rule on some slides: {found}. A strict pipeline returns no prediction for them; every metric here uses the fallback bag instead.",
+        })
+    elif any(r["strict_empty_bags"] is None for r in report["policy_results"]):
+        items.append({
+            "check": "Strict-empty bags",
+            "status": "warn",
+            "detail": "Not recorded: the predictions table has no 'strict_empty' column, so silent empty-bag fallbacks cannot be ruled out.",
+        })
+    else:
+        items.append({
+            "check": "Strict-empty bags",
+            "status": "pass",
+            "detail": "No audited rule emptied a bag.",
+        })
+
     # 1. Significant degradation check
     degraded = [
         r["policy"]
@@ -529,6 +578,13 @@ def _build_deployment_checklist(report: dict[str, Any]) -> list[dict[str, str]]:
             "status": "warn",
             "detail": f"High single-draw miss probability (>25% for <=10-patch lesions) under capped budgets: {', '.join(high_risk)}. Remove inference cap or use multi-draw / coverage selection.",
         })
+
+    if emptied:
+        names = ", ".join(r["policy"] for r in emptied)
+        for item in items:
+            if item["status"] == "pass":
+                item["status"] = "warn"
+                item["detail"] += f" Not a pass: {names} used fallback bags on strictly empty slides."
     return items
 
 
@@ -576,6 +632,11 @@ def summarize_predictions(
         erand_mask = df["policy"].str.endswith("__erand")
         df["control"] = erand_mask
         df.loc[erand_mask, "policy"] = df.loc[erand_mask, "policy"].str.removesuffix("__erand")
+
+    if "strict_empty" in df.columns:
+        df["strict_empty"] = df["strict_empty"].astype(str).str.lower().isin({"true", "1", "1.0", "yes"})
+    elif "selected_count" in df.columns and (df["selected_count"] == 0).any():
+        df["strict_empty"] = df["selected_count"] == 0
 
     resolved_task = _infer_task(df, task)
     if resolved_task == "binary":
@@ -631,6 +692,23 @@ def summarize_predictions(
     policies = [reference] + [
         p for p in dict.fromkeys(non_ctrl_test["policy"].tolist()) if p != reference
     ]
+
+    def _empty_bag_stats(pol: str) -> dict[str, Any]:
+        if "strict_empty" not in df.columns:
+            return dict.fromkeys(
+                ("strict_empty_bags", "strict_empty_rate", "strict_empty_val_bags", "empty_bag_fallback")
+            )
+        test_rows, val_rows = (
+            part[(part["policy"] == pol) & ~part["control"] & part["strict_empty"]] for part in (test_df, val_df)
+        )
+        n_empty = int(test_rows["slide_id"].nunique())
+        fallbacks = pd.concat([test_rows, val_rows])["fallback"].dropna() if "fallback" in df.columns else []
+        return {
+            "strict_empty_bags": n_empty,
+            "strict_empty_rate": n_empty / len(slide_order),
+            "strict_empty_val_bags": int(val_rows["slide_id"].nunique()),
+            "empty_bag_fallback": ", ".join(sorted(set(fallbacks))) or None,
+        }
 
     policy_results: list[dict[str, Any]] = []
     contrast_pvals: list[float] = []
@@ -698,7 +776,7 @@ def summarize_predictions(
             }
             contrast_pvals.append(float(boot["p_value"]))
             contrast_indices.append(idx)
-        policy_results.append(entry)
+        policy_results.append({**entry, **_empty_bag_stats(pol)})
 
     adjusted_primary = holm_bonferroni(contrast_pvals)
     for list_idx, p_adj in zip(contrast_indices, adjusted_primary):
@@ -960,8 +1038,12 @@ def run_audit(
     seed: int = 3407,
     device: str = "cpu",
     draws_agg: tuple[str, ...] = ("mean", "max", "noisy_or"),
+    level0_span: int | None = None,
 ) -> dict[str, Any]:
-    """Run paired front-end auditing over frozen WSI features and a frozen MIL predictor."""
+    """Run paired front-end auditing over frozen WSI features and a frozen MIL predictor.
+
+    ``level0_span`` overrides the level-0 grid step recorded in the feature files.
+    """
     feat_root = Path(expand_env_vars(str(features_dir)))
     meta_path = Path(expand_env_vars(str(metadata_csv)))
     if not meta_path.exists():
@@ -997,7 +1079,7 @@ def run_audit(
         features: torch.Tensor = bag["features"]
         coords: torch.Tensor | None = bag["coords"]
         tissue: torch.Tensor | None = bag["tissue_fraction"]
-        grid_step: int | None = bag["grid_step"]
+        grid_step: int | None = bag["grid_step"] if level0_span is None else int(level0_span)
         n_total = int(len(features))
 
         base_meta: dict[str, Any] = {
@@ -1006,6 +1088,8 @@ def run_audit(
             "split": str(row.split),
             "seed": int(seed),
             "reference_count": n_total,
+            "strict_empty": False,
+            "fallback": "none",
         }
         if hasattr(row, "group_id") and pd.notna(row.group_id):
             base_meta["group_id"] = str(row.group_id)
@@ -1046,14 +1130,21 @@ def run_audit(
                         "prediction": int(np.argmax(probs)),
                     })
             else:
-                idx = select_policy_indices(
-                    features, coords, spec,
-                    seed=seed, draw=0, slide_id=sid,
-                    tissue_fraction=tissue, grid_step=grid_step,
-                )
+                was_empty = False
+                if spec.is_cleanup:
+                    idx, was_empty = select_cleanup_indices(
+                        n_total, coords, spec, slide_id=sid, tissue_fraction=tissue, grid_step=grid_step
+                    )
+                else:
+                    idx = select_policy_indices(features, coords, spec, slide_id=sid)
+                empty_info: dict[str, Any] = {}
+                if was_empty:
+                    fallback = "highest_tissue_patch" if spec.kind == "tissue_threshold" else "largest_component"
+                    empty_info = {"strict_empty": True, "fallback": fallback}
                 probs = predictor(features[idx])
                 rows.append({
                     **base_meta,
+                    **empty_info,
                     "policy": spec.name,
                     "control": False,
                     "draw": 0,
@@ -1118,6 +1209,7 @@ def run_audit_from_config(config_path: str | Path, overrides: dict[str, Any] | N
         seed=int(merged.get("seed", 3407)),
         device=str(merged.get("device", "cpu")),
         draws_agg=tuple(merged.get("draws_agg", ("mean", "max", "noisy_or"))),
+        level0_span=merged.get("level0_span"),
     )
 
 

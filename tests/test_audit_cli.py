@@ -29,8 +29,10 @@ from bagshift.audit.policies import (
     aggregate_multidraw_probabilities,
     exact_cardinality_random_indices,
     parse_policy_spec,
+    select_cleanup_indices,
     select_policy_indices,
 )
+from bagshift.audit.runner import load_slide_bag
 from bagshift.config import expand_env_vars, resolve_path
 from bagshift.panda.model import PandaMIL
 
@@ -159,6 +161,97 @@ def test_policies_cleanup_selectors_and_erand():
     assert torch.equal(r1, r2)
     assert parse_policy_spec("clam100").is_cleanup is True
     assert parse_policy_spec("cap_512").is_cap is True
+
+
+def _grid(columns: int, rows: int, x: int = 0, y: int = 0, step: int = 256) -> np.ndarray:
+    return np.stack(np.meshgrid(x + np.arange(columns) * step, y + np.arange(rows) * step), axis=-1).reshape(-1, 2)
+
+
+def _write_clam_bag(path: Path, coords: np.ndarray, **coords_attrs) -> None:
+    """Write a bag the way CLAM does: batched arrays, step metadata only on ``coords``."""
+    with h5py.File(path, "w") as h5:
+        h5["features"] = np.random.default_rng(0).normal(size=(1, len(coords), 8)).astype(np.float32)
+        h5["coords"] = coords[None]
+        h5["coords"].attrs.update(coords_attrs)
+
+
+def test_strictly_empty_bag_warns_and_never_passes(tmp_path: Path, capsys):
+    # 100 patches at step 256 cover less than 100 * 512^2 px, so clam100 admits nothing.
+    kept, was_empty = select_cleanup_indices(100, torch.from_numpy(_grid(10, 10)), "clam100", grid_step=256)
+    assert was_empty is True
+    assert len(kept) == 100  # fallback bag: the largest component
+
+    _, _, ckpt_path = _make_synthetic_audit_fixture(tmp_path)
+    feat_dir = tmp_path / "clam"
+    feat_dir.mkdir()
+    for i in range(4):
+        _write_clam_bag(feat_dir / f"b{i}.h5", _grid(10, 10), patch_size=256, downsample=(1.0, 1.0))
+    meta_path = tmp_path / "clam.csv"
+    pd.DataFrame({"slide_id": [f"b{i}" for i in range(4)], "label": [0, 1, 0, 1]}).to_csv(meta_path, index=False)
+    out_dir = tmp_path / "strict"
+    capsys.readouterr()
+    assert audit_cli_main([
+        "run", "--features-dir", str(feat_dir), "--metadata", str(meta_path), "--checkpoint", str(ckpt_path),
+        "--policies", "clam100", "s8", "--draws", "1", "--bootstrap", "20", "--out", str(out_dir),
+    ]) == 0
+
+    report = json.loads((out_dir / "audit_report.json").read_text(encoding="utf-8"))
+    rows = {r["policy"]: r for r in report["policy_results"]}
+    assert (rows["clam100"]["strict_empty_bags"], rows["clam100"]["strict_empty_rate"]) == (4, 1.0)
+    assert rows["clam100"]["empty_bag_fallback"] == "largest_component"
+    assert (rows["s8"]["strict_empty_bags"], rows["s8"]["empty_bag_fallback"]) == (0, None)
+    preds = pd.read_csv(out_dir / "predictions.csv")
+    flagged = preds[preds["strict_empty"]]
+    assert set(flagged["policy"]) == {"clam100"} and not flagged["control"].any()
+    assert set(flagged["fallback"]) == {"largest_component"} and len(flagged) == 4
+    for text in (capsys.readouterr().out, (out_dir / "audit_report.md").read_text(encoding="utf-8")):
+        assert "[WARN]" in text and "clam100 4/4 (100.0%)" in text
+        assert "[PASS]" not in text
+
+    # Summarizing the saved predictions keeps the counts; a table without the column is reported as such.
+    assert audit_cli_main([
+        "summarize", "--predictions", str(out_dir / "predictions.csv"), "--out", str(out_dir), "--bootstrap", "20",
+    ]) == 0
+    assert "clam100 4/4 (100.0%)" in capsys.readouterr().out
+    preds.drop(columns=["strict_empty", "fallback"]).to_csv(tmp_path / "external.csv", index=False)
+    assert audit_cli_main([
+        "summarize", "--predictions", str(tmp_path / "external.csv"), "--out", str(out_dir), "--bootstrap", "20",
+    ]) == 0
+    assert "[WARN] Strict-empty bags: Not recorded" in capsys.readouterr().out
+
+
+def test_components_span_contours_with_different_grid_phases():
+    # CLAM starts a new grid at each contour's bounding box, so contours do not share a phase.
+    coords = torch.from_numpy(np.vstack([_grid(10, 10), _grid(10, 10, x=37, y=5003)]))
+    kept, was_empty = select_cleanup_indices(200, coords, "k1", grid_step=256)
+    assert kept.tolist() == list(range(100)) and was_empty is False
+    # Contours less than one patch apart are one component, whatever their phases (a shared grid would collide).
+    touching = torch.from_numpy(np.vstack([_grid(10, 10), _grid(10, 10, x=37, y=2400)]))
+    assert len(select_policy_indices(torch.zeros(200, 8), touching, "k1", grid_step=256)) == 200
+
+
+def test_grid_step_comes_from_metadata_or_the_caller(tmp_path: Path):
+    for name, attrs, expected in (
+        ("clam", {"patch_size": 256, "downsample": (4.0, 4.0001)}, 1024),
+        ("clam_stride", {"patch_size": 256, "step_size": 128, "downsample": (1.0, 1.0)}, 128),
+        ("trident", {"patch_size": 256, "patch_size_level0": 512, "overlap": 0}, 512),
+        ("trident_overlap", {"patch_size": 256, "patch_size_level0": 512, "overlap": 64}, None),
+        ("no_downsample", {"patch_size": 256}, None),
+        ("bare", {}, None),
+    ):
+        _write_clam_bag(tmp_path / f"{name}.h5", _grid(10, 10), **attrs)
+        assert load_slide_bag(tmp_path, name)["grid_step"] == expected, name
+
+    _, _, ckpt_path = _make_synthetic_audit_fixture(tmp_path / "toy")
+    meta_path = tmp_path / "bare.csv"
+    pd.DataFrame({"slide_id": ["bare", "no_downsample"], "label": [0, 1]}).to_csv(meta_path, index=False)
+    command = [
+        "run", "--features-dir", str(tmp_path), "--metadata", str(meta_path), "--checkpoint", str(ckpt_path),
+        "--policies", "k1", "--draws", "1", "--bootstrap", "20", "--out", str(tmp_path / "out"),
+    ]
+    with pytest.raises(ValueError, match="needs the level-0 grid step"):
+        audit_cli_main(command)
+    assert audit_cli_main([*command, "--level0-span", "256"]) == 0
 
 
 def test_multidraw_aggregations_and_metrics():

@@ -26,7 +26,7 @@ BANNED_CI = re.compile(
             r"\bStage " + r"1\b",
             "yuan2026" + "bagshift",
             r"2608\." + "15970",
-            "/home/" + "rcyuan",
+            r"/home/[^/]+/",
             "/media/" + "NAS",
             "XT" + "Data",
             "yang" + "lab",

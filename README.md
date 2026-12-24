@@ -18,7 +18,7 @@ bagshift/
 ├── splits/             # De-identified 0-PHI split CSVs (CAMELYON16, CAMELYON17, PANDA, TCGA->CPTAC)
 ├── scripts/            # Training, evaluation, hypergeometric theory, 2x2 DiD, and calibration pipelines
 ├── reproduce/          # Self-contained reproduction of all 24 tables (+12 table notes), 10 figures, and graphical abstract
-├── tests/              # Automated unit, CLI, statistical, and zero-drift table regression tests (91 tests)
+├── tests/              # Automated unit, CLI, statistical, and zero-drift table regression tests
 ├── LICENSE             # MIT License
 └── pyproject.toml      # Package metadata and CLI entry point (v1.1.0)
 ```
@@ -51,7 +51,7 @@ bagshift-audit check-env
 
 ## 5-Minute Quickstart (Synthetic Data, CPU-Only)
 
-Run a complete paired front-end audit—including automatic exact-cardinality uniform random controls ($E_{\mathrm{rand}}$), multi-draw aggregations, centered-null Holm-Bonferroni bootstrap tests, and calibration diagnostics—without downloading any WSI dataset:
+Run a complete end-to-end paired audit in under a minute without downloading any WSI dataset:
 
 ```bash
 python - <<'PY'
@@ -64,33 +64,43 @@ feat_dir = root / "features"
 feat_dir.mkdir(parents=True, exist_ok=True)
 rng = np.random.default_rng(7)
 
-# 1. Create a lightweight frozen ABMIL checkpoint (2 classes, 16-d embeddings)
+# Every slide has two disconnected tissue fragments: 40 patches, then a small one of 10 patches
+def grid(xs, ys):
+    return np.stack(np.meshgrid(xs * 256, ys * 256), axis=-1).reshape(-1, 2)
+
+coords = np.vstack([grid(np.arange(8), np.arange(5)), grid(np.arange(20, 25), np.arange(2))])
+tissue = np.array([0.92] * 40 + [0.80] * 10, dtype=np.float32)
+
+def make_bag(label):
+    feats = rng.normal(0, 1.0, size=(50, 16)).astype(np.float32)
+    if label:
+        feats[40:] += np.tile([1.0, -1.0], 8).astype(np.float32)  # the lesion sits only in the small fragment
+    return feats
+
+# 1. Train a toy ABMIL on full bags, then freeze it
 torch.manual_seed(7)
 cfg = {"visual_dim": 16, "hidden_dim": 32, "embedding_dim": 16, "attention_dim": 16, "num_classes": 2, "dropout": 0.0}
-model = PandaMIL(**cfg).eval()
+model = PandaMIL(**cfg)
+y = torch.arange(64) % 2
+x = torch.from_numpy(np.stack([make_bag(int(label)) for label in y]))
+mask = torch.ones(x.shape[:2], dtype=torch.bool)
+optimizer = torch.optim.Adam(model.parameters(), lr=0.01)
+for _ in range(60):
+    optimizer.zero_grad()
+    torch.nn.functional.cross_entropy(model.encode(x, mask)[1], y).backward()
+    optimizer.step()
 torch.save({"model": model.state_dict(), "config": {"model": cfg, "seed": 7}}, root / "abmil.pt")
 
-# 2. Generate 24 synthetic slides (val + test) with two disconnected tissue fragments
+# 2. Write 60 new synthetic slides (20 val + 40 test)
 rows = []
-for i in range(24):
-    sid = f"slide_{i:03d}"
-    label = i % 2
-    split = "val" if i < 8 else "test"
-    coords_a = np.stack(np.meshgrid(np.arange(8) * 256, np.arange(5) * 256), axis=-1).reshape(-1, 2)
-    coords_b = np.stack(np.meshgrid(np.arange(20, 25) * 256, np.arange(2) * 256), axis=-1).reshape(-1, 2)
-    coords = np.vstack([coords_a, coords_b]).astype(np.int64)
-    feats = rng.normal(0, 0.3, size=(50, 16)).astype(np.float32)
-    if label == 1:
-        feats[40:, ::2] += 2.0   # focal lesion inside the smaller satellite component
-        feats[40:, 1::2] -= 2.0
-    tissue = np.full(50, 0.92, dtype=np.float32)
-    tissue[40:] = 0.80
+for i in range(60):
+    sid, label = f"slide_{i:03d}", i % 2
     with h5py.File(feat_dir / f"{sid}.h5", "w") as h5:
-        h5.create_dataset("features", data=feats)
+        h5.create_dataset("features", data=make_bag(label))
         h5.create_dataset("coords", data=coords)
         h5.create_dataset("tissue_fraction", data=tissue)
-        h5.attrs["level0_span"] = 256
-    rows.append({"slide_id": sid, "label": label, "split": split, "subgroup": "micro" if label else "normal"})
+        h5.attrs["level0_span"] = 256  # level-0 pixels between neighbouring patches
+    rows.append({"slide_id": sid, "label": label, "split": "val" if i < 20 else "test", "subgroup": "micro" if label else "normal"})
 
 pd.DataFrame(rows).to_csv(root / "metadata.csv", index=False)
 PY
@@ -104,14 +114,43 @@ bagshift-audit run \
   --bootstrap 500 \
   --out /tmp/bagshift_quickstart/report
 
-bagshift-audit summarize \
-  --predictions /tmp/bagshift_quickstart/report/predictions.csv \
-  --reference full \
-  --bootstrap 500 \
-  --out /tmp/bagshift_quickstart/summary
+cat /tmp/bagshift_quickstart/report/audit_report.md
 ```
 
-Outputs include `predictions.csv`, machine-readable `audit_report.json`, and a human-readable `audit_report.md` with deployment checklist diagnostics. You can also supply any custom PyTorch/Python predictor via `--predictor my_module:predict_slide`, or audit external model outputs directly via `bagshift-audit summarize`.
+`k1` and `t90` delete the small lesion-bearing fragment, so their AUROC drops to about chance while `full` stays near 100; `s8` keeps both fragments and changes nothing.
+
+The command produces:
+- `predictions.csv` — per-slide, per-policy, per-draw predictions (including automatic exact-cardinality random controls for `s8`, `k1`, `t90`), with `strict_empty` and `fallback` columns
+- `audit_report.json` — machine-readable paired deltas, 95% CIs, Holm-adjusted p-values, strict-empty bag counts and rates, $E_{\mathrm{rand}}$, multi-draw aggregations, calibration/threshold transfer, and hypergeometric miss risk
+- `audit_report.md` — formatted summary tables and deployment audit checklist (its strict-empty line is also printed in the terminal)
+
+You can also run from a YAML config (`bagshift-audit run --config audit.yaml`; relative paths, including those inside the YAML, resolve against the current directory) or supply any custom PyTorch/Python scoring function via `--predictor my_module:predict_slide`.
+
+---
+
+## Grid Step and Strictly Empty Bags
+
+**Grid step.** The component rules (`clam<a_t>`, `s<N>`, `k<K>`) need the distance between neighbouring patches in level-0 pixels. For `.h5` bags the CLI reads it from the file attribute `level0_span` (BagShift), else from the `coords` attributes `patch_size_level0` (TRIDENT, no overlap) or `patch_size` × `downsample` (CLAM; `step_size` replaces `patch_size` when present). `.pt` dictionaries use the key `level0_span` or `grid_step`. The step is never guessed from the coordinates: without metadata the run stops with an error until you pass `--level0-span <pixels>` (YAML key `level0_span`). That option also overrides stored values, which overlapping CLAM tiles need because CLAM does not record their stride. Patches belong to one component when their boxes touch, so CLAM exports in which every contour has its own grid offset are handled.
+
+**Strictly empty bags.** A cleanup rule can admit no patch at all; at 20×, `clam100` empties 377 of the 954 PANDA test biopsies. A strict pipeline would return no prediction for such a slide. The CLI scores a fallback bag instead (the largest component, or the highest-tissue patch for `t<pct>`), flags the slide in `predictions.csv`, and reports the count, rate, and fallback in the JSON, the Markdown, and the terminal. A run with any strictly empty bag shows `[WARN]`, and none of its checks is reported as `[PASS]`.
+
+---
+
+## Model-Agnostic Audit Directly from a Predictions CSV
+
+If you already have predictions from any external WSI-MIL pipeline (CLAM, TransMIL, Prov-GigaPath, UNI, Virchow2, etc.), you do **not** need to modify your model code. Export a CSV with columns `slide_id, label, policy, probability` (plus optional `split, seed, draw, control, group_id, subgroup, selected_count, reference_count, strict_empty, fallback`) and run:
+
+```bash
+bagshift-audit summarize \
+  --predictions path/to/predictions.csv \
+  --reference full \
+  --bootstrap 2000 \
+  --out artifacts/audit_summary
+```
+
+Without a `strict_empty` column (or rows with `selected_count` 0), the report warns that strictly empty bags were not recorded.
+
+For ordinal grading tasks (e.g., ISUP 0–5), provide an integer `prediction` column and pass `--task grading` (automatically inferred when `label` has >2 classes) to compute paired **QWK** and **macro balanced accuracy**.
 
 ---
 
@@ -122,7 +161,7 @@ Outputs include `predictions.csv`, machine-readable `audit_report.json`, and a h
 | Reference | `full` | All admitted patches | No |
 | Tissue threshold | `t75`, `t90`, `t100` (or `t<pct>`) | Retain patches with `tissue_fraction >= pct/100` | Yes |
 | Small-fragment pruning | `s8`, `s32` (or `s<N>`) | Drop 8-connected components with `< N` patches | Yes |
-| CLAM area filter | `clam100` (or `clam<a_t>`) | Drop components below `a_t * 512^2` level-0 px | Yes |
+| CLAM area filter | `clam100` (or `clam<a_t>`) | Keep components larger than `a_t * 512^2` level-0 px (patch count × step²) | Yes |
 | Largest-$K$ components | `k1`, `k2`, `k3` (or `k<K>`) | Retain only the $K$ largest connected components | Yes |
 | Random inference cap | `cap_128`, `cap_512`, `cap_1000`, `cap_2048` | Uniform without-replacement draw of `min(B, N)` | Multi-draw (`mean`/`max`/`noisy_or`) |
 | Spatial & coverage selectors | `dispersed_<B>`, `localized_<B>`, `stripe_<B>`, `stratified_<B>`, `kcenter_<B>` | Controlled geometry & coverage selectors | Multi-draw (`mean`/`max`/`noisy_or`) |

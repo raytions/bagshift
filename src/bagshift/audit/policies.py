@@ -12,7 +12,7 @@ import numpy as np
 import torch
 import torch.nn.functional as F
 
-from bagshift.camelyon.data import _minimum_positive_step, tissue_component_indices
+from bagshift.panda.data import filter_components_by_size, select_largest_components
 from bagshift.policies import stable_seed
 
 
@@ -201,28 +201,24 @@ def _feature_kcenter_indices(features: torch.Tensor, keep: int, rng: random.Rand
     return sorted(chosen)
 
 
-def select_policy_indices(
-    features: torch.Tensor,
+def select_cleanup_indices(
+    count: int,
     coords: torch.Tensor | None,
     spec: str | PolicySpec | dict[str, Any],
     *,
-    seed: int = 3407,
-    draw: int = 0,
     slide_id: str = "slide",
     tissue_fraction: torch.Tensor | None = None,
-    grid_step: int | tuple[int, int] | None = None,
-) -> torch.Tensor:
-    """Return sorted 1-D patch indices admitted by ``spec`` for one slide."""
+    grid_step: int | None = None,
+) -> tuple[torch.Tensor, bool]:
+    """Apply a cleanup rule to a ``count``-patch bag and return ``(indices, was_empty)``.
+
+    ``was_empty`` is True when the rule admits no patch, i.e. a strict pipeline would emit an empty bag.
+    ``indices`` then holds the fallback bag: the largest component, or the highest-tissue patch for ``t<pct>``.
+    ``grid_step`` is the level-0 distance between neighbouring patches; it is never inferred from ``coords``,
+    because CLAM starts a new grid at every contour.
+    """
     policy = parse_policy_spec(spec)
-    count = int(len(features))
-    if count < 1:
-        raise ValueError("Bag must contain at least one patch")
-
-    kind = policy.kind
-    if kind == "full":
-        return torch.arange(count, dtype=torch.long)
-
-    if kind == "tissue_threshold":
+    if policy.kind == "tissue_threshold":
         if tissue_fraction is None:
             raise ValueError(
                 f"Policy {policy.name!r} requires a 'tissue_fraction' array of shape ({count},)"
@@ -232,32 +228,59 @@ def select_policy_indices(
             raise ValueError(
                 f"tissue_fraction length {len(tf)} does not match feature count {count}"
             )
-        threshold = float(policy.params["threshold"])
-        idx = torch.nonzero(tf >= threshold - 1e-6).flatten()
-        if len(idx) == 0:
-            idx = tf.argmax().reshape(1)
-        return idx.long()
+        idx = torch.nonzero(tf >= float(policy.params["threshold"]) - 1e-6).flatten()
+        was_empty = len(idx) == 0
+        return (tf.argmax().reshape(1) if was_empty else idx).long(), was_empty
 
-    if kind in {"clam", "small_component", "largest_k"}:
-        xy = _require_coords(coords, policy.name, count)
-        if kind == "small_component":
-            return tissue_component_indices(
-                xy, components=count, grid_step=grid_step, min_size=int(policy.params["min_size"])
-            )
-        if kind == "largest_k":
-            return tissue_component_indices(
-                xy, components=int(policy.params["components"]), grid_step=grid_step, min_size=1
-            )
+    xy = _require_coords(coords, policy.name, count)
+    if grid_step is None:
+        raise ValueError(
+            f"Policy {policy.name!r} on slide {slide_id!r} needs the level-0 grid step in pixels, and the feature "
+            "file does not record it. Store it as the 'level0_span' attribute, keep the 'patch_size' and "
+            "'downsample' attributes that CLAM writes on 'coords', or pass --level0-span (grid_step= in Python)."
+        )
+    step = int(grid_step)
+    if step < 1:
+        raise ValueError(f"grid_step must be a positive number of level-0 pixels, got {grid_step}")
+    if policy.kind == "largest_k":
+        return select_largest_components(xy, int(policy.params["components"]), patch_size=step), False
+    if policy.kind == "small_component":
+        return filter_components_by_size(xy, int(policy.params["min_size"]), patch_size=step)
+    if policy.kind == "clam":
         # CLAM keeps contours with area > a_t * 512^2 level-0 px; n patches cover n * step^2.
-        if grid_step is None:
-            step = max(1, min(_minimum_positive_step(xy[:, 0]), _minimum_positive_step(xy[:, 1])))
-        elif isinstance(grid_step, tuple):
-            step = max(1, min(int(grid_step[0]), int(grid_step[1])))
-        else:
-            step = max(1, int(grid_step))
-        area_threshold = int(policy.params["area_threshold"])
-        min_size = max(1, area_threshold * (512**2) // (step**2) + 1)
-        return tissue_component_indices(xy, components=count, grid_step=grid_step, min_size=min_size)
+        min_size = int(policy.params["area_threshold"]) * 512**2 // step**2 + 1
+        return filter_components_by_size(xy, min_size, patch_size=step)
+    raise ValueError(f"Not a cleanup policy: {policy.name!r}")
+
+
+def select_policy_indices(
+    features: torch.Tensor,
+    coords: torch.Tensor | None,
+    spec: str | PolicySpec | dict[str, Any],
+    *,
+    seed: int = 3407,
+    draw: int = 0,
+    slide_id: str = "slide",
+    tissue_fraction: torch.Tensor | None = None,
+    grid_step: int | None = None,
+) -> torch.Tensor:
+    """Return sorted 1-D patch indices for one slide.
+
+    A cleanup rule that admits nothing yields its fallback bag; use ``select_cleanup_indices`` to detect that.
+    """
+    policy = parse_policy_spec(spec)
+    count = int(len(features))
+    if count < 1:
+        raise ValueError("Bag must contain at least one patch")
+
+    kind = policy.kind
+    if kind == "full":
+        return torch.arange(count, dtype=torch.long)
+
+    if policy.is_cleanup:
+        return select_cleanup_indices(
+            count, coords, policy, slide_id=slide_id, tissue_fraction=tissue_fraction, grid_step=grid_step
+        )[0]
 
     rng = random.Random(stable_seed(seed, draw, slide_id, policy.name))
 

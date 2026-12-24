@@ -23,6 +23,7 @@ from bagshift.audit.policies import (
     aggregate_multidraw_probabilities,
     exact_cardinality_random_indices,
     parse_policy_spec,
+    select_cleanup_indices,
     select_policy_indices,
 )
 from bagshift.audit.runner import (
@@ -60,6 +61,7 @@ __all__ = [
     "quadratic_weighted_kappa",
     "run_audit",
     "run_audit_from_config",
+    "select_cleanup_indices",
     "select_policy_indices",
     "summarize_predictions",
 ]

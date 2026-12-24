@@ -1,4 +1,4 @@
-"""Graphical Abstract for Medical Image Analysis: 3-panel clinical story.
+"""Graphical abstract: 3-panel clinical story.
 
 Output: 10 x 4 in (2.5:1), 300 dpi, 3000 x 1200 px, as pdf, png, and LZW-compressed tif.
 Reads directly from reproduce/results/{round6,plan_a} and bundled test_065 case assets.

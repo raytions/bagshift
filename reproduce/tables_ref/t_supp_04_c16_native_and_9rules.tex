@@ -1,18 +1,30 @@
-\multicolumn{10}{l}{\emph{Panel A: Native raw-WSI CLAM \texttt{segmentTissue} vs.\ patch-grid 8-CC on CAMELYON16 (UNI2-h)}} \\
-Native CLAM ($a_t{=}100$, raw WSI) & 98.7\% & 100.0\% & $+0.01$ {\tiny[$0.00$, $+0.03$]} & $0.00$ & $0.00$ & $0.00$ & --- & --- & --- \\
-Patch-grid 8-CC CLAM100 & 93.2\% & 100.0\% & $+0.03$ {\tiny[$0.00$, $+0.11$]} & $+0.20$ & $+0.41$ & $+0.74$ & --- & --- & --- \\
-\quad Native $-$ grid (CLAM100) & --- & --- & $-0.02$ {\tiny[$-0.10$, $+0.01$]} & $-0.20$ & $-0.41$ & $-0.74$ & --- & --- & --- \\
-Native CLAM largest contour (K1) & 62.2\% & 75.0\% & $-6.85$ {\tiny[$-12.38$, $-2.45$]} & $-12.24$ & $-24.49$ & $-23.70$ & --- & --- & --- \\
-Patch-grid 8-CC K1 & 48.7\% & 77.1\% & $\mathbf{-6.49}$ {\tiny[$-12.10$, $-2.17$]} & $-11.02$ & $-22.04$ & $-25.19$ & --- & --- & --- \\
-\quad Native K1 excess ($E_{\mathrm{rand}}$) & --- & --- & $-6.67$ {\tiny[$-12.17$, $-2.30$]} & $-11.53$ & $-23.06$ & $-21.11$ & --- & --- & --- \\
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+\multicolumn{7}{@{}l@{}}{\makebox[0pt][l]{\parbox[t]{\textwidth}{\raggedright\emph{Panel A: Native raw-WSI CLAM \texttt{segmentTissue} vs.\ patch-grid 8-CC on CAMELYON16 (UNI2-h)}}}} \\
+Filter & Kept patches (\%) & Positive slides that keep tumor (\%) & $\Delta$AUROC [95\% CI] & $\Delta$BAcc & $\Delta$Sens. & $\Delta$Small \\
 \midrule
-\multicolumn{10}{l}{\emph{Panel B: All 9 cleanup rules ($\Delta$AUROC, $\Delta$Sens., $E_{\mathrm{rand}}$) across C16 UNI2-h, C16 Virchow2, and C17 LOCO (Unified val.-sel.)}} \\
-Tissue fraction $\ge 0.75$ & $+0.02$ {\tiny[$0.00$, $+0.10$]} & $0.00$ & $+0.03$ & $-0.02$ {\tiny[$-0.31$, $+0.23$]} & $0.00$ & $+0.04$ & $-0.52$ {\tiny[$-2.23$, $+0.32$]} & $-1.00$ & $-0.27$ \\
-Tissue fraction $\ge 0.90$ & $+0.02$ {\tiny[$-0.03$, $+0.10$]} & $0.00$ & $+0.13$ & $-0.05$ {\tiny[$-0.38$, $+0.26$]} & $-0.41$ & $+0.05$ & $-0.85$ {\tiny[$-2.67$, $+0.21$]} & $-1.40$ & $-0.36$ \\
-Tissue fraction $= 1.0$ & $+0.01$ {\tiny[$-0.05$, $+0.11$]} & $0.00$ & $+0.12$ & $-0.20$ {\tiny[$-0.90$, $+0.43$]} & $-2.04$ & $-0.12$ & $-1.07$ {\tiny[$-2.90$, $+0.02$]} & $-2.19$ & $-0.50$ \\
-Drop components $<$8p & $+0.01$ {\tiny[$0.00$, $+0.06$]} & $0.00$ & $+0.01$ & $+0.06$ {\tiny[$-0.02$, $+0.24$]} & $0.00$ & $+0.06$ & $+0.02$ {\tiny[$-0.06$, $+0.09$]} & $+0.10$ & $+0.05$ \\
-Drop components $<$32p & $+0.02$ {\tiny[$0.00$, $+0.09$]} & $+0.41$ & $+0.02$ & $+0.09$ {\tiny[$-0.02$, $+0.34$]} & $0.00$ & $+0.09$ & $+0.09$ {\tiny[$-0.09$, $+0.30$]} & $+0.10$ & $+0.27$ \\
-CLAM default ($a_t{=}100$) & $+0.03$ {\tiny[$0.00$, $+0.11$]} & $+0.41$ & $+0.10$ & $+0.07$ {\tiny[$-0.02$, $+0.31$]} & $0.00$ & $+0.09$ & $+0.12$ {\tiny[$-0.11$, $+0.40$]} & $+0.10$ & $+0.51$ \\
-Keep 3 largest components & $-0.08$ {\tiny[$-0.46$, $+0.14$]} & $-1.63$ & $+0.04$ & $-0.69$ {\tiny[$-2.64$, $+0.38$]} & $-2.04$ & $-0.49$ & $-0.53$ {\tiny[$-1.35$, $+0.19$]} & $-1.35$ & $+0.15$ \\
-Keep 2 largest components & $-0.12$ {\tiny[$-0.53$, $+0.09$]} & $-3.27$ & $-0.10$ & $-0.79$ {\tiny[$-2.86$, $+0.33$]} & $-3.67$ & $-0.66$ & $-2.34$ {\tiny[$-4.19$, $-0.80$]} & $-5.08$ & $-1.13$ \\
-Keep largest (K1; manual) & $\mathbf{-6.49}$ {\tiny[$-12.10$, $-2.17$]} & $-22.04$ & $-5.88$ & $-6.60$ {\tiny[$-11.62$, $-2.49$]} & $-21.22$ & $-5.85$ & $\mathbf{-7.47}$ {\tiny[$-10.22$, $-4.86$]} & $\mathbf{-15.83}$ & $\mathbf{-5.48}$ \\
+Native CLAM ($a_t{=}100$, raw WSI) & 98.7 & 100.0 & $+0.01$ {\fontsize{6.1}{7}\selectfont [$0.00$, $+0.03$]} & $0.00$ & $0.00$ & $0.00$ \\
+Patch-grid 8-CC CLAM100 & 93.2 & 100.0 & $+0.03$ {\fontsize{6.1}{7}\selectfont [$0.00$, $+0.11$]} & $+0.20$ & $+0.41$ & $+0.74$ \\
+\quad Native $-$ grid (CLAM100) & --- & --- & $-0.02$ {\fontsize{6.1}{7}\selectfont [$-0.10$, $+0.01$]} & $-0.20$ & $-0.41$ & $-0.74$ \\
+Native CLAM largest contour (K1) & 62.2 & 75.0 & $-6.85$ {\fontsize{6.1}{7}\selectfont [$-12.38$, $-2.45$]} & $-12.24$ & $-24.49$ & $-23.70$ \\
+Patch-grid 8-CC K1 & 48.7 & 77.1 & $\mathbf{-6.49}$ {\fontsize{6.1}{7}\selectfont [$-12.10$, $-2.17$]} & $-11.02$ & $-22.04$ & $-25.19$ \\
+\quad Native K1 excess ($E_{\mathrm{rand}}$) & --- & --- & $-6.67$ {\fontsize{6.1}{7}\selectfont [$-12.17$, $-2.30$]} & $-11.53$ & $-23.06$ & $-21.11$ \\
+\end{tabular*}\par\vspace{3pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrrrrrr@{}}
+\toprule
+\multicolumn{10}{@{}l@{}}{\makebox[0pt][l]{\parbox[t]{\textwidth}{\raggedright\emph{Panel B: All 9 cleanup rules vs.\ full bag across C16 UNI2-h, C16 Virchow2, and C17 LOCO (unified validation-selection)}}}} \\
+ & \multicolumn{3}{c}{C16 UNI2-h} & \multicolumn{3}{c}{C16 Virchow2} & \multicolumn{3}{c}{C17 LOCO UNI2-h} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}
+Rule (keep condition) & $\Delta$AUROC [95\% CI] & $\Delta$Sens. & $E_{\mathrm{rand}}$ & $\Delta$AUROC [95\% CI] & $\Delta$Sens. & $E_{\mathrm{rand}}$ & $\Delta$AUROC [95\% CI] & $\Delta$Sens. & $E_{\mathrm{rand}}$ \\
+\midrule
+Tissue fraction $\ge 0.75$ & $+0.02$ {\fontsize{6.1}{7}\selectfont [$0.00$, $+0.10$]} & $0.00$ & $+0.03$ & $-0.02$ {\fontsize{6.1}{7}\selectfont [$-0.31$, $+0.23$]} & $0.00$ & $+0.04$ & $-0.52$ {\fontsize{6.1}{7}\selectfont [$-2.23$, $+0.32$]} & $-1.00$ & $-0.27$ \\
+Tissue fraction $\ge 0.90$ & $+0.02$ {\fontsize{6.1}{7}\selectfont [$-0.03$, $+0.10$]} & $0.00$ & $+0.13$ & $-0.05$ {\fontsize{6.1}{7}\selectfont [$-0.38$, $+0.26$]} & $-0.41$ & $+0.05$ & $-0.85$ {\fontsize{6.1}{7}\selectfont [$-2.67$, $+0.21$]} & $-1.40$ & $-0.36$ \\
+Tissue fraction $= 1.0$ & $+0.01$ {\fontsize{6.1}{7}\selectfont [$-0.05$, $+0.11$]} & $0.00$ & $+0.12$ & $-0.20$ {\fontsize{6.1}{7}\selectfont [$-0.90$, $+0.43$]} & $-2.04$ & $-0.12$ & $-1.07$ {\fontsize{6.1}{7}\selectfont [$-2.90$, $+0.02$]} & $-2.19$ & $-0.50$ \\
+\texttt{S8} (components $\ge$8p) & $+0.01$ {\fontsize{6.1}{7}\selectfont [$0.00$, $+0.06$]} & $0.00$ & $+0.01$ & $+0.06$ {\fontsize{6.1}{7}\selectfont [$-0.02$, $+0.24$]} & $0.00$ & $+0.06$ & $+0.02$ {\fontsize{6.1}{7}\selectfont [$-0.06$, $+0.09$]} & $+0.10$ & $+0.05$ \\
+\texttt{S32} (components $\ge$32p) & $+0.02$ {\fontsize{6.1}{7}\selectfont [$0.00$, $+0.09$]} & $+0.41$ & $+0.02$ & $+0.09$ {\fontsize{6.1}{7}\selectfont [$-0.02$, $+0.34$]} & $0.00$ & $+0.09$ & $+0.09$ {\fontsize{6.1}{7}\selectfont [$-0.09$, $+0.30$]} & $+0.10$ & $+0.27$ \\
+CLAM default ($a_t{=}100$, $>$1.50\,mm$^2$) & $+0.03$ {\fontsize{6.1}{7}\selectfont [$0.00$, $+0.11$]} & $+0.41$ & $+0.10$ & $+0.07$ {\fontsize{6.1}{7}\selectfont [$-0.02$, $+0.31$]} & $0.00$ & $+0.09$ & $+0.12$ {\fontsize{6.1}{7}\selectfont [$-0.11$, $+0.40$]} & $+0.10$ & $+0.51$ \\
+Keep 3 largest components & $-0.08$ {\fontsize{6.1}{7}\selectfont [$-0.46$, $+0.14$]} & $-1.63$ & $+0.04$ & $-0.69$ {\fontsize{6.1}{7}\selectfont [$-2.64$, $+0.38$]} & $-2.04$ & $-0.49$ & $-0.53$ {\fontsize{6.1}{7}\selectfont [$-1.35$, $+0.19$]} & $-1.35$ & $+0.15$ \\
+Keep 2 largest components & $-0.12$ {\fontsize{6.1}{7}\selectfont [$-0.53$, $+0.09$]} & $-3.27$ & $-0.10$ & $-0.79$ {\fontsize{6.1}{7}\selectfont [$-2.86$, $+0.33$]} & $-3.67$ & $-0.66$ & $-2.34$ {\fontsize{6.1}{7}\selectfont [$-4.19$, $-0.80$]} & $-5.08$ & $-1.13$ \\
+Keep largest (K1; manual) & $\mathbf{-6.49}$ {\fontsize{6.1}{7}\selectfont [$-12.10$, $-2.17$]} & $-22.04$ & $-5.88$ & $-6.60$ {\fontsize{6.1}{7}\selectfont [$-11.62$, $-2.49$]} & $-21.22$ & $-5.85$ & $\mathbf{-7.47}$ {\fontsize{6.1}{7}\selectfont [$-10.22$, $-4.86$]} & $\mathbf{-15.83}$ & $\mathbf{-5.48}$ \\
+\bottomrule
+\end{tabular*}\par\vspace{3pt}

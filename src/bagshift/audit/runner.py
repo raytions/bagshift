@@ -44,6 +44,10 @@ from bagshift.config import expand_env_vars, load_yaml
 from bagshift.panda.model import PandaMIL
 from bagshift.strong_mil import build_strong_mil
 
+MAX_DROP = 0.02  # a larger drop in the primary metric, Sens@0.5, or Spec@0.5 is a warning
+MAX_ECE_RISE = 0.05
+MIN_VAL_NEGATIVES = 20  # with fewer, a single false positive already breaks Spec >= 95%
+
 
 # ------------------------------------------------------------------ data & model loaders
 def _level0_step(handle: h5py.File) -> int | None:
@@ -70,7 +74,7 @@ def load_slide_bag(feature_dir: Path, slide_id: str) -> dict[str, Any]:
             features = torch.from_numpy(raw_feat).float()
             if features.ndim == 3 and features.shape[0] == 1:
                 features = features[0]
-            if features.ndim != 2:
+            if features.ndim != 2 and features.numel() > 0:
                 raise ValueError(f"{h5_path}: expected 2D features, got shape {tuple(features.shape)}")
 
             coords = None
@@ -142,38 +146,45 @@ def load_slide_bag(feature_dir: Path, slide_id: str) -> dict[str, Any]:
     )
 
 
-def _normalize_model_output(raw: Any) -> np.ndarray:
-    """Convert scalar probability, logits, or probability vector into 1-D class probabilities."""
+def _normalize_model_output(raw: Any, output_type: str | None = None) -> np.ndarray:
+    """Convert a model output into 1-D class probabilities.
+
+    ``output_type`` ("prob" or "logit") says what the model returns. A single number needs it, because a logit
+    inside [0, 1] looks like a probability. The dict keys ``probs``, ``probabilities``, and ``logits`` override it.
+    """
     if isinstance(raw, dict):
-        if "probs" in raw:
-            raw = raw["probs"]
-        elif "probabilities" in raw:
-            raw = raw["probabilities"]
-        elif "logits" in raw:
-            raw = raw["logits"]
+        for key, kind in (("probs", "prob"), ("probabilities", "prob"), ("logits", "logit")):
+            if key in raw:
+                raw, output_type = raw[key], kind
+                break
         else:
             raise ValueError(f"Unsupported predictor dict keys: {sorted(raw.keys())}")
-    if isinstance(raw, (float, int, np.floating, np.integer)):
-        p = float(np.clip(raw, 0.0, 1.0))
-        return np.asarray([1.0 - p, p], dtype=np.float64)
     tensor = torch.as_tensor(raw, dtype=torch.float32).detach().cpu()
-    if tensor.ndim == 0:
-        p = float(tensor.sigmoid().item()) if (tensor < 0 or tensor > 1) else float(tensor.item())
-        return np.asarray([1.0 - p, p], dtype=np.float64)
     if tensor.ndim == 2 and tensor.shape[0] == 1:
         tensor = tensor[0]
-    if tensor.ndim != 1:
+    if tensor.ndim > 1:
         raise ValueError(f"Predictor must return scalar or 1D class vector, got shape {tuple(tensor.shape)}")
     if tensor.numel() == 1:
-        val = float(tensor[0].item())
-        p = float(torch.sigmoid(tensor[0]).item()) if (val < 0 or val > 1) else val
+        if output_type is None:
+            raise ValueError(
+                "The model returns a single number per slide. Pass --output-type prob or --output-type logit "
+                "(output_type= in Python): a logit between 0 and 1 cannot be told apart from a probability."
+            )
+        p = float(tensor.double().sigmoid() if output_type == "logit" else tensor)
+        if not 0.0 <= p <= 1.0:
+            raise ValueError(f"--output-type prob, but the model returned {p:.4g}, which is outside [0, 1]")
         return np.asarray([1.0 - p, p], dtype=np.float64)
-    if (tensor >= 0).all() and abs(float(tensor.sum().item()) - 1.0) < 1e-4:
+    sums_to_one = bool((tensor >= 0).all()) and abs(float(tensor.sum().item()) - 1.0) < 1e-4
+    if output_type == "prob" and not sums_to_one:
+        raise ValueError("--output-type prob, but the class probabilities are negative or do not sum to 1")
+    if output_type != "logit" and sums_to_one:
         return tensor.numpy().astype(np.float64)
     return torch.softmax(tensor, dim=-1).numpy().astype(np.float64)
 
 
-def _wrap_nn_module(model: nn.Module, device: torch.device) -> Callable[[torch.Tensor], np.ndarray]:
+def _wrap_nn_module(
+    model: nn.Module, device: torch.device, output_type: str | None = None
+) -> Callable[[torch.Tensor], np.ndarray]:
     model = model.eval().to(device)
 
     @torch.inference_mode()
@@ -183,14 +194,14 @@ def _wrap_nn_module(model: nn.Module, device: torch.device) -> Callable[[torch.T
         if hasattr(model, "encode"):
             encoded = model.encode(bag, mask)
             logits = encoded[1] if isinstance(encoded, tuple) and len(encoded) >= 2 else encoded
-        elif hasattr(model, "forward_bag"):
-            logits = model.forward_bag(bag, mask)["logits"]
-        else:
-            try:
-                logits = model(bag, mask)
-            except TypeError:
-                logits = model(bag)
-        return _normalize_model_output(logits)
+            return _normalize_model_output({"logits": logits})
+        if hasattr(model, "forward_bag"):
+            return _normalize_model_output({"logits": model.forward_bag(bag, mask)["logits"]})
+        try:
+            output = model(bag, mask)
+        except (TypeError, RuntimeError):  # TorchScript reports an extra argument as RuntimeError
+            output = model(bag)
+        return _normalize_model_output(output, output_type)
 
     return _predict
 
@@ -200,8 +211,14 @@ def load_predictor(
     checkpoint: str | Path | None = None,
     predictor_spec: str | Callable[[torch.Tensor], Any] | None = None,
     device: str = "cpu",
+    output_type: str | None = None,
 ) -> Callable[[torch.Tensor], np.ndarray]:
-    """Load a frozen MIL predictor from a checkpoint path or ``module:callable`` spec."""
+    """Load a frozen MIL predictor from a checkpoint path or ``module:callable`` spec.
+
+    ``output_type`` ("prob" or "logit") is required for models that return a single number per slide.
+    """
+    if output_type not in (None, "prob", "logit"):
+        raise ValueError(f"output_type must be 'prob' or 'logit', got {output_type!r}")
     dev = torch.device(device)
     if predictor_spec is not None:
         if callable(predictor_spec):
@@ -210,9 +227,11 @@ def load_predictor(
             if ":" not in str(predictor_spec):
                 raise ValueError("predictor_spec must have the form 'module.path:callable_name'")
             mod_name, attr_name = str(predictor_spec).split(":", 1)
+            if os.getcwd() not in sys.path:  # the installed bagshift-audit script does not search the current directory
+                sys.path.insert(0, os.getcwd())
             module = importlib.import_module(mod_name)
             fn = getattr(module, attr_name)
-        return lambda feats: _normalize_model_output(fn(feats))
+        return lambda feats: _normalize_model_output(fn(feats), output_type)
 
     if checkpoint is None:
         raise ValueError("Either checkpoint or predictor_spec must be provided")
@@ -224,10 +243,10 @@ def load_predictor(
         payload = torch.load(ckpt_path, map_location="cpu", weights_only=False)
     except Exception:
         scripted = torch.jit.load(str(ckpt_path), map_location=dev)
-        return _wrap_nn_module(scripted, dev)
+        return _wrap_nn_module(scripted, dev, output_type)
 
     if isinstance(payload, nn.Module):
-        return _wrap_nn_module(payload, dev)
+        return _wrap_nn_module(payload, dev, output_type)
     if isinstance(payload, dict) and "model" in payload:
         architecture = payload.get("architecture") or "attention"
         if architecture == "attention":
@@ -259,26 +278,56 @@ def _infer_task(frame: pd.DataFrame, requested: str) -> str:
     return "grading"
 
 
+def _use_patient_as_group(frame: pd.DataFrame) -> pd.DataFrame:
+    """Read ``patient_id`` or ``patient`` as ``group_id`` when the table has no ``group_id`` column."""
+    alias = next((c for c in ("group_id", "patient_id", "patient") if c in frame.columns), "group_id")
+    return frame.rename(columns={alias: "group_id"})
+
+
+def _keep_val_and_test(frame: pd.DataFrame, source: str, warnings_list: list[str]) -> pd.DataFrame:
+    """Keep ``val`` and ``test`` rows, report what is dropped, and never evaluate on another split instead."""
+    if "split" not in frame.columns:
+        return frame.assign(split="test")
+    frame = frame.assign(split=frame["split"].astype(str).str.strip().str.lower())
+    counts = frame["split"].value_counts()
+    if "test" not in counts:
+        raise ValueError(
+            f"{source} has no split='test' rows (found: {', '.join(counts.index)}). Label the slides to evaluate "
+            "'test', or remove the split column to evaluate every row."
+        )
+    dropped = counts.drop(["val", "test"], errors="ignore")
+    if len(dropped):
+        names = ", ".join(f"{name} ({n})" for name, n in dropped.items())
+        warnings_list.append(f"Dropped {dropped.sum()} rows whose split is neither 'val' nor 'test': {names}.")
+    return frame[frame["split"].isin(["val", "test"])].reset_index(drop=True)
+
+
 def _pivot_cells(
     sub: pd.DataFrame,
     slide_order: list[str],
     value_col: str,
 ) -> tuple[np.ndarray, list[tuple[int, int]]]:
     """Return ``[C, N]`` matrix indexed by sorted ``(seed, draw)`` cells."""
-    piv = sub.pivot_table(
-        index=["seed", "draw"],
-        columns="slide_id",
-        values=value_col,
-        aggfunc="mean",
-    )
-    missing = [sid for sid in slide_order if sid not in piv.columns]
+    piv = sub.pivot(index=["seed", "draw"], columns="slide_id", values=value_col)
+    piv = piv.reindex(columns=slide_order).sort_index()
+    missing = piv.columns[piv.isna().any()].tolist()
     if missing:
-        raise ValueError(f"Policy subset is missing {len(missing)} slides (first: {missing[0]!r})")
-    piv = piv[slide_order].sort_index()
-    if piv.isna().any().any():
-        raise ValueError("Missing (seed, draw, slide_id) predictions in paired audit table")
+        raise ValueError(
+            f"Policy {sub['policy'].iloc[0]!r} has no score for {len(missing)} of {len(slide_order)} slides in at least "
+            f"one (seed, draw) cell (first: {missing[0]!r}). If the front end emptied these slides, keep one row per "
+            "slide with strict_empty=True and the score that your pipeline assigns, so that the audit counts them."
+        )
     cells = [(int(s), int(d)) for s, d in piv.index.tolist()]
     return piv.to_numpy(dtype=np.float64), cells
+
+
+def _why_not_uniform(policy: str) -> str | None:
+    """Say why the hypergeometric formula does not apply to ``policy``; None if it draws patches uniformly."""
+    try:
+        kind = parse_policy_spec(policy).kind
+    except ValueError:
+        return "unknown policy name"
+    return None if kind in {"cap", "dispersed", "random_keep"} else "not a uniform draw"
 
 
 def _clean_json(obj: Any) -> Any:
@@ -304,6 +353,11 @@ def _fmt(val: float | None, pct: bool = False, signed: bool = False) -> str:
     return f"{sign}{scaled:.2f}" if pct else f"{sign}{scaled:.4f}"
 
 
+def _fmt_delta(row: dict[str, Any], key: str) -> str:
+    lo, hi = row[f"{key}_ci_95"]
+    return f"{_fmt(row[key], pct=True, signed=True)} [{_fmt(lo, pct=True)}, {_fmt(hi, pct=True)}]"
+
+
 def _fmt_strict_empty(row: dict[str, Any], n_slides: int) -> str:
     n = row["strict_empty_bags"]
     if n is None:
@@ -323,7 +377,8 @@ def _render_markdown_report(report: dict[str, Any]) -> str:
         f"- **Task:** `{task}` (primary metric: `{primary}`, reference policy: `{ref}`)",
         f"- **Evaluation cohort:** {meta['n_test_slides']} slides"
         + (f" across {meta['n_groups']} groups (cluster bootstrap)" if meta["n_groups"] else " (label-stratified slide bootstrap)"),
-        f"- **Validation split for threshold transfer:** {meta['n_val_slides']} slides",
+        f"- **Validation split for threshold transfer:** {meta['n_val_slides']} slides ({meta['n_val_negatives']} negative)",
+        f"- **Slides empty before the audit (not scored):** {len(meta['empty_before_audit'])}",
         f"- **Bootstrap replicates:** {meta['n_bootstrap']} (seed {meta['seed']}, centered-null two-sided p-value + Holm-Bonferroni)",
     ]
     if report.get("warnings"):
@@ -335,9 +390,9 @@ def _render_markdown_report(report: dict[str, Any]) -> str:
     lines.append("")
     if task == "binary":
         lines.append(
-            "| Policy | Retention | Strict-empty bags | AUROC (%) | ΔAUROC [95% CI] | p_holm | BAcc@0.5 (%) | Sens@0.5 (%) | Spec@0.5 (%) | Brier | ECE |"
+            "| Policy | Retention | Strict-empty bags | AUROC (%) | ΔAUROC [95% CI] | p_holm | BAcc@0.5 (%) | Sens@0.5 (%) | ΔSens@0.5 [95% CI] | Spec@0.5 (%) | ΔSpec@0.5 [95% CI] | Brier | ECE |"
         )
-        lines.append("|---|---:|---:|---:|---|---:|---:|---:|---:|---:|---:|")
+        lines.append("|---|---:|---:|---:|---|---:|---:|---:|---|---:|---|---:|---:|")
         for row in report["policy_results"]:
             ci = row["delta_primary_ci_95"]
             ci_str = f"{_fmt(row['delta_primary'], pct=True, signed=True)} [{_fmt(ci[0], pct=True)}, {_fmt(ci[1], pct=True)}]"
@@ -345,7 +400,8 @@ def _render_markdown_report(report: dict[str, Any]) -> str:
             lines.append(
                 f"| `{row['policy']}` | {ret} | {_fmt_strict_empty(row, meta['n_test_slides'])} | {_fmt(row['metrics']['auroc'], pct=True)} | "
                 f"{ci_str} | {_fmt(row['p_holm'])} | {_fmt(row['metrics']['bacc'], pct=True)} | "
-                f"{_fmt(row['metrics']['sens'], pct=True)} | {_fmt(row['metrics']['spec'], pct=True)} | "
+                f"{_fmt(row['metrics']['sens'], pct=True)} | {_fmt_delta(row, 'delta_sens')} | "
+                f"{_fmt(row['metrics']['spec'], pct=True)} | {_fmt_delta(row, 'delta_spec')} | "
                 f"{_fmt(row['metrics']['brier'])} | {_fmt(row['metrics']['ece'])} |"
             )
     else:
@@ -359,6 +415,12 @@ def _render_markdown_report(report: dict[str, Any]) -> str:
                 f"| `{row['policy']}` | {ret} | {_fmt_strict_empty(row, meta['n_test_slides'])} | {_fmt(row['metrics']['qwk'], pct=True)} | "
                 f"{ci_str} | {_fmt(row['p_holm'])} | {_fmt(row['metrics']['bacc'], pct=True)} |"
             )
+    lines.append("")
+    lines.append(
+        "Strictly empty bags count as 0% retention and are scored on the fallback bag. The counts come from the "
+        "extracted patch grid, so they are a lower bound on the raw-slide rate: slides that upstream segmentation "
+        "emptied must be counted separately from the segmentation log."
+    )
     lines.append("")
 
     # E_rand table
@@ -390,8 +452,8 @@ def _render_markdown_report(report: dict[str, Any]) -> str:
             "Multi-draw averaging can recover ranking (AUROC) while leaving single-draw or fixed-threshold operating sensitivity depressed."
         )
         lines.append("")
-        lines.append("| Policy | Draws | Mode | AUROC (%) | ΔAUROC vs Ref | BAcc@0.5 (%) | Sens@0.5 (%) | Brier | ECE |")
-        lines.append("|---|---:|---|---:|---:|---:|---:|---:|---:|")
+        lines.append("| Policy | Draws | Mode | AUROC (%) | ΔAUROC vs Ref | BAcc@0.5 (%) | Sens@0.5 (%) | ΔSens@0.5 [95% CI] | ΔSpec@0.5 [95% CI] | Brier | ECE |")
+        lines.append("|---|---:|---|---:|---:|---:|---:|---|---|---:|---:|")
         for row in report["multidraw_results"]:
             lines.append(
                 f"| `{row['policy']}` | {row['n_draws']} | `{row['mode']}` | "
@@ -399,6 +461,7 @@ def _render_markdown_report(report: dict[str, Any]) -> str:
                 f"{_fmt(row['delta_auroc_vs_ref'], pct=True, signed=True)} | "
                 f"{_fmt(row['metrics']['bacc'], pct=True)} | "
                 f"{_fmt(row['metrics']['sens'], pct=True)} | "
+                f"{_fmt_delta(row, 'delta_sens')} | {_fmt_delta(row, 'delta_spec')} | "
                 f"{_fmt(row['metrics']['brier'])} | {_fmt(row['metrics']['ece'])} |"
             )
         lines.append("")
@@ -435,14 +498,16 @@ def _render_markdown_report(report: dict[str, Any]) -> str:
         lines.append("## 6. Small-Lesion Hypergeometric Miss-Risk Diagnostic")
         lines.append("")
         lines.append(
-            f"Estimated using median reference bag size N={report['hypergeometric_risk'][0]['median_bag_size']}:"
+            f"Estimated using median reference bag size N={report['hypergeometric_risk'][0]['median_bag_size']}. "
+            "The formula holds only for uniform random draws, so cleanup rules and spatial or feature selectors show "
+            "n/a; read their lesion loss from Sens@0.5, E_rand, and the subgroup table:"
         )
         lines.append("")
         lines.append("| Policy | Median Budget b | Lesion Size k | 1-Draw Miss Prob (%) | Multi-Draw Miss Prob (%) | Risk |")
         lines.append("|---|---:|---:|---:|---:|---|")
         for row in report["hypergeometric_risk"]:
             lines.append(
-                f"| `{row['policy']}` | {row['budget']} | {row['lesion_patches']} | "
+                f"| `{row['policy']}` | {row['budget']} | {row['lesion_patches'] or '—'} | "
                 f"{_fmt(row['p_miss_single'], pct=True)} | "
                 f"{_fmt(row['p_miss_multidraw'], pct=True)} | `{row['risk_level']}` |"
             )
@@ -450,6 +515,12 @@ def _render_markdown_report(report: dict[str, Any]) -> str:
 
     # Deployment checklist
     lines.append("## 7. Deployment Audit Checklist")
+    lines.append("")
+    lines.append(
+        f"Limits: a drop above {MAX_DROP * 100:.0f} points in the primary metric (with p_holm < 0.05), in Sens@0.5, or "
+        f"in Spec@0.5, and an ECE rise above {MAX_ECE_RISE:.2f}, are warnings. A pass means that no such change was "
+        "detected; it does not establish equivalence."
+    )
     lines.append("")
     for item in report["deployment_checklist"]:
         lines.append(f"- **[{item['status'].upper()}] {item['check']}:** {item['detail']}")
@@ -467,53 +538,50 @@ def _render_markdown_report(report: dict[str, Any]) -> str:
 
 def _build_deployment_checklist(report: dict[str, Any]) -> list[dict[str, str]]:
     items: list[dict[str, str]] = []
-    # 0. Strictly empty bags (kept first: the CLI prints this item in the terminal)
-    n_test, n_val = report["metadata"]["n_test_slides"], report["metadata"]["n_val_slides"]
+    # 0. Empty bags
+    meta, primary = report["metadata"], report["metadata"]["primary_metric"].upper()
+    n_test, n_val, upstream = meta["n_test_slides"], meta["n_val_slides"], meta["empty_before_audit"]
     emptied = [r for r in report["policy_results"] if r["strict_empty_bags"] or r["strict_empty_val_bags"]]
+    found = []
     if emptied:
-        found = "; ".join(
+        rules = "; ".join(
             f"{r['policy']} {_fmt_strict_empty(r, n_test)}"
             + (f" plus {r['strict_empty_val_bags']}/{n_val} validation slides" if r["strict_empty_val_bags"] else "")
             + f", scored on {r['empty_bag_fallback'] or 'an unrecorded fallback'}"
             for r in emptied
         )
-        items.append({
-            "check": "Strict-empty bags",
-            "status": "warn",
-            "detail": f"No patch passes the rule on some slides: {found}. A strict pipeline returns no prediction for them; every metric here uses the fallback bag instead.",
-        })
+        found.append(f"No patch passes the rule on some slides: {rules}. A strict pipeline returns no prediction for them; every metric here uses the fallback bag instead.")
     elif any(r["strict_empty_bags"] is None for r in report["policy_results"]):
-        items.append({
-            "check": "Strict-empty bags",
-            "status": "warn",
-            "detail": "Not recorded: the predictions table has no 'strict_empty' column, so silent empty-bag fallbacks cannot be ruled out.",
-        })
-    else:
-        items.append({
-            "check": "Strict-empty bags",
-            "status": "pass",
-            "detail": "No audited rule emptied a bag.",
-        })
+        found.append("Not recorded: the predictions table has no 'strict_empty' column, so silent empty-bag fallbacks cannot be ruled out.")
+    if upstream:
+        found.append(f"{len(upstream)} slides were empty before the audit (no patches or no feature file; first: {upstream[0]}). They are not scored, so every metric here leaves them out.")
+    items.append({
+        "check": "Strict-empty bags",
+        "status": "warn" if found else "pass",
+        "detail": " ".join(found) or "No audited rule emptied a bag.",
+    })
 
     # 1. Significant degradation check
-    degraded = [
-        r["policy"]
-        for r in report["policy_results"]
-        if r["policy"] != report["metadata"]["reference_policy"]
-        and r.get("significant_holm_0_05")
-        and (r.get("delta_primary") or 0.0) < -0.02
-    ]
+    dropped = [r for r in report["policy_results"] if r["significant_holm_0_05"] and r["delta_primary"] < 0]
+    degraded = [r["policy"] for r in dropped if r["delta_primary"] < -MAX_DROP]
     if degraded:
         items.append({
             "check": "Paired front-end degradation",
             "status": "warn",
-            "detail": f"Holm-significant (>2 pt) drop detected under: {', '.join(degraded)}. Verify deployed front-end matches training.",
+            "detail": f"Holm-significant (>2 pt) {primary} drop detected under: {', '.join(degraded)}. Verify deployed front-end matches training.",
+        })
+    elif dropped:
+        items.append({
+            "check": "Paired front-end degradation",
+            "status": "pass",
+            "detail": f"No significant {primary} drop above 2 points detected (does not establish equivalence). Smaller significant drops: "
+            + ", ".join(f"{r['policy']} {_fmt(r['delta_primary'], pct=True)}" for r in dropped) + ".",
         })
     else:
         items.append({
             "check": "Paired front-end degradation",
             "status": "pass",
-            "detail": "No audited policy caused a Holm-significant >2 pt primary-metric drop vs reference.",
+            "detail": f"No significant {primary} drop detected (does not establish equivalence).",
         })
 
     # 2. Structured deletion E_rand check
@@ -531,43 +599,63 @@ def _build_deployment_checklist(report: dict[str, Any]) -> list[dict[str, str]]:
             "detail": "No cleanup rule showed significant excess structural degradation beyond exact-cardinality random controls.",
         })
 
-    # 3. Calibration / operating-point check (binary)
-    if report["metadata"]["task"] == "binary":
-        ref_row = next(
-            (r for r in report["policy_results"] if r["policy"] == report["metadata"]["reference_policy"]),
-            None,
-        )
-        if ref_row is not None:
-            ref_ece = ref_row["metrics"].get("ece") or 0.0
-            high_ece = [
-                r["policy"]
-                for r in report["policy_results"]
-                if (r["metrics"].get("ece") or 0.0) - ref_ece > 0.05
-            ]
-            if high_ece:
-                items.append({
-                    "check": "Probability calibration drift (ECE)",
-                    "status": "warn",
-                    "detail": f"ECE increased by >0.05 vs reference under: {', '.join(high_ece)}. Recalibrate probabilities or transfer validation thresholds before deployment.",
-                })
-            else:
-                items.append({
-                    "check": "Probability calibration drift (ECE)",
-                    "status": "pass",
-                    "detail": "No policy increased ECE by more than 0.05 relative to reference.",
-                })
+    # 3. Operating point, calibration, and threshold transfer (binary)
+    if meta["task"] == "binary":
+        rows = [(r["policy"], r) for r in report["policy_results"]] + [
+            (f"{r['policy']} {r['n_draws']}-draw {r['mode']}", r)
+            for r in report["multidraw_results"] if r["mode"] != "single_draw"
+        ]
+        moved = [
+            f"{name} ({', '.join(losses)})"
+            for name, r in rows
+            if (losses := [
+                f"{label} {_fmt_delta(r, key)}"
+                for label, key in (("Sens", "delta_sens"), ("Spec", "delta_spec"))
+                if (r[key] or 0.0) < -MAX_DROP
+            ])
+        ]
+        items.append({
+            "check": "Operating point at tau=0.5",
+            "status": "warn" if moved else "pass",
+            "detail": f"Sens@0.5 or Spec@0.5 falls by more than 2 points under: {'; '.join(moved)}. AUROC and ECE can stay stable while this happens."
+            if moved
+            else "No policy or multi-draw average lowers Sens@0.5 or Spec@0.5 by more than 2 points (does not establish equivalence).",
+        })
 
-        if report["metadata"]["n_val_slides"] == 0:
+        ref_ece = report["policy_results"][0]["metrics"]["ece"]
+        high_ece = [name for name, r in rows if r["metrics"]["ece"] - ref_ece > MAX_ECE_RISE]
+        items.append({
+            "check": "Probability calibration drift (ECE)",
+            "status": "warn" if high_ece else "pass",
+            "detail": f"ECE increased by >0.05 vs reference under: {', '.join(high_ece)}. Recalibrate probabilities or transfer validation thresholds before deployment."
+            if high_ece
+            else "No policy increased ECE by more than 0.05 relative to reference.",
+        })
+
+        transferred = [r for r in report["threshold_transfer"] if r["regime"] in ("spec95_ref_transfer", "spec95_recalibrated")]
+        if not transferred:
             items.append({
                 "check": "Validation threshold transfer",
                 "status": "warn",
-                "detail": "No validation split provided; only fixed tau=0.5 was evaluated. Supply split='val' rows to audit Youden and Spec>=95% transfer.",
+                "detail": "No validation predictions of the reference policy; only fixed tau=0.5 was evaluated. Supply split='val' rows to audit Youden and Spec>=95% transfer.",
             })
         else:
+            low = min(transferred, key=lambda r: r["spec"])
+            high = max(transferred, key=lambda r: r["spec"])
+            detail = (
+                f"Thresholds fitted on {n_val} validation slides ({meta['n_val_negatives']} negative). Realized test specificity of the "
+                f"Spec>=95% cut-offs: {_fmt(low['spec'], pct=True)}% ({low['policy']}, {low['regime']}) to {_fmt(high['spec'], pct=True)}% ({high['policy']}, {high['regime']})."
+            )
+            few = meta["n_val_negatives"] < MIN_VAL_NEGATIVES
+            if few:
+                detail += f" Fewer than {MIN_VAL_NEGATIVES} validation negatives cannot fix a Spec>=95% cut-off."
+            missed = low["spec"] < 0.95 - MAX_DROP
+            if missed:
+                detail += " The lowest value misses the 95% target by more than 2 points."
             items.append({
                 "check": "Validation threshold transfer",
-                "status": "pass",
-                "detail": f"Youden and Spec>=95% thresholds fitted strictly on {report['metadata']['n_val_slides']} validation slides.",
+                "status": "warn" if few or missed else "pass",
+                "detail": detail,
             })
 
     # 4. Hypergeometric miss risk
@@ -576,15 +664,16 @@ def _build_deployment_checklist(report: dict[str, Any]) -> list[dict[str, str]]:
         items.append({
             "check": "Small-lesion hypergeometric miss risk",
             "status": "warn",
-            "detail": f"High single-draw miss probability (>25% for <=10-patch lesions) under capped budgets: {', '.join(high_risk)}. Remove inference cap or use multi-draw / coverage selection.",
+            "detail": f"High single-draw miss probability (>25% for <=10-patch lesions) under capped budgets: {', '.join(high_risk)}. Remove the inference cap; multi-draw averaging restores ranking but not small-lesion recall.",
         })
 
-    if emptied:
-        names = ", ".join(r["policy"] for r in emptied)
+    if emptied or upstream:
+        reasons = [f"{', '.join(r['policy'] for r in emptied)} used fallback bags on strictly empty slides"] if emptied else []
+        reasons += [f"{len(upstream)} slides were empty before the audit"] if upstream else []
         for item in items:
             if item["status"] == "pass":
                 item["status"] = "warn"
-                item["detail"] += f" Not a pass: {names} used fallback bags on strictly empty slides."
+                item["detail"] += f" Not a pass: {' and '.join(reasons)}."
     return items
 
 
@@ -600,6 +689,7 @@ def summarize_predictions(
     warnings_list: list[str] | None = None,
 ) -> dict[str, Any]:
     """Run paired statistical, E_rand, multi-draw, and calibration audit on a predictions table."""
+    warnings_list = list(warnings_list or [])
     if isinstance(predictions, pd.DataFrame):
         df = predictions.copy()
     else:
@@ -623,6 +713,7 @@ def summarize_predictions(
     df["policy"] = df["policy"].astype(str)
     df["seed"] = pd.to_numeric(df["seed"]).astype(int) if "seed" in df.columns else 0
     df["draw"] = pd.to_numeric(df["draw"]).astype(int) if "draw" in df.columns else 0
+    df = _keep_val_and_test(_use_patient_as_group(df), "The predictions table", warnings_list)
 
     if "control" in df.columns:
         df["control"] = df["control"].map(
@@ -633,8 +724,25 @@ def summarize_predictions(
         df["control"] = erand_mask
         df.loc[erand_mask, "policy"] = df.loc[erand_mask, "policy"].str.removesuffix("__erand")
 
+    key = ["policy", "control", "seed", "draw", "slide_id"]
+    repeated = df[df.duplicated(key)]
+    if len(repeated):
+        first = ", ".join(f"{k}={v}" for k, v in repeated.iloc[0][key].items())
+        raise ValueError(
+            f"{len(repeated)} rows repeat the same (policy, control, seed, draw, slide_id) (first: {first}). "
+            "Give every random draw and training seed its own 'draw' and 'seed' value: averaging them here would "
+            "report multi-draw scores as single-draw scores."
+        )
+
+    truthy = {"true", "1", "1.0", "yes"}
+    empty_before_audit: list[str] = []
+    if "empty_before_audit" in df.columns:
+        upstream = df["empty_before_audit"].astype(str).str.lower().isin(truthy)
+        empty_before_audit = sorted(df.loc[upstream, "slide_id"].unique())
+        df = df[~df["slide_id"].isin(empty_before_audit)].reset_index(drop=True)
+
     if "strict_empty" in df.columns:
-        df["strict_empty"] = df["strict_empty"].astype(str).str.lower().isin({"true", "1", "1.0", "yes"})
+        df["strict_empty"] = df["strict_empty"].astype(str).str.lower().isin(truthy)
     elif "selected_count" in df.columns and (df["selected_count"] == 0).any():
         df["strict_empty"] = df["selected_count"] == 0
 
@@ -657,12 +765,7 @@ def summarize_predictions(
         def primary_fn(y: np.ndarray, p: np.ndarray) -> float:
             return quadratic_weighted_kappa(y, np.rint(p).astype(int), num_classes=num_classes)
 
-    if "split" in df.columns and (df["split"].astype(str).str.lower() == "test").any():
-        val_df = df[df["split"].astype(str).str.lower() == "val"].copy()
-        test_df = df[df["split"].astype(str).str.lower() == "test"].copy()
-    else:
-        val_df = df.iloc[0:0].copy()
-        test_df = df.copy()
+    val_df, test_df = (df[df["split"] == name].copy() for name in ("val", "test"))
 
     non_ctrl_test = test_df[~test_df["control"]]
     if reference not in set(non_ctrl_test["policy"].unique()):
@@ -678,12 +781,16 @@ def summarize_predictions(
     )
     slide_order = slides_meta["slide_id"].tolist()
     labels = slides_meta["label"].to_numpy(dtype=np.int64)
-    group_ids = (
-        slides_meta["group_id"].astype(str).tolist()
-        if "group_id" in slides_meta.columns and slides_meta["group_id"].notna().all()
-        and slides_meta["group_id"].nunique() < len(slides_meta)
-        else None
-    )
+    group_ids = None
+    if "group_id" in slides_meta.columns and slides_meta["group_id"].notna().any():
+        groups, missing = slides_meta["group_id"], slides_meta["group_id"].isna()
+        if groups.nunique() < groups.count():
+            group_ids = groups.astype(str).where(~missing, "slide:" + slides_meta["slide_id"]).tolist()
+        if missing.any():
+            warnings_list.append(
+                f"{missing.sum()} of {len(slides_meta)} test slides have no group_id (first: "
+                f"{slides_meta.loc[missing, 'slide_id'].iloc[0]}); each is resampled as its own patient."
+            )
 
     ref_scores, _ = _pivot_cells(
         non_ctrl_test[non_ctrl_test["policy"] == reference], slide_order, value_col
@@ -710,6 +817,17 @@ def summarize_predictions(
             "empty_bag_fallback": ", ".join(sorted(set(fallbacks))) or None,
         }
 
+    def _operating_point_deltas(scores: np.ndarray) -> dict[str, Any]:
+        """Paired change of Sens@0.5 and Spec@0.5 vs the reference, with 95% CIs."""
+        out: dict[str, Any] = {}
+        for k, name in enumerate(("sens", "spec")):
+            boot = paired_bootstrap_contrast(
+                labels, scores, ref_scores, lambda y, p: binary_sens_spec(y, p)[k],
+                group_ids=group_ids, n_bootstrap=n_bootstrap, seed=seed,
+            )
+            out[f"delta_{name}"], out[f"delta_{name}_ci_95"] = boot["delta"], boot["ci_95_delta"]
+        return out
+
     policy_results: list[dict[str, Any]] = []
     contrast_pvals: list[float] = []
     contrast_indices: list[int] = []
@@ -730,11 +848,12 @@ def summarize_predictions(
 
         mean_sel = float(sub["selected_count"].mean()) if "selected_count" in sub.columns else None
         mean_ref = float(sub["reference_count"].mean()) if "reference_count" in sub.columns else None
-        mean_ret = (
-            float((sub["selected_count"] / sub["reference_count"].clip(lower=1)).mean())
-            if {"selected_count", "reference_count"}.issubset(sub.columns)
-            else None
-        )
+        mean_ret = None
+        if {"selected_count", "reference_count"}.issubset(sub.columns):
+            retention = sub["selected_count"] / sub["reference_count"].clip(lower=1)
+            if "strict_empty" in sub.columns:  # the fallback bag is not retained tissue
+                retention = retention.mask(sub["strict_empty"], 0.0)
+            mean_ret = float(retention.mean())
 
         if pol == reference:
             boot = paired_bootstrap_contrast(
@@ -776,6 +895,8 @@ def summarize_predictions(
             }
             contrast_pvals.append(float(boot["p_value"]))
             contrast_indices.append(idx)
+        if resolved_task == "binary":
+            entry.update(_operating_point_deltas(scores))
         policy_results.append({**entry, **_empty_bag_stats(pol)})
 
     adjusted_primary = holm_bonferroni(contrast_pvals)
@@ -841,15 +962,17 @@ def summarize_predictions(
                 "mode": "single_draw",
                 "metrics": single_agg,
                 "delta_auroc_vs_ref": single_agg["auroc"] - ref_auroc,
+                **_operating_point_deltas(single_scores),
             })
             seeds = sorted(sub["seed"].unique().tolist())
             for agg_mode in draws_agg:
-                per_seed_metrics = []
-                for s in seeds:
-                    s_sub = sub[sub["seed"] == s]
-                    draw_mat, _ = _pivot_cells(s_sub, slide_order, value_col)
-                    agg_probs = aggregate_multidraw_probabilities(draw_mat, mode=agg_mode)
-                    per_seed_metrics.append(compute_binary_metrics(labels, agg_probs))
+                per_seed_scores = np.stack([
+                    aggregate_multidraw_probabilities(
+                        _pivot_cells(sub[sub["seed"] == s], slide_order, value_col)[0], mode=agg_mode
+                    )
+                    for s in seeds
+                ])
+                per_seed_metrics = [compute_binary_metrics(labels, probs) for probs in per_seed_scores]
                 agg = {k: float(np.nanmean([m[k] for m in per_seed_metrics])) for k in per_seed_metrics[0]}
                 multidraw_results.append({
                     "policy": pol,
@@ -857,6 +980,7 @@ def summarize_predictions(
                     "mode": agg_mode,
                     "metrics": agg,
                     "delta_auroc_vs_ref": agg["auroc"] - ref_auroc,
+                    **_operating_point_deltas(per_seed_scores),
                 })
 
     # Validation threshold transfer (binary)
@@ -967,9 +1091,22 @@ def summarize_predictions(
                     continue
                 sub = non_ctrl_test[non_ctrl_test["policy"] == pol]
                 med_b = int(round(float(sub["selected_count"].median())))
+                n_draws = max(1, int(sub["draw"].nunique()))
+                not_applicable = _why_not_uniform(pol)
+                if not_applicable:
+                    hypergeometric_risk.append({
+                        "policy": pol,
+                        "median_bag_size": median_n,
+                        "budget": med_b,
+                        "lesion_patches": None,
+                        "n_draws": n_draws,
+                        "p_miss_single": None,
+                        "p_miss_multidraw": None,
+                        "risk_level": f"n/a ({not_applicable})",
+                    })
+                    continue
                 if med_b >= median_n:
                     continue
-                n_draws = max(1, int(sub["draw"].nunique()))
                 for k in (5, 10, 25):
                     if k >= median_n:
                         continue
@@ -998,7 +1135,9 @@ def summarize_predictions(
             "out_dir": str(out_path),
             "n_test_slides": len(slide_order),
             "n_val_slides": n_val_slides,
-            "n_groups": int(slides_meta["group_id"].nunique()) if group_ids is not None else None,
+            "n_val_negatives": int(val_df.loc[val_df["label"] == 0, "slide_id"].nunique()),
+            "empty_before_audit": empty_before_audit,
+            "n_groups": len(set(group_ids)) if group_ids is not None else None,
             "n_bootstrap": int(n_bootstrap),
             "seed": int(seed),
             "policies": policies,
@@ -1009,7 +1148,7 @@ def summarize_predictions(
         "threshold_transfer": threshold_transfer,
         "subgroup_results": subgroup_results,
         "hypergeometric_risk": hypergeometric_risk,
-        "warnings": list(warnings_list or []),
+        "warnings": warnings_list,
     }
     report["deployment_checklist"] = _build_deployment_checklist(report)
     clean_report = _clean_json(report)
@@ -1039,12 +1178,17 @@ def run_audit(
     device: str = "cpu",
     draws_agg: tuple[str, ...] = ("mean", "max", "noisy_or"),
     level0_span: int | None = None,
+    output_type: str | None = None,
 ) -> dict[str, Any]:
     """Run paired front-end auditing over frozen WSI features and a frozen MIL predictor.
 
-    ``level0_span`` overrides the level-0 grid step recorded in the feature files.
+    ``level0_span`` overrides the level-0 grid step recorded in the feature files. ``output_type`` ("prob" or
+    "logit") is required when the model returns a single number per slide. Slides without a feature file or with
+    zero patches are not scored; the report counts them as empty before the audit.
     """
     feat_root = Path(expand_env_vars(str(features_dir)))
+    if not feat_root.is_dir():
+        raise FileNotFoundError(f"Feature directory not found: {feat_root}")
     meta_path = Path(expand_env_vars(str(metadata_csv)))
     if not meta_path.exists():
         raise FileNotFoundError(f"Metadata CSV not found: {meta_path}")
@@ -1055,27 +1199,38 @@ def run_audit(
             raise ValueError(f"Metadata CSV missing required column: {col!r}")
     meta["slide_id"] = meta["slide_id"].astype(str)
     meta["label"] = pd.to_numeric(meta["label"]).astype(int)
-    if "split" not in meta.columns:
-        meta["split"] = "test"
-    meta["split"] = meta["split"].astype(str).str.lower()
-    eval_meta = meta[meta["split"].isin(["val", "test"])].reset_index(drop=True)
-    if eval_meta.empty:
-        eval_meta = meta.reset_index(drop=True)
-        eval_meta["split"] = "test"
+    warnings_list: list[str] = []
+    eval_meta = _keep_val_and_test(_use_patient_as_group(meta), f"Metadata CSV {meta_path}", warnings_list)
+    if eval_meta["slide_id"].duplicated().any():
+        first = eval_meta.loc[eval_meta["slide_id"].duplicated(), "slide_id"].iloc[0]
+        raise ValueError(f"Metadata CSV {meta_path} lists slide {first!r} more than once")
 
     raw_policies = list(policies) if policies else list(DEFAULT_AUDIT_POLICIES)
     if "full" not in [p.lower() for p in raw_policies]:
         raw_policies = ["full", *raw_policies]
     specs: list[PolicySpec] = [parse_policy_spec(p) for p in raw_policies]
 
-    predictor = load_predictor(checkpoint=checkpoint, predictor_spec=predictor_spec, device=device)
-    warnings_list: list[str] = []
+    predictor = load_predictor(
+        checkpoint=checkpoint, predictor_spec=predictor_spec, device=device, output_type=output_type
+    )
     skipped_policies: set[str] = set()
+    empty_before_audit: dict[str, list[str]] = {"no feature file": [], "zero patches": []}
     rows: list[dict[str, Any]] = []
 
     for row in eval_meta.itertuples(index=False):
         sid = str(row.slide_id)
-        bag = load_slide_bag(feat_root, sid)
+        try:
+            bag = load_slide_bag(feat_root, sid)
+        except FileNotFoundError:
+            bag = None
+        if bag is None or bag["features"].numel() == 0:
+            empty_before_audit["no feature file" if bag is None else "zero patches"].append(sid)
+            rows.append({
+                "slide_id": sid, "label": int(row.label), "split": str(row.split), "seed": int(seed),
+                "policy": "full", "control": False, "draw": 0, "selected_count": 0, "reference_count": 0,
+                "strict_empty": False, "fallback": "none", "empty_before_audit": True,
+            })
+            continue
         features: torch.Tensor = bag["features"]
         coords: torch.Tensor | None = bag["coords"]
         tissue: torch.Tensor | None = bag["tissue_fraction"]
@@ -1090,6 +1245,7 @@ def run_audit(
             "reference_count": n_total,
             "strict_empty": False,
             "fallback": "none",
+            "empty_before_audit": False,
         }
         if hasattr(row, "group_id") and pd.notna(row.group_id):
             base_meta["group_id"] = str(row.group_id)
@@ -1173,9 +1329,16 @@ def run_audit(
                             "prediction": int(np.argmax(r_probs)),
                         })
 
+    for reason, slides in empty_before_audit.items():
+        if slides:
+            warnings_list.append(f"{len(slides)} slides have {reason} in {feat_root} (first: {slides[0]}) and are not scored.")
+
     out_path = Path(out_dir)
     out_path.mkdir(parents=True, exist_ok=True)
     pred_df = pd.DataFrame(rows)
+    if "prediction" not in pred_df.columns:
+        raise ValueError(f"No slide in {meta_path} has a feature bag with at least one patch in {feat_root}")
+    pred_df["prediction"] = pred_df["prediction"].astype("Int64")  # slides empty before the audit have none
     pred_df.to_csv(out_path / "predictions.csv", index=False)
 
     return summarize_predictions(
@@ -1210,6 +1373,7 @@ def run_audit_from_config(config_path: str | Path, overrides: dict[str, Any] | N
         device=str(merged.get("device", "cpu")),
         draws_agg=tuple(merged.get("draws_agg", ("mean", "max", "noisy_or"))),
         level0_span=merged.get("level0_span"),
+        output_type=merged.get("output_type"),
     )
 
 
@@ -1258,7 +1422,7 @@ def check_environment(
         }
     }
 
-    data_ok = True
+    data_ok = not data_root or Path(data_root).exists()
     if features_dir is not None:
         fdir = Path(expand_env_vars(str(features_dir)))
         h5_count = len(list(fdir.glob("*.h5"))) if fdir.exists() else 0

@@ -1,58 +1,48 @@
-\multicolumn{10}{l}{\emph{Panel A: M1 random caps (2,048 to 128) and Patho-Bench 2,048 contrasts ($\Delta$ vs.\ full; 3 cohorts; C17 Unified val.-sel.)}} \\
- & \multicolumn{3}{c}{CAMELYON16 UNI2-h} & \multicolumn{3}{c}{CAMELYON16 Virchow2} & \multicolumn{3}{c}{CAMELYON17 LOCO (Unified val.-sel.)} \\
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrrrrrr@{}}
+\toprule
+\multicolumn{10}{@{}l@{}}{\makebox[0pt][l]{\parbox[t]{\textwidth}{\raggedright\emph{Panel A: M1 random caps (2,048 to 128) and Patho-Bench 2,048-patch training ($\Delta$ vs.\ full bag unless stated; 95\% CI below $\Delta$AUROC)}}}} \\
+ & \multicolumn{3}{c}{CAMELYON16 UNI2-h} & \multicolumn{3}{c}{CAMELYON16 Virchow2} & \multicolumn{3}{c}{CAMELYON17 LOCO} \\
 \cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}
-Policy / Contrast & $\Delta$AUROC [95\% CI] & $\Delta$BAcc & $\Delta$Small & $\Delta$AUROC [95\% CI] & $\Delta$BAcc & $\Delta$Small & $\Delta$AUROC [95\% CI] & $\Delta$BAcc & $\Delta$Small \\
+Policy / Contrast & $\Delta$AUROC & $\Delta$BAcc & $\Delta$Small & $\Delta$AUROC & $\Delta$BAcc & $\Delta$Small & $\Delta$AUROC & $\Delta$BAcc & $\Delta$Small \\
 \midrule
-M1 random cap 2,048 & \begin{tabular}[c]{@{}r@{}}$-0.94$\\[-1.5pt]{\fontsize{5.6}{6.2}\selectfont[$-2.03$, $-0.19$]}\end{tabular} & $-2.53$ & $-9.19$ & \begin{tabular}[c]{@{}r@{}}$-0.69$\\[-1.5pt]{\fontsize{5.6}{6.2}\selectfont[$-1.48$, $-0.11$]}\end{tabular} & $-2.11$ & $-7.70$ & \begin{tabular}[c]{@{}r@{}}$\mathbf{-2.85}$\\[-1.5pt]{\fontsize{5.6}{6.2}\selectfont[$-4.40$, $-1.71$]}\end{tabular} & $\mathbf{-2.03}$ & $\mathbf{-9.26}$ \\
-M1 random cap 1,000 (GigaPath$^*$) & \begin{tabular}[c]{@{}r@{}}$-1.97$\\[-1.5pt]{\fontsize{5.6}{6.2}\selectfont[$-3.68$, $-0.71$]}\end{tabular} & $-5.11$ & $-18.37$ & \begin{tabular}[c]{@{}r@{}}$-2.55$\\[-1.5pt]{\fontsize{5.6}{6.2}\selectfont[$-4.35$, $-1.12$]}\end{tabular} & $-4.77$ & $-17.85$ & \begin{tabular}[c]{@{}r@{}}$\mathbf{-4.58}$\\[-1.5pt]{\fontsize{5.6}{6.2}\selectfont[$-6.69$, $-3.03$]}\end{tabular} & $\mathbf{-3.30}$ & $\mathbf{-15.90}$ \\
-M1 random cap 512 & \begin{tabular}[c]{@{}r@{}}$-4.33$\\[-1.5pt]{\fontsize{5.6}{6.2}\selectfont[$-7.32$, $-1.94$]}\end{tabular} & $-8.56$ & $-30.81$ & \begin{tabular}[c]{@{}r@{}}$-5.00$\\[-1.5pt]{\fontsize{5.6}{6.2}\selectfont[$-8.16$, $-2.35$]}\end{tabular} & $-7.77$ & $-29.04$ & \begin{tabular}[c]{@{}r@{}}$\mathbf{-7.73}$\\[-1.5pt]{\fontsize{5.6}{6.2}\selectfont[$-10.47$, $-5.56$]}\end{tabular} & $\mathbf{-5.79}$ & $\mathbf{-26.57}$ \\
-M1 random cap 128 & \begin{tabular}[c]{@{}r@{}}$-8.97$\\[-1.5pt]{\fontsize{5.6}{6.2}\selectfont[$-13.49$, $-5.16$]}\end{tabular} & $-16.05$ & $-57.11$ & \begin{tabular}[c]{@{}r@{}}$-10.82$\\[-1.5pt]{\fontsize{5.6}{6.2}\selectfont[$-15.68$, $-6.59$]}\end{tabular} & $-15.79$ & $-57.70$ & \begin{tabular}[c]{@{}r@{}}$\mathbf{-12.73}$\\[-1.5pt]{\fontsize{5.6}{6.2}\selectfont[$-16.17$, $-10.00$]}\end{tabular} & $\mathbf{-10.30}$ & $\mathbf{-44.92}$ \\
+M1 random cap 2,048 & \begin{tabular}[c]{@{}r@{}}$-0.94$\\[-1.5pt]{\fontsize{6.1}{7}\selectfont [$-2.03$, $-0.19$]}\end{tabular} & $-2.53$ & $-9.19$ & \begin{tabular}[c]{@{}r@{}}$-0.69$\\[-1.5pt]{\fontsize{6.1}{7}\selectfont [$-1.48$, $-0.11$]}\end{tabular} & $-2.11$ & $-7.70$ & \begin{tabular}[c]{@{}r@{}}$\mathbf{-2.85}$\\[-1.5pt]{\fontsize{6.1}{7}\selectfont [$-4.40$, $-1.71$]}\end{tabular} & $\mathbf{-2.03}$ & $\mathbf{-9.26}$ \\
+M1 random cap 1,000 (GigaPath$^*$) & \begin{tabular}[c]{@{}r@{}}$-1.97$\\[-1.5pt]{\fontsize{6.1}{7}\selectfont [$-3.68$, $-0.71$]}\end{tabular} & $-5.11$ & $-18.37$ & \begin{tabular}[c]{@{}r@{}}$-2.55$\\[-1.5pt]{\fontsize{6.1}{7}\selectfont [$-4.35$, $-1.12$]}\end{tabular} & $-4.77$ & $-17.85$ & \begin{tabular}[c]{@{}r@{}}$\mathbf{-4.58}$\\[-1.5pt]{\fontsize{6.1}{7}\selectfont [$-6.69$, $-3.03$]}\end{tabular} & $\mathbf{-3.30}$ & $\mathbf{-15.90}$ \\
+M1 random cap 512 & \begin{tabular}[c]{@{}r@{}}$-4.33$\\[-1.5pt]{\fontsize{6.1}{7}\selectfont [$-7.32$, $-1.94$]}\end{tabular} & $-8.56$ & $-30.81$ & \begin{tabular}[c]{@{}r@{}}$-5.00$\\[-1.5pt]{\fontsize{6.1}{7}\selectfont [$-8.16$, $-2.35$]}\end{tabular} & $-7.77$ & $-29.04$ & \begin{tabular}[c]{@{}r@{}}$\mathbf{-7.73}$\\[-1.5pt]{\fontsize{6.1}{7}\selectfont [$-10.47$, $-5.56$]}\end{tabular} & $\mathbf{-5.79}$ & $\mathbf{-26.57}$ \\
+M1 random cap 128 & \begin{tabular}[c]{@{}r@{}}$-8.97$\\[-1.5pt]{\fontsize{6.1}{7}\selectfont [$-13.49$, $-5.16$]}\end{tabular} & $-16.05$ & $-57.11$ & \begin{tabular}[c]{@{}r@{}}$-10.82$\\[-1.5pt]{\fontsize{6.1}{7}\selectfont [$-15.68$, $-6.59$]}\end{tabular} & $-15.79$ & $-57.70$ & \begin{tabular}[c]{@{}r@{}}$\mathbf{-12.73}$\\[-1.5pt]{\fontsize{6.1}{7}\selectfont [$-16.17$, $-10.00$]}\end{tabular} & $\mathbf{-10.30}$ & $\mathbf{-44.92}$ \\
 \midrule
-Patho-Bench matched 2,048 $-$ full (C17$^\P$) & \begin{tabular}[c]{@{}r@{}}$-2.18$\\[-1.5pt]{\fontsize{5.6}{6.2}\selectfont[$-4.06$, $-0.72$]}\end{tabular} & $-3.53$ & $-12.37$ & \begin{tabular}[c]{@{}r@{}}$-2.33$\\[-1.5pt]{\fontsize{5.6}{6.2}\selectfont[$-4.51$, $-0.65$]}\end{tabular} & $-1.50$ & $-5.48$ & \begin{tabular}[c]{@{}r@{}}$-2.20$\\[-1.5pt]{\fontsize{5.6}{6.2}\selectfont[$-3.75$, $-1.09$]}\end{tabular} & $\mathbf{-2.45}$ & $-7.16$ \\
-Patho-Bench M2 (train 2,048, full $-$ full; C17$^\P$) & \begin{tabular}[c]{@{}r@{}}$-0.63$\\[-1.5pt]{\fontsize{5.6}{6.2}\selectfont[$-1.87$, $0.00$]}\end{tabular} & $-0.33$ & $-0.74$ & \begin{tabular}[c]{@{}r@{}}$-0.97$\\[-1.5pt]{\fontsize{5.6}{6.2}\selectfont[$-2.59$, $0.00$]}\end{tabular} & $-0.05$ & $+0.74$ & \begin{tabular}[c]{@{}r@{}}$+0.59$\\[-1.5pt]{\fontsize{5.6}{6.2}\selectfont[$-0.01$, $+1.25$]}\end{tabular} & $-0.30$ & $+2.35$ \\
-Patho-Bench M3 (train 2,048, full $-$ 2,048) & \begin{tabular}[c]{@{}r@{}}$+1.55$\\[-1.5pt]{\fontsize{5.6}{6.2}\selectfont[$+0.38$, $+3.13$]}\end{tabular} & $+3.20$ & $+11.63$ & \begin{tabular}[c]{@{}r@{}}$+1.36$\\[-1.5pt]{\fontsize{5.6}{6.2}\selectfont[$+0.29$, $+2.82$]}\end{tabular} & $+1.45$ & $+6.22$ & \begin{tabular}[c]{@{}r@{}}$\mathbf{+2.79}$\\[-1.5pt]{\fontsize{5.6}{6.2}\selectfont[$+1.58$, $+4.44$]}\end{tabular} & $\mathbf{+2.14}$ & $\mathbf{+9.52}$ \\
-\midrule\addlinespace[4pt]
-\multicolumn{10}{l}{\emph{Panel B: Strict validation-set threshold recalibration (Youden $J$ \& Spec$\ge$95\%; C16 UNI2-h \& C17 Unified val.-sel.)}} \\
- & \multicolumn{5}{c}{CAMELYON16 UNI2-h} & \multicolumn{4}{c}{CAMELYON17 LOCO (Unified val.-sel.)} \\
-\cmidrule(lr){2-6}\cmidrule(lr){7-10}
-Contrast (Threshold rule) & $\tau_{16}$ & $\Delta$BAcc & $\Delta$Sens. & Spec. & $\Delta$Small & $\tau_{17}$ & $\Delta$BAcc & Spec. & $\Delta$Small \\
+Patho-Bench matched 2,048 $-$ full$^\P$ & \begin{tabular}[c]{@{}r@{}}$-2.18$\\[-1.5pt]{\fontsize{6.1}{7}\selectfont [$-4.06$, $-0.72$]}\end{tabular} & $-3.53$ & $-12.37$ & \begin{tabular}[c]{@{}r@{}}$-2.33$\\[-1.5pt]{\fontsize{6.1}{7}\selectfont [$-4.51$, $-0.65$]}\end{tabular} & $-1.50$ & $-5.48$ & \begin{tabular}[c]{@{}r@{}}$-2.20$\\[-1.5pt]{\fontsize{6.1}{7}\selectfont [$-3.75$, $-1.09$]}\end{tabular} & $\mathbf{-2.45}$ & $-7.16$ \\
+Patho-Bench M2, full $-$ full$^\P$ & \begin{tabular}[c]{@{}r@{}}$-0.63$\\[-1.5pt]{\fontsize{6.1}{7}\selectfont [$-1.87$, $0.00$]}\end{tabular} & $-0.33$ & $-0.74$ & \begin{tabular}[c]{@{}r@{}}$-0.97$\\[-1.5pt]{\fontsize{6.1}{7}\selectfont [$-2.59$, $0.00$]}\end{tabular} & $-0.05$ & $+0.74$ & \begin{tabular}[c]{@{}r@{}}$+0.59$\\[-1.5pt]{\fontsize{6.1}{7}\selectfont [$-0.01$, $+1.25$]}\end{tabular} & $-0.30$ & $+2.35$ \\
+Patho-Bench M3, full $-$ 2,048 & \begin{tabular}[c]{@{}r@{}}$+1.55$\\[-1.5pt]{\fontsize{6.1}{7}\selectfont [$+0.38$, $+3.13$]}\end{tabular} & $+3.20$ & $+11.63$ & \begin{tabular}[c]{@{}r@{}}$+1.36$\\[-1.5pt]{\fontsize{6.1}{7}\selectfont [$+0.29$, $+2.82$]}\end{tabular} & $+1.45$ & $+6.22$ & \begin{tabular}[c]{@{}r@{}}$\mathbf{+2.79}$\\[-1.5pt]{\fontsize{6.1}{7}\selectfont [$+1.58$, $+4.44$]}\end{tabular} & $\mathbf{+2.14}$ & $\mathbf{+9.52}$ \\
+\end{tabular*}\par\vspace{3pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llrrrrrrrrrrrr@{}}
+\toprule
+\multicolumn{14}{@{}l@{}}{\makebox[0pt][l]{\parbox[t]{\textwidth}{\raggedright\emph{Panel B: ABMIL with thresholds re-fitted on validation slides (absolute BAcc and Spec.; $\Delta$ vs.\ full bag under the same rule)}}}} \\
+ & & \multicolumn{6}{c}{CAMELYON16 UNI2-h} & \multicolumn{6}{c}{CAMELYON17 LOCO} \\
+\cmidrule(lr){3-8}\cmidrule(lr){9-14}
+Policy & Threshold rule & Median $\tau$ & BAcc & $\Delta$BAcc & $\Delta$Sens. & Spec. & $\Delta$Small & Median $\tau$ & BAcc & $\Delta$BAcc & $\Delta$Sens. & Spec. & $\Delta$Small \\
 \midrule
-K1 vs.\ full ($\tau{=}0.5$) & $0.50$ & $-11.02$ & $-22.04$ & $100.0$ & $-25.19$ & $0.50$ & $-6.61$ & $95.2$ & $-19.44$ \\
-K1 vs.\ full (Youden) & $0.03$ & $-9.59$ & $-19.18$ & $100.0$ & $-20.00$ & $0.58$ & $-9.93$ & $90.2$ & $-13.84$ \\
-K1 vs.\ full (Spec$\ge$95\%) & $0.02$ & $-10.12$ & $-16.73$ & $96.5$ & $-17.04$ & $0.10$ & $-7.76$ & $93.0$ & $-16.65$ \\
-M1 cap-512 vs.\ full ($\tau{=}0.5$) & $0.50$ & $-8.56$ & $-16.98$ & $99.9$ & $-30.81$ & $0.50$ & $-5.79$ & $94.6$ & $-26.57$ \\
-M1 cap-512 vs.\ full (Youden) & $0.02$ & $-7.08$ & $-10.41$ & $96.2$ & $-18.89$ & $0.94$ & $-5.96$ & $98.9$ & $-27.02$ \\
-M1 cap-512 vs.\ full (Spec$\ge$95\%) & $0.02$ & $-9.82$ & $-9.39$ & $89.8$ & $-17.04$ & $0.06$ & $-9.36$ & $87.2$ & $-23.26$ \\
-M1 cap-128 vs.\ full ($\tau{=}0.5$) & $0.50$ & $-16.05$ & $-31.88$ & $99.8$ & $-57.11$ & $0.50$ & $-10.30$ & $95.8$ & $-44.92$ \\
-M1 cap-128 vs.\ full (Youden) & $0.02$ & $-13.74$ & $-22.65$ & $95.2$ & $-40.59$ & $0.88$ & $-10.86$ & $98.3$ & $-43.56$ \\
-M1 cap-128 vs.\ full (Spec$\ge$95\%) & $0.02$ & $-15.07$ & $-18.29$ & $88.2$ & $-32.81$ & $0.06$ & $-13.68$ & $87.4$ & $-39.48$ \\
-M2 dyn-512 (full-val $\tau$) ($\tau{=}0.5$) & $0.50$ & $-1.72$ & $-2.45$ & $99.0$ & $-4.44$ & $0.50$ & $-1.87$ & $90.8$ & $-3.79$ \\
-M2 dyn-512 (full-val $\tau$) (Youden) & $0.57$ & $-2.17$ & $-4.08$ & $99.8$ & $-6.67$ & $0.91$ & $-1.54$ & $96.1$ & $-4.72$ \\
-M2 dyn-512 (full-val $\tau$) (Spec$\ge$95\%) & $0.16$ & $-2.88$ & $-3.27$ & $97.5$ & $-5.93$ & $0.82$ & $-1.76$ & $93.1$ & $-5.02$ \\
-M2 dyn-512 (cap-val $\tau$) ($\tau{=}0.5$) & $0.50$ & $-1.72$ & $-2.45$ & $99.0$ & $-4.44$ & $0.50$ & $-1.87$ & $90.8$ & $-3.79$ \\
-M2 dyn-512 (cap-val $\tau$) (Youden) & $0.08$ & $-1.59$ & $+0.82$ & $96.0$ & $+1.48$ & $0.92$ & $-1.66$ & $96.6$ & $-6.17$ \\
-M2 dyn-512 (cap-val $\tau$) (Spec$\ge$95\%) & $0.07$ & $-3.36$ & $-1.22$ & $94.5$ & $-2.22$ & $0.78$ & $-2.33$ & $91.5$ & $-4.25$ \\
-\midrule\addlinespace[4pt]
-\multicolumn{10}{l}{\emph{Panel C (Exploratory): Equal-specificity 10-draw Mean vs.\ Max at cap-512 (val.\ Spec$\ge$95\% \& matched test Spec$\ge$95\%)}} \\
-Cohort / Arch. & Operating rule & Mean BAcc & Max BAcc & $\Delta$BAcc [95\% CI] & Mean Sens. & Max Sens. & Mean Spec. & Max Spec. & $\Delta$Small (Max$-$Mean) \\
+Full bag (ref.) & $\tau{=}0.5$ & $0.50$ & $97.55$ & --- & --- & $100.0$ & --- & $0.50$ & $91.84$ & --- & --- & $92.6$ & --- \\
+ & Youden & $0.86$ & $96.94$ & --- & --- & $100.0$ & --- & $0.88$ & $93.33$ & --- & --- & $97.0$ & --- \\
+ & Spec$\ge$95\% & $0.40$ & $98.16$ & --- & --- & $100.0$ & --- & $0.24$ & $92.57$ & --- & --- & $94.0$ & --- \\
 \midrule
-C16 UNI2-h ABMIL & val.\ Spec$\ge$95\% & $96.20$ & $97.58$ & \begin{tabular}[c]{@{}r@{}}$+1.38$\\[-1.5pt]{\fontsize{5.6}{6.2}\selectfont[$+0.07$, $+3.02$]}\end{tabular} & $92.65$ & $95.92$ & $99.75$ & $99.25$ & \begin{tabular}[c]{@{}r@{}}$+5.93$\\[-1.5pt]{\fontsize{5.6}{6.2}\selectfont[$+1.54$, $+11.30$]}\end{tabular} \\
- & matched test Spec$\ge$95\% & $96.48$ & $96.48$ & \begin{tabular}[c]{@{}r@{}}$0.00$\\[-1.5pt]{\fontsize{5.6}{6.2}\selectfont[$-0.88$, $+1.00$]}\end{tabular} & $97.96$ & $97.96$ & $95.00$ & $95.00$ & \begin{tabular}[c]{@{}r@{}}$0.00$\\[-1.5pt]{\fontsize{5.6}{6.2}\selectfont[$0.00$, $0.00$]}\end{tabular} \\
-C17 ABMIL (Unif.) & val.\ Spec$\ge$95\% & $89.46$ & $92.02$ & \begin{tabular}[c]{@{}r@{}}$+2.56$\\[-1.5pt]{\fontsize{5.6}{6.2}\selectfont[$+1.30$, $+4.02$]}\end{tabular} & $87.19$ & $89.76$ & $91.73$ & $94.28$ & \begin{tabular}[c]{@{}r@{}}$+6.16$\\[-1.5pt]{\fontsize{5.6}{6.2}\selectfont[$+1.42$, $+11.52$]}\end{tabular} \\
- & matched test Spec$\ge$95\% & $90.84$ & $92.55$ & \begin{tabular}[c]{@{}r@{}}$+1.72$\\[-1.5pt]{\fontsize{5.6}{6.2}\selectfont[$+0.41$, $+3.38$]}\end{tabular} & $86.08$ & $89.52$ & $95.59$ & $95.59$ & \begin{tabular}[c]{@{}r@{}}$+9.02$\\[-1.5pt]{\fontsize{5.6}{6.2}\selectfont[$+3.56$, $+15.13$]}\end{tabular} \\
-C17 TransMIL & val.\ Spec$\ge$95\% & $87.64$ & $89.42$ & \begin{tabular}[c]{@{}r@{}}$+1.78$\\[-1.5pt]{\fontsize{5.6}{6.2}\selectfont[$+1.07$, $+2.59$]}\end{tabular} & $89.37$ & $90.10$ & $85.90$ & $88.73$ & \begin{tabular}[c]{@{}r@{}}$+1.68$\\[-1.5pt]{\fontsize{5.6}{6.2}\selectfont[$-0.44$, $+4.47$]}\end{tabular} \\
- & matched test Spec$\ge$95\% & $90.47$ & $92.38$ & \begin{tabular}[c]{@{}r@{}}$+1.92$\\[-1.5pt]{\fontsize{5.6}{6.2}\selectfont[$+1.04$, $+2.98$]}\end{tabular} & $85.35$ & $89.18$ & $95.59$ & $95.59$ & \begin{tabular}[c]{@{}r@{}}$+8.84$\\[-1.5pt]{\fontsize{5.6}{6.2}\selectfont[$+5.89$, $+12.36$]}\end{tabular} \\
-C17 DSMIL & val.\ Spec$\ge$95\% & $86.74$ & $87.70$ & \begin{tabular}[c]{@{}r@{}}$+0.96$\\[-1.5pt]{\fontsize{5.6}{6.2}\selectfont[$+0.44$, $+1.53$]}\end{tabular} & $89.70$ & $90.32$ & $83.78$ & $85.07$ & \begin{tabular}[c]{@{}r@{}}$+1.49$\\[-1.5pt]{\fontsize{5.6}{6.2}\selectfont[$-0.31$, $+3.33$]}\end{tabular} \\
- & matched test Spec$\ge$95\% & $91.80$ & $93.14$ & \begin{tabular}[c]{@{}r@{}}$+1.34$\\[-1.5pt]{\fontsize{5.6}{6.2}\selectfont[$+0.29$, $+2.60$]}\end{tabular} & $88.00$ & $90.69$ & $95.59$ & $95.59$ & \begin{tabular}[c]{@{}r@{}}$+6.71$\\[-1.5pt]{\fontsize{5.6}{6.2}\selectfont[$+2.56$, $+10.74$]}\end{tabular} \\
-\midrule\addlinespace[4pt]
-\multicolumn{10}{l}{\emph{Panel D: Position of the val.\ Spec$\ge$95\% cut-off between adjacent validation negatives (cap-512 vs.\ full, both under the same rule; ABMIL)}} \\
-Cohort: cut-off rule & Full BAcc & Full Sens. & Full Spec. & \shortstack[r]{10-draw\\$\Delta$BAcc} & \shortstack[r]{10-draw\\$\Delta$Sens.} & \shortstack[r]{10-draw\\$\Delta$Spec.} & \shortstack[r]{10-draw\\$\Delta$Small} & \shortstack[r]{Sens.\ gap\\removed} & \shortstack[r]{1-draw\\$\Delta$BAcc} \\
+Keep largest (K1) & $\tau{=}0.5$ & $0.50$ & $86.53$ & $-11.02$ & $-22.04$ & $100.0$ & $-25.19$ & $0.50$ & $85.23$ & $-6.61$ & $-15.83$ & $95.2$ & $-19.44$ \\
+ & Youden & $0.03$ & $87.35$ & $-9.59$ & $-19.18$ & $100.0$ & $-20.00$ & $0.58$ & $83.40$ & $-9.93$ & $-13.05$ & $90.2$ & $-13.84$ \\
+ & Spec$\ge$95\% & $0.02$ & $88.05$ & $-10.12$ & $-16.73$ & $96.5$ & $-17.04$ & $0.10$ & $84.81$ & $-7.76$ & $-14.56$ & $93.0$ & $-16.65$ \\
 \midrule
-C16: midpoint of adjacent val.\ negatives (used) & $98.16$ & $96.33$ & $100.00$ & $-1.96$ & $-3.67$ & $-0.25$ & $-6.67$ & $82\%$ & $-9.82$ \\
-C16: lower end of the interval & $95.26$ & $98.78$ & $91.75$ & $+0.98$ & $-2.04$ & $+4.00$ & $-3.70$ & $90\%$ & $-7.47$ \\
-C16: midpoint to the next val.\ score & $98.16$ & $96.33$ & $100.00$ & $-1.68$ & $-2.86$ & $-0.50$ & $-5.19$ & $86\%$ & $-10.06$ \\
-C16: upper end of the interval & $97.55$ & $95.10$ & $100.00$ & $-5.43$ & $-10.61$ & $-0.25$ & $-19.26$ & $49\%$ & $-9.08$ \\
-C17: midpoint of adjacent val.\ negatives (used) & $92.57$ & $91.14$ & $93.99$ & $-3.11$ & $-3.95$ & $-2.27$ & $-8.84$ & $73\%$ & $-9.36$ \\
-C17: lower end of the interval & $91.03$ & $91.53$ & $90.54$ & $-1.80$ & $-2.82$ & $-0.78$ & $-6.22$ & $81\%$ & $-7.88$ \\
-C17: midpoint to the next val.\ score & $92.47$ & $91.14$ & $93.79$ & $-3.03$ & $-3.38$ & $-2.68$ & $-7.21$ & $77\%$ & $-9.25$ \\
-C17: upper end of the interval & $93.17$ & $90.64$ & $95.70$ & $-3.62$ & $-4.23$ & $-3.01$ & $-9.89$ & $71\%$ & $-9.91$ \\
+M1 cap-512, 1 draw & $\tau{=}0.5$ & $0.50$ & $88.99$ & $-8.56$ & $-16.98$ & $99.9$ & $-30.81$ & $0.50$ & $86.06$ & $-5.79$ & $-13.58$ & $94.6$ & $-26.57$ \\
+ & Youden & $0.02$ & $89.86$ & $-7.08$ & $-10.41$ & $96.2$ & $-18.89$ & $0.94$ & $87.37$ & $-5.96$ & $-13.81$ & $98.9$ & $-27.02$ \\
+ & Spec$\ge$95\% & $0.02$ & $88.34$ & $-9.82$ & $-9.39$ & $89.8$ & $-17.04$ & $0.06$ & $83.21$ & $-9.36$ & $-11.97$ & $87.2$ & $-23.26$ \\
+\midrule
+M1 cap-128, 1 draw & $\tau{=}0.5$ & $0.50$ & $81.50$ & $-16.05$ & $-31.88$ & $99.8$ & $-57.11$ & $0.50$ & $81.54$ & $-10.30$ & $-23.77$ & $95.8$ & $-44.92$ \\
+ & Youden & $0.02$ & $83.20$ & $-13.74$ & $-22.65$ & $95.2$ & $-40.59$ & $0.88$ & $82.47$ & $-10.86$ & $-23.02$ & $98.3$ & $-43.56$ \\
+ & Spec$\ge$95\% & $0.02$ & $83.10$ & $-15.07$ & $-18.29$ & $88.2$ & $-32.81$ & $0.06$ & $78.89$ & $-13.68$ & $-20.76$ & $87.4$ & $-39.48$ \\
+\midrule
+M2 dyn-512 (full-val $\tau$) & $\tau{=}0.5$ & $0.50$ & $95.83$ & $-1.72$ & $-2.45$ & $99.0$ & $-4.44$ & $0.50$ & $89.97$ & $-1.87$ & $-1.93$ & $90.8$ & $-3.79$ \\
+ & Youden & $0.57$ & $94.77$ & $-2.17$ & $-4.08$ & $99.8$ & $-6.67$ & $0.91$ & $91.79$ & $-1.54$ & $-2.21$ & $96.1$ & $-4.72$ \\
+ & Spec$\ge$95\% & $0.16$ & $95.28$ & $-2.88$ & $-3.27$ & $97.5$ & $-5.93$ & $0.82$ & $90.80$ & $-1.76$ & $-2.61$ & $93.1$ & $-5.02$ \\
+\midrule
+M2 dyn-512 (cap-val $\tau$) & $\tau{=}0.5$ & $0.50$ & $95.83$ & $-1.72$ & $-2.45$ & $99.0$ & $-4.44$ & $0.50$ & $89.97$ & $-1.87$ & $-1.93$ & $90.8$ & $-3.79$ \\
+ & Youden & $0.08$ & $95.35$ & $-1.59$ & $+0.82$ & $96.0$ & $+1.48$ & $0.92$ & $91.67$ & $-1.66$ & $-2.94$ & $96.6$ & $-6.17$ \\
+ & Spec$\ge$95\% & $0.07$ & $94.80$ & $-3.36$ & $-1.22$ & $94.5$ & $-2.22$ & $0.78$ & $90.23$ & $-2.33$ & $-2.21$ & $91.5$ & $-4.25$ \\
+\bottomrule
+\end{tabular*}\par\vspace{3pt}

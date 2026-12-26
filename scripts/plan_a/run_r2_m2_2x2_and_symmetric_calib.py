@@ -40,6 +40,7 @@ import torch
 from scipy import stats as scipy_stats
 
 ROOT = Path(__file__).resolve().parents[2]
+RES = Path(os.environ.get("BAGSHIFT_ARTIFACT_ROOT", ROOT / "artifacts/results"))
 sys.path.insert(0, str(ROOT / "src"))
 
 from bagshift.calibration import (  # noqa: E402
@@ -1021,8 +1022,8 @@ def parse_args() -> argparse.Namespace:
         Path(os.environ.get("BAGSHIFT_ARTIFACT_ROOT", str(ROOT / "artifacts")))
         / "plan_a/theory_and_debt/checkpoints"
     )
-    default_pred_dir = ROOT / "artifacts/results/plan_a/m2_calibration/predictions"
-    default_out = ROOT / "artifacts/results/plan_a/revision_r2/r2_m2_2x2_and_symmetric_calib.json"
+    default_pred_dir = RES / "plan_a/m2_calibration/predictions"
+    default_out = RES / "plan_a/revision_r2/r2_m2_2x2_and_symmetric_calib.json"
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--c17-root", type=Path, default=default_c17_root)
@@ -1141,9 +1142,9 @@ def main() -> None:
     reconcile = run_reconciliation_checks(
         c17_results,
         c16_results,
-        ROOT / "artifacts/results/plan_a/theory_and_debt/c17_unified_checkpoint_comparison.json",
-        ROOT / "artifacts/results/plan_a/revision_t1t2/c17_unified_r6_full_alignment.json",
-        ROOT / "artifacts/results/plan_a/m2_calibration/summary.json",
+        RES / "plan_a/theory_and_debt/c17_unified_checkpoint_comparison.json",
+        RES / "plan_a/revision_t1t2/c17_unified_r6_full_alignment.json",
+        RES / "plan_a/m2_calibration/summary.json",
     )
 
     payload = {

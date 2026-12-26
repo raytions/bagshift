@@ -3,7 +3,7 @@
 Panel a: Unified-style forest plot (matching Fig. 5 zebra stripes & typography) across 4 cohorts
          (PANDA untruncated, C16 UNI2-h, C16 Virchow2, C17 LOCO, CPTAC untruncated) comparing
          Localized collapse, Pre-encoding component equal-stratified failure (-7.69 AUROC / -21.56 Micro-Sens),
-         and Post-encoding k-center tradeoffs (+8.68 C16, +12.70 C17 vs -1.39 PANDA QWK, -1.58 CPTAC BAcc).
+         and Post-encoding k-center tradeoffs (+8.68 C16, +12.70 C17 vs -1.39 PANDA QWK, -4.78 CPTAC BAcc).
 Panel b: RTX 3090 vectorized per-slide latency horizontal bar chart contrasting Full-bag MIL
          (ABMIL 0.95/5.67 ms, DSMIL 1.29 ms, TransMIL 8.30 ms) against 10-draw (15.9 ms) and
          feature k-center 512 (47.3 ms, 8.3x slower than full ABMIL).
@@ -46,7 +46,7 @@ def main() -> None:
         return r["delta"] * 100, r["ci_95"][0] * 100, r["ci_95"][1] * 100, r["significant_holm_0.05"]
 
     p_c = t5["panda_untruncated_same_pool"]["contrasts_vs_dispersed_holm5"]
-    cp_loc = cu["contrasts"]["localized_128_full - dispersed_128_full"]["auroc"]
+    cp_loc = cu["contrasts"]["localized_128_full - dispersed_128_full"]["bacc"]
     cp_kc = cu["contrasts"]["kcenter_128_full - dispersed_128_full"]["bacc"]
     c17_loc = c17_m["abmil_unified:localized-dispersed"]
     c17_st = c17_m["abmil_unified:stratified-dispersed"]
@@ -75,14 +75,14 @@ def main() -> None:
             ("stratified", c17_st["delta"], c17_st["ci_95"][0], c17_st["ci_95"][1], c17_st["significant_holm_0.05"]),
             ("kcenter", c17_kc["delta"], c17_kc["ci_95"][0], c17_kc["ci_95"][1], c17_kc["significant_holm_0.05"]),
         ]),
-        ("CPTAC untrunc.\n(AUROC / BAcc*)", [
+        ("CPTAC untrunc.\n(BAcc)", [
             ("localized", cp_loc["estimate"], cp_loc["ci_low"], cp_loc["ci_high"], cp_loc["sig_holm_vs_disp2"]),
             ("kcenter", cp_kc["estimate"], cp_kc["ci_low"], cp_kc["ci_high"], cp_kc["sig_holm_vs_disp2"]),
         ]),
     ]
 
     fig = plt.figure(figsize=(S.MEDIMA_DOUBLE, 3.12))
-    ax_a = fig.add_axes([0.165, 0.23, 0.425, 0.67])
+    ax_a = fig.add_axes([0.165, 0.23, 0.405, 0.67])
     S.add_grid(ax_a, axis="x")
 
     n_rows = len(rows)
@@ -107,11 +107,16 @@ def main() -> None:
                 mfc=col if sig else "white", zorder=3,
             )
 
-    ax_a.text(-7.69, ys[1] - 0.09 - 0.14, "−7.69", fontsize=7.0, fontweight="bold", color=S.AMBER, ha="center", va="top")
-    ax_a.text(-3.2, ys[0] - 0.20, "−1.39", fontsize=7.0, fontweight="bold", color=S.PURPLE, ha="right", va="center")
-    ax_a.text(-7.2, ys[4] - 0.27, "−4.78*", fontsize=7.0, fontweight="bold", color=S.PURPLE, ha="right", va="center")
-    ax_a.text(8.68, ys[1] - 0.27 - 0.14, "+8.68", fontsize=7.0, fontweight="bold", color=S.PURPLE, ha="center", va="top")
-    ax_a.text(12.70, ys[3] - 0.27 - 0.14, "+12.70", fontsize=7.0, fontweight="bold", color=S.PURPLE, ha="center", va="top")
+    def tag(row: int, pkey: str, color: str, dx: float = 0.0, dy: float = -0.14, ha: str = "center", va: str = "top") -> None:
+        d = next(pt[1] for pt in rows[row][1] if pt[0] == pkey)
+        ax_a.text(d + dx, ys[row] + offsets[pkey] + dy, f"{d:+.2f}".replace("-", "−"), fontsize=7.0,
+                  fontweight="bold", color=color, ha=ha, va=va)
+
+    tag(0, "kcenter", S.PURPLE, dx=-1.8, dy=0.07, ha="right", va="center")
+    tag(1, "equal_comp", "#9A6000")  # darker amber: 7 pt text needs more contrast than the marker
+    tag(1, "kcenter", S.PURPLE)
+    tag(3, "kcenter", S.PURPLE)
+    tag(4, "kcenter", S.PURPLE, dx=-2.4, dy=0.0, ha="right", va="center")
 
     ax_a.axvline(0, color=S.MUTED, lw=0.7, ls="--", zorder=1)
     ax_a.set_yticks(ys)
@@ -135,16 +140,17 @@ def main() -> None:
                handletextpad=0.25, columnspacing=0.9, bbox_to_anchor=(0.35, 0.002))
 
     # --- Panel b: RTX 3090 latency paradox horizontal bars ---
-    ax_b = fig.add_axes([0.755, 0.23, 0.232, 0.67])
+    ax_b = fig.add_axes([0.762, 0.23, 0.228, 0.67])
     S.add_grid(ax_b, axis="x")
+    # Same colours as Panel a: k-center purple, random (dispersed) draws blue; full bags dark gray.
     bars = [
-        ("Full ABMIL (GPU)", tm["mil_ms_full_gpu_resident"]["median"], S.GREEN),
-        ("Full DSMIL (GPU)", ma["c16_dsmil"]["full"]["ms"], S.GREEN),
-        ("Full ABMIL (H2D+GPU)", tm["mil_ms_full_h2d_gpu"]["median"], S.BLUE),
-        ("Full TransMIL (GPU)", ma["c16_transmil"]["full"]["ms"], S.BLUE),
-        ("k-center 128 (GPU)", tm["select_ms_kcenter_128_gpu"]["median"], S.AMBER),
-        ("10-draw cap-512", tm["total_ms_random512_10draw_gpu"]["median"], S.AMBER),
-        ("k-center 512 (GPU)", tm["select_ms_kcenter_512_gpu"]["median"], S.RED),
+        ("Full ABMIL (GPU)", tm["mil_ms_full_gpu_resident"]["median"], S.MUTED),
+        ("Full DSMIL (GPU)", ma["c16_dsmil"]["full"]["ms"], S.MUTED),
+        ("Full ABMIL (H2D+GPU)", tm["mil_ms_full_h2d_gpu"]["median"], S.MUTED),
+        ("Full TransMIL (GPU)", ma["c16_transmil"]["full"]["ms"], S.MUTED),
+        ("k-center 128 (GPU)", tm["select_ms_kcenter_128_gpu"]["median"], S.PURPLE),
+        ("10-draw cap-512", tm["total_ms_random512_10draw_gpu"]["median"], S.BLUE),
+        ("k-center 512 (GPU)", tm["select_ms_kcenter_512_gpu"]["median"], S.PURPLE),
     ]
     yb = np.arange(len(bars))[::-1]
     vals = [b[1] for b in bars]
@@ -152,11 +158,11 @@ def main() -> None:
     ax_b.barh(yb, vals, height=0.62, color=cols, edgecolor="none", zorder=2)
 
     ratio = vals[-1] / tm["mil_ms_full_h2d_gpu"]["median"]
-    for y, v, col in zip(yb, vals, cols):
+    for y, v in zip(yb, vals):
         lbl = f"{v:.2f} ms" if v < 10 else (f"{v:.1f} ms ({ratio:.1f}×)" if v > 40 else f"{v:.1f} ms")
         ax_b.text(v + 1.1, y, lbl, ha="left", va="center", fontsize=7.0,
                   fontweight="bold" if v > 40 or v == tm["mil_ms_full_h2d_gpu"]["median"] else "normal",
-                  color=S.RED if v > 40 else S.CHARCOAL)
+                  color=S.PURPLE if v > 40 else S.CHARCOAL)
 
     ax_b.set_yticks(yb)
     ax_b.set_yticklabels([b[0] for b in bars], fontsize=7.2)

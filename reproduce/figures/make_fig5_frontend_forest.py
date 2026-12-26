@@ -13,11 +13,12 @@
   - M2 dyn-512 -> full + L2-Platt
 
 Rank-invariant rows explicitly labeled 'n/a (rank-invariant)' in Panel a.
+Intervals are one-layer paired bootstrap 95% CIs, except in the C17 M2 row (two-layer seed x patient-cluster,
+as in Table 4 Panel A).
 Single centered fig.supxlabel("Change vs. full bag (points, ×100)").
 """
 from __future__ import annotations
 
-import math
 import sys
 from pathlib import Path
 
@@ -42,6 +43,7 @@ def main() -> None:
     cb = m2_all["calibration_benchmark"]
     c17_u = S.load_json(S.PA / "revision_t1t2/c17_unified_r6_full_alignment.json")
     t3_c17 = c17_u["table3_c17_unified_r6"]
+    hier = S.load_json(S.PA / "revision_truth/hierarchical_m2_bootstrap.json")["camelyon17_three_arch"]["architectures"]
     cb_c17 = c17_u["table4_and_s9_and_fig4b"]["c17_abmil_calibration_benchmark"]
 
     # Reference full baselines for computing Platt delta vs full
@@ -76,7 +78,8 @@ def main() -> None:
                     return None
                 return t3_c17["m1_cap512_10draw_mean_val_spec95"][metric]
             if row_id == "M2_RAW":
-                return t3_c17["m2_dyn512_to_full_fixed05"][metric]
+                d = hier["abmil_unified"]["m2_raw_vs_full_raw"][metric]
+                return _pt(d["estimate"], *d["ci_95_2layer"])
             if row_id == "M2_PLATT":
                 if metric == "auroc":
                     return None
@@ -130,10 +133,10 @@ def main() -> None:
     sep_ys = [n_rows - 1 - idx - 0.5 for idx in (1, 7)]
 
     panels = [
-        ("auroc", "Δ AUROC"),
-        ("bacc", "Δ Balanced acc."),
-        ("sens", "Δ Sensitivity"),
-        ("small_sens", "Δ Micro/ITC sens."),
+        ("auroc", "Δ AUROC", (-15, 5), (-15, -10, -5, 0)),
+        ("bacc", "Δ Balanced acc.", (-20, 5), (-15, -10, -5, 0)),
+        ("sens", "Δ Sensitivity", (-40, 10), (-30, -20, -10, 0)),
+        ("small_sens", "Δ Micro/ITC sens.", (-60, 10), (-45, -30, -15, 0)),
     ]
     cohorts = [
         ("CAMELYON16", "C16 UNI2-h", S.BLUE, "o", 0.16),
@@ -145,9 +148,8 @@ def main() -> None:
         gridspec_kw=dict(wspace=0.14, left=0.245, right=0.988, bottom=0.20, top=0.90),
     )
 
-    for p_idx, (ax, (metric, title)) in enumerate(zip(axes, panels)):
+    for p_idx, (ax, (metric, title, xlim, xticks)) in enumerate(zip(axes, panels)):
         S.add_grid(ax, axis="x")
-        lo_all, hi_all = -1.0, 1.0
         for y, (rid, _) in zip(ys, rows):
             if y % 2 == 0:
                 ax.axhspan(y - 0.5, y + 0.5, color=S.ZEBRA, lw=0, zorder=0)
@@ -158,8 +160,8 @@ def main() -> None:
                     none_cnt += 1
                     continue
                 est, lo, hi = r["estimate"], r["ci_low"], r["ci_high"]
-                lo_all = min(lo_all, lo)
-                hi_all = max(hi_all, hi)
+                if not xlim[0] <= lo <= hi <= xlim[1]:
+                    raise ValueError(f"{rid} {co} {metric}: interval [{lo:.2f}, {hi:.2f}] leaves the axis {xlim}")
                 if lo == hi:
                     # No-CI point estimate uses distinct diamond marker (never confused with significant CI)
                     ax.plot(
@@ -181,10 +183,8 @@ def main() -> None:
         ax.axvline(0, color=S.MUTED, lw=0.7, ls="--", zorder=1)
         for sy in sep_ys:
             ax.axhline(sy, color=S.LIGHT, lw=0.65, zorder=1)
-        step = 5 if metric in ("auroc", "bacc") else 10
-        xlo = math.floor((lo_all - 1.8) / step) * step
-        xhi = math.ceil((hi_all + 1.8) / step) * step
-        ax.set_xlim(xlo, xhi)
+        ax.set_xlim(xlim)
+        ax.set_xticks(xticks)
         S.despine_forest(ax)
         S.panel_label(ax, "abcd"[p_idx], title, x_pt=-2, y_pt=5)
 

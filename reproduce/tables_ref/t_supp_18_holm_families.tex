@@ -1,20 +1,48 @@
-Table~2, S3B & PANDA cleanup vs.\ full (\texttt{F2a}) & 12 & 12 cleanup rules (\texttt{S8}--\texttt{K1}) vs.\ full bag (QWK, BAcc, HG-Sens.) & $10{,}000$, provider$\times$ISUP slide & Exploratory \\
-Table~2, S3B & PANDA cleanup $E_{\mathrm{rand}}$ (\texttt{F2b}) & 12 & 12 cleanup rules vs.\ exact-cardinality random control & $10{,}000$, provider$\times$ISUP slide & Exploratory \\
-Table~S3A & PANDA pool consistency (\texttt{F1}) & 4 & Full vs.\ \texttt{Ref$\le$512} (fixed, per-seed, $>512$ stratum) & $10{,}000$, provider$\times$ISUP slide & Exploratory \\
-Table~S3C & PANDA M1 bag caps (\texttt{F3}) & 9 & Cap 512/256/128: 1-draw vs.\ full, 10-draw vs.\ full, 10-draw vs.\ 1-draw & $10{,}000$, provider$\times$ISUP slide & Exploratory \\
-Table~2, 3, S4 & Core resection stress tests & 4 & C16 \texttt{K1}, C16 cap-512, C17 \texttt{K1}, C17 cap-512 ($\Delta$AUROC) & $10{,}000$, class / center-cluster & Post-hoc harm.$^*$ \\
-Table~3, S4B, S12A & C17 unified front-end \& caps & 34 & 9 rules (vs.\ full \& $E_{\mathrm{rand}}$), 4 caps, 10-draw, k-ctr, strat-512, PB-2048, dyn-512 & $10{,}000$, center patient-cluster & Post-hoc / Expl. \\
-Table~3 & 10-draw vs.\ 1-draw cap-512 & 7 & 1-draw, 10-draw Mean/Max/Noisy-OR vs.\ full \& vs.\ 1-draw (per cohort/metric) & $10{,}000$, class / center-cluster & Exploratory \\
-Table~4A, S8B & C17 $2\times 2$ DiD interaction (3 arch.) & 3 & ABMIL (unified), TransMIL, DSMIL per metric (incl.\ Overall Sens., ECE, Brier, NLL) & $5{,}000$, 2-layer seed$\times$cluster & Exploratory \\
-Table~4A & C17 M2 Raw vs.\ Full Raw (3 arch.) & 3 & ABMIL (unified), TransMIL, DSMIL per metric (AUROC, BAcc, Spec, ECE, Brier, NLL) & $5{,}000$, 2-layer seed$\times$cluster & Exploratory \\
-Table~4B, S9C & C17 \texttt{Dyn+Platt} $-$ \texttt{Full+Platt} & 3 & 3 architectures at $\tau{=}0.5$ and \texttt{val Spec$\ge$95\%} (per metric) & $5{,}000$, 2-layer seed$\times$cluster & Exploratory \\
-Table~5A, S14A & PANDA 128p selectors vs.\ dispersed & 5 / 4 & Localized (Table~5A only), spatial strat., equal-grid, comp.\ equal-strat., k-center & $10{,}000$, provider$\times$ISUP slide & Mixed$^\ddagger$ \\
-Table~5A & CPTAC 128p untruncated selectors & 2 & Localized and k-center vs.\ dispersed (AUROC, BAcc) & $10{,}000$, patient cluster & Exploratory \\
-Table~5A, S14A & C16 128p/512p selectors vs.\ dispersed & 4 & Spatial strat., equal-grid, comp.\ equal-strat., k-center (per budget) & $10{,}000$, class-stratified slide & Exploratory$^\dagger$ \\
-Table~5A, S11B & C16 ABMIL 128p coverage selectors & 4 & Localized (Table~5A), spatial strat., k-center, attention top-$k$ vs.\ dispersed & $10{,}000$, class-stratified slide & Exploratory$^\dagger$ \\
-Table~S8A & C17 unified vs.\ initial checkpoints & 11 & Unified val.-sel.\ minus initial ep.\ 0--19 across 11 C17 ABMIL conditions & $10{,}000$, center patient-cluster & Sensitivity \\
-Table~S10 & DSMIL dual-stream readout audit & 34 & Per cohort: 18 dual-stream minus \texttt{bag\_only} \& 16 policy vs.\ full & $10{,}000$, class / center-cluster & Sensitivity \\
-Table~S11A & Cross-arch.\ front-end summary & 28 & 7 policies $\times$ TransMIL/DSMIL $\times$ C16/C17 vs.\ full ($\Delta$AUROC) & $10{,}000$, class / center-cluster & Exploratory$^\dagger$ \\
-Table~S11B & PANDA, CPTAC, C16 4-arch 128p matrices & 30 & Per cohort: 4 arch.\ $\times$ selectors vs.\ dispersed \& top-$k$, dispersed vs.\ full & $10{,}000$, slide / patient / slide & Exploratory$^\dagger$ \\
-Table~S11B & C17 4-arch 128p selector matrix & 25 & 4 arch.\ variants $\times$ selectors vs.\ dispersed (5-center mean; also per center) & $10{,}000$, center patient-cluster & Mixed$^\ddagger$ \\
-Table~S14D & MHIM-MIL \& MIL-Dropout controls & 8 / 16; 15 & Within-arm selectors (C16 / PANDA); arm vs.\ reference (15 per cohort) & $10{,}000$, class / provider$\times$ISUP & Exploratory$^\dagger$ \\
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}>{\raggedright\arraybackslash}p{52pt}>{\raggedright\arraybackslash}p{92pt}>{\raggedright\arraybackslash}p{24pt}>{\raggedright\arraybackslash}p{154pt}>{\raggedright\arraybackslash}p{66pt}>{\raggedright\arraybackslash}p{46pt}@{}}
+\toprule
+\multicolumn{6}{@{}l@{}}{\makebox[0pt][l]{\parbox[t]{\textwidth}{\raggedright\emph{All 21 Holm--Bonferroni families; each is formed separately for every metric}}}} \\
+Table(s) & Family / Scope & $m$ & Included contrasts / Metrics & Bootstrap ($B$; unit) & Status \\
+\midrule
+Tables 2, S3B & PANDA cleanup vs.\ full bag & 12 & 12 cleanup rules (\texttt{S8} to \texttt{K1}) vs.\ full bag (QWK, BAcc, HG-Sens.) & $10{,}000$; provider$\times$ISUP slide & Exploratory \\
+\addlinespace[2pt]
+Tables 2, S3B & PANDA cleanup vs.\ random removal ($E_{\mathrm{rand}}$) & 12 & 12 cleanup rules vs.\ removing the same number of patches at random & $10{,}000$; provider$\times$ISUP slide & Exploratory \\
+\addlinespace[2pt]
+Table S3A & PANDA pool consistency & 4 & Full bag vs.\ \texttt{Ref$\le$512} (fixed, per-seed, and $>$512 stratum) & $10{,}000$; provider$\times$ISUP slide & Exploratory \\
+\addlinespace[2pt]
+Table S3C & PANDA M1 bag caps & 9 & Caps 512, 256, and 128: 1 draw vs.\ full, 10-draw mean vs.\ full, and 10-draw mean vs.\ 1 draw & $10{,}000$; provider$\times$ISUP slide & Exploratory \\
+\addlinespace[2pt]
+Tables 2, 3, S4 & Core resection stress tests & 4 & C16 \texttt{K1}, C16 cap-512, C17 \texttt{K1}, C17 cap-512 ($\Delta$AUROC) & $10{,}000$; class-stratified slide or center patient-cluster & Post-hoc$^*$ \\
+\addlinespace[2pt]
+Tables 3, S4B, S12A & C17 unified front end and caps & 34 & 9 cleanup rules vs.\ full bag and vs.\ random removal (18); 4 random caps; 10-draw Mean, Max, and Noisy-OR vs.\ full bag; Mean vs.\ 1 draw; k-center-512; stratified-512; 3 Patho-Bench 2,048 and 3 dynamic-512 contrasts & $10{,}000$; center patient-cluster & Post-hoc and exploratory \\
+\addlinespace[2pt]
+Table 3 & 10-draw vs.\ 1-draw cap-512 & 7 & 1 draw and 10-draw Mean, Max, and Noisy-OR vs.\ full bag (4); the three aggregates vs.\ 1 draw (3); per cohort and metric. Table~3 uses all seven on C16 and the three vs.\ 1 draw on C17 (C17 vs.\ full bag: $m{=}34$ family) & $10{,}000$; class-stratified slide or center patient-cluster & Exploratory \\
+\addlinespace[2pt]
+Tables 4A, S8B & C17 $2\times 2$ DiD interaction & 3 & ABMIL, TransMIL, DSMIL (each of the nine metrics in Table~S8B) & $5{,}000$; seed$\times$patient-cluster; plus seed-level $t$-test & Exploratory \\
+\addlinespace[2pt]
+Tables 4A, S8B & C17 M2 Raw vs.\ full-bag Raw & 3 & ABMIL, TransMIL, DSMIL (same nine metrics) & $5{,}000$; seed$\times$patient-cluster; plus seed-level $t$-test & Exploratory \\
+\addlinespace[2pt]
+Tables 4B, S9C & C17 \texttt{Dyn+Platt} $-$ \texttt{Full+Platt} & 3 & ABMIL, TransMIL, DSMIL at $\tau{=}0.5$ and at val.\ Spec$\ge$95\% & $5{,}000$; seed$\times$patient-cluster; plus seed-level $t$-test & Exploratory \\
+\addlinespace[2pt]
+Tables 5A, S14A & PANDA 128-patch selectors vs.\ dispersed & 5 / 4 & Localized (Table~5A only), spatial stratified, equal-grid, component equal-stratified, k-center & $10{,}000$; provider$\times$ISUP slide & Mixed$^\ddagger$ \\
+\addlinespace[2pt]
+Table 5A & CPTAC 128-patch selectors, uncapped & 2 & Localized and k-center vs.\ dispersed (AUROC, BAcc) & $10{,}000$; patient cluster & Exploratory \\
+\addlinespace[2pt]
+Tables 5A, S14A & C16 128- and 512-patch selectors vs.\ dispersed & 4 & Spatial stratified, equal-grid, component equal-stratified, k-center (per budget) & $10{,}000$; class-stratified slide & Exploratory$^\dagger$ \\
+\addlinespace[2pt]
+Tables 5A, S11B & C16 ABMIL 128-patch coverage selectors & 4 & Localized (Table~5A), spatial stratified, k-center, attention top-$k$ vs.\ dispersed & $10{,}000$; class-stratified slide & Exploratory$^\dagger$ \\
+\addlinespace[2pt]
+Table S8A & C17 ABMIL, second vs.\ first training run & 11 & Unified-rule run minus separately trained initial-rule run in 11 C17 conditions (per metric) & $10{,}000$; center patient-cluster & Sensitivity \\
+\addlinespace[2pt]
+Table S10 & DSMIL dual-stream readouts & 34 & Per cohort and metric: 18 dual-stream minus \texttt{bag\_only} and 16 policy vs.\ full-bag contrasts & $10{,}000$; class-stratified slide or center patient-cluster & Sensitivity \\
+\addlinespace[2pt]
+Table S11A & Cross-architecture front-end summary & 28 & 7 policies $\times$ TransMIL, DSMIL $\times$ C16, C17 vs.\ full bag ($\Delta$AUROC) & $10{,}000$; class-stratified slide or center patient-cluster & Exploratory$^\dagger$ \\
+\addlinespace[2pt]
+Table S11B & PANDA, CPTAC, and C16 four-architecture 128-patch matrices & 30 & Per cohort: 4 architectures $\times$ selectors vs.\ dispersed and top-$k$, and dispersed vs.\ full bag & $10{,}000$; slide, patient, or slide & Exploratory$^\dagger$ \\
+\addlinespace[2pt]
+Table S11B & C17 four-model 128-patch selector matrix & 25 & DSMIL, TransMIL, and two ABMIL checkpoint sets $\times$ selectors vs.\ dispersed (5-center mean; also per center) & $10{,}000$; center patient-cluster & Mixed$^\ddagger$ \\
+\addlinespace[2pt]
+Table S14D & MHIM-MIL and MIL-Dropout controls & 8 / 16; 15 & Selectors within each arm (C16 / PANDA); each arm vs.\ reference (15 per cohort) & $10{,}000$; class or provider$\times$ISUP slide & Exploratory$^\dagger$ \\
+\addlinespace[2pt]
+Table S14C & Locked-protocol replication (seeds 6101--6505) & 8 & P1--P5 on PANDA (QWK) and C1--C3 on C16 (AUROC), one joint family & $10{,}000$; class or provider$\times$ISUP slide & Pre-registered \\
+\bottomrule
+\end{tabular*}\par\vspace{3pt}

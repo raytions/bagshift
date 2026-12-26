@@ -953,8 +953,9 @@ def parse_args() -> argparse.Namespace:
         Path(os.environ.get("BAGSHIFT_ARTIFACT_ROOT", str(ROOT / "artifacts")))
         / "plan_a/theory_and_debt/checkpoints"
     )
-    default_out = ROOT / "artifacts/results/plan_a/revision_r2/r2_c17_theory_unified_r6.json"
-    default_align = ROOT / "artifacts/results/plan_a/revision_t1t2/c17_unified_r6_full_alignment.json"
+    results_root = Path(os.environ.get("BAGSHIFT_ARTIFACT_ROOT", ROOT / "artifacts/results"))
+    default_out = results_root / "plan_a/revision_r2/r2_c17_theory_unified_r6.json"
+    default_align = results_root / "plan_a/revision_t1t2/c17_unified_r6_full_alignment.json"
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--c17-root", type=Path, default=default_c17_root, help="Path to CAMELYON17 features_bagshift directory.")

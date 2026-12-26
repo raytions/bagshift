@@ -128,120 +128,128 @@ def test_gen_caps_1000_2048_synthetic_schema_and_labels(tmp_path: Path) -> None:
         assert row.replace(r"\&", "").count("&") == 9
 
 
-def test_medima_23_tables_zero_drift_columns_and_hygiene(tmp_path: Path) -> None:
-    expected_cols = {
-        "t_main_1_positioning.tex": 5,
-        "t_main_2_specimen_audit.tex": 8,
-        "t_main_3_frontend_caps.tex": 11,
-        "t_main_4_m2_calibration.tex": 8,
-        "t_main_5_mitigation_boundary.tex": 7,
-        "t_supp_01_repo_audit.tex": 4,
-        "t_supp_02_black_edge.tex": 5,
-        "t_supp_03_panda_biopsy_full.tex": 9,
-        "t_supp_04_c16_native_and_9rules.tex": 10,
-        "t_supp_05_hypergeometric_fit.tex": 7,
-        "t_supp_06_c16_residual82.tex": 7,
-        "t_supp_07_c17_itc_sensitivity.tex": 8,
-        "t_supp_08_c17_unified_ckpt.tex": 9,
-        "t_supp_09_m2_calib_full.tex": 9,
-        "t_supp_10_dsmil_official.tex": 9,
-        "t_supp_11_arch_frontend_and_xsel.tex": 9,
-        "t_supp_12_pathobench_multidraw_recal.tex": 10,
-        "t_supp_13_c16_stage_and_counterfactual.tex": 9,
-        "t_supp_14_equal_stratified_and_union.tex": 7,
-        "t_supp_15_timing_and_epochs.tex": 6,
-        "t_supp_16_c16_harmonization.tex": 6,
-        "t_supp_17_hyperparameters.tex": 8,
-        "t_supp_18_holm_families.tex": 6,
-        "t_supp_19_c17_m2_per_center.tex": 9,
-    }
-    if not (RESULTS_DIR / "plan_a/revision_truth/hierarchical_m2_bootstrap.json").exists():
-        pytest.skip("Revision truth artifacts not present")
+# Tables whose tabular (and so the column count) lives in main.tex / supplement.tex.
+WRAPPED_COLS = {
+    "t_main_1_positioning": 5,
+    "t_main_2_specimen_audit": 8,
+    "t_main_3_frontend_caps": 11,
+    "t_main_4_m2_calibration": 8,
+    "t_main_5_mitigation_boundary": 7,
+    "t_supp_01_repo_audit": 4,
+    "t_supp_02_black_edge": 5,
+    "t_supp_06_c16_residual82": 7,
+    "t_supp_07_c17_itc_sensitivity": 8,
+    "t_supp_16_c16_harmonization": 6,
+    "t_supp_19_c17_m2_per_center": 9,
+}
+# Tables written as full-width panels, each with its own tabular*.
+PANEL_TABLES = (
+    "t_supp_03_panda_biopsy_full",
+    "t_supp_04_c16_native_and_9rules",
+    "t_supp_05_hypergeometric_fit",
+    "t_supp_05b_hits_and_baselines",
+    "t_supp_08_c17_unified_ckpt",
+    "t_supp_08b_c17_contrasts",
+    "t_supp_09_m2_calib_full",
+    "t_supp_09b_symmetric_and_24_settings",
+    "t_supp_10_dsmil_official",
+    "t_supp_11_arch_frontend_and_xsel",
+    "t_supp_12_pathobench_multidraw_recal",
+    "t_supp_12b_threshold_transfer",
+    "t_supp_13_c16_stage_and_counterfactual",
+    "t_supp_14_equal_stratified_and_union",
+    "t_supp_15_timing_and_epochs",
+    "t_supp_17_hyperparameters",
+    "t_supp_18_holm_families",
+)
+PANEL_BEGIN = re.compile(r"\\begin\{tabular\*\}\{\\textwidth\}\{@\{\\extracolsep\{\\fill\}\}(.+)@\{\}\}$")
+NOT_DATA = (r"\begin{tabular*}", r"\end{tabular*}", r"\toprule", r"\midrule", r"\bottomrule", r"\cmidrule", r"\addlinespace")
 
-    expected_ref = {name: (TABLES_DIR / name).read_text(encoding="utf-8") for name in expected_cols}
-    note_names = [
-        f"{Path(name).stem}_note.tex"
-        for name in expected_cols
-        if (TABLES_DIR / f"{Path(name).stem}_note.tex").exists()
-    ]
-    assert len(note_names) == 12
-    expected_notes = {n: (TABLES_DIR / n).read_text(encoding="utf-8") for n in note_names}
 
+def _data_rows(text: str, ncols: int | None) -> list[tuple[int | None, str]]:
+    """(expected columns, row) for every row without a spanning cell."""
+    rows = []
+    for line in text.splitlines():
+        if begin := PANEL_BEGIN.match(line):
+            ncols = sum(c in "lcr" for c in re.sub(r">\{[^}]*\}p\{[^}]*\}", "l", begin[1]))
+        elif line.strip() and not line.startswith(NOT_DATA) and r"\multicolumn" not in line:
+            rows.append((ncols, line))
+    return rows
+
+
+def test_medima_tables_zero_drift_columns_and_hygiene(tmp_path: Path) -> None:
     mod = _load_generate_tables()
     mod.OUT = tmp_path
     outputs = mod.generate_all()
-    assert len(outputs) == 24
-
-    for name, ncols in expected_cols.items():
-        text = (tmp_path / name).read_text(encoding="utf-8")
-        assert text == expected_ref[name], f"Table {name} drifted on regeneration!"
+    assert sorted(p.stem for p in outputs) == sorted((*WRAPPED_COLS, *PANEL_TABLES))
+    expected = {p.name for p in TABLES_DIR.glob("t_*.tex")}
+    assert len(expected) == 51
+    assert {p.name for p in tmp_path.glob("*.tex")} == expected
+    for name in sorted(expected):
+        path = tmp_path / name
+        assert path.read_bytes() == (TABLES_DIR / name).read_bytes(), f"{name} drifted on regeneration!"
+        text = path.read_text(encoding="utf-8")
         assert not BANNED_CI.findall(text), f"Banned workflow/path term in {name}: {BANNED_CI.findall(text)}"
         assert not BANNED_CS.findall(text), f"Banned internal ID in {name}: {BANNED_CS.findall(text)}"
         assert not SIGNED_ZERO.findall(text), f"Signed zero in {name}: {SIGNED_ZERO.findall(text)}"
-        assert r"\footnotesize" not in text, f"Unwrapped \\footnotesize footnote remained inside tabular in {name}"
-        note_name = f"{Path(name).stem}_note.tex"
-        note_path = tmp_path / note_name
-        if note_name in expected_notes:
-            assert note_path.exists(), f"Missing generated note {note_name}"
-            ntext = note_path.read_text(encoding="utf-8")
-            assert ntext == expected_notes[note_name], f"Note {note_name} drifted on regeneration!"
-            assert not BANNED_CI.findall(ntext), f"Banned term in {note_name}: {BANNED_CI.findall(ntext)}"
-            assert not BANNED_CS.findall(ntext), f"Banned internal ID in {note_name}: {BANNED_CS.findall(ntext)}"
-            assert not SIGNED_ZERO.findall(ntext), f"Signed zero in {note_name}: {SIGNED_ZERO.findall(ntext)}"
-        data_rows = [
-            line for line in text.splitlines()
-            if line.strip()
-            and not line.startswith(r"\midrule")
-            and not line.startswith(r"\cmidrule")
-            and not line.startswith(r"\addlinespace")
-            and r"\multicolumn" not in line
-        ]
-        assert len(data_rows) >= 6, f"Unexpectedly few rows in {name}"
-        for row in data_rows:
-            assert row.replace(r"\&", "").count("&") == ncols - 1, f"Column mismatch in {name}: {row}"
+        if name.endswith("_note.tex"):
+            continue
+        assert r"\footnotesize" not in text, f"Unwrapped \\footnotesize footnote remained inside tabular in {path.name}"
+        assert r"\tiny" not in text and all(float(x) >= 6 for x in re.findall(r"\\fontsize\{([\d.]+)\}", text)), f"Font below 6 pt in {path.name}"
+        rows = _data_rows(text, WRAPPED_COLS.get(path.stem))
+        assert len(rows) >= 6, f"Unexpectedly few rows in {path.name}"
+        for ncols, row in rows:
+            assert row.replace(r"\&", "").count("&") + 1 == ncols, f"Column mismatch in {path.name}: {row}"
 
 
 def test_medima_key_numbers_match_authoritative_jsons() -> None:
-    if not (RESULTS_DIR / "plan_a/revision_truth/hierarchical_m2_bootstrap.json").exists():
-        pytest.skip("Revision truth artifacts not present")
 
-    def _read_with_note(fname: str) -> str:
-        base = (TABLES_DIR / fname).read_text(encoding="utf-8")
-        npath = TABLES_DIR / f"{Path(fname).stem}_note.tex"
-        return base + ("\n" + npath.read_text(encoding="utf-8") if npath.exists() else "")
+    def _read(*stems: str) -> str:
+        """Table bodies followed by their notes."""
+        paths = [TABLES_DIR / f"{stem}{end}" for stem in stems for end in (".tex", "_note.tex")]
+        return "\n".join(p.read_text(encoding="utf-8") for p in paths if p.exists())
 
-    # Table 1: zero self-preprint citation
-    t1 = _read_with_note("t_main_1_positioning.tex")
+    def _line(text: str, start: str) -> str:
+        return next(line for line in text.splitlines() if line.startswith(start))
+
+    # Table 1: zero self-preprint citation; the 2x2 varies training, inference keeps the predictor fixed
+    t1 = _read("t_main_1_positioning")
     assert ("yuan2026" + "bagshift") not in t1 and ("2608." + "15970") not in t1
+    assert r"Yes (inference);\\$2{\times}2$ for training" in t1
 
-    # Table 2: reference banner, A025, low-empty floor, unmodified 20x CLAM default, hybrid CP bounds, 1.55 mm^2
-    t2 = _read_with_note("t_main_2_specimen_audit.tex")
+    # Table 2: reference banner, keep conditions, A100 (20x tcga.csv), unconverted 20x CLAM default
+    t2 = _read("t_main_2_specimen_audit")
     assert "Full-bag ref." in t2
-    assert "0.001--1.55\\,mm$^2$" in t2
+    assert "0.0003--6.55\\,mm$^2$" in t2 and "five independent code bases" in t2
     assert r"\texttt{A025}" in t2 and "0 (0.0\\%; 0/0)" in t2
+    assert r"\texttt{A050} ($>$0.50\,mm$^2$) / \texttt{S32} (C16, $\ge$32p)" in t2
+    assert r"\texttt{CLAM100\_pixel} ($>$6.55\,mm$^2$, $\ge$401p)" in t2
+    assert "unconverted 20$\\times$ pixel threshold; not run on C16" in t2
     assert r"\texttt{A100} (20$\times$ \texttt{tcga.csv}" in t2 and "6 (0.6\\%; 0/6)" in t2
-    assert "low-empty" in t2 and "Safe zone" not in t2
-    assert "unmod.\\ 20$\\times$" in t2
-    assert "hybrid Clopper--Pearson" in t2
+    assert "hybrid Clopper--Pearson" in t2 and "Safe zone" not in t2
     assert "377 (39.5\\%; 157/220)" in t2 and "$-39.54$" in t2
     assert r"\mathbf{-6.49}" in t2
 
-    # Table 3: C16 M2 exploratory dagger unbolded + unadjusted section marker + val Spec>=95% denominator footnote
-    t3 = _read_with_note("t_main_3_frontend_caps.tex")
-    assert r"C16$^\dagger$" in t3
-    assert r"$^\S$" in t3
-    assert "Full @ val.\\ Spec$\\ge$95\\%" in t3
-    m2_line = next(line for line in t3.splitlines() if r"C16$^\dagger$" in line)
-    c16_cells = m2_line.split("&")[1:5]
-    assert all(r"\mathbf{" not in cell for cell in c16_cells)
+    # Table 3: exploratory C16 M2 unbolded; C16 10-draw Mean bolded exactly where its seven-contrast Holm family is significant
+    t3 = _read("t_main_3_frontend_caps")
+    assert r"$^\S$" in t3 and "Full @ val.\\ Spec$\\ge$95\\%" in t3
+    assert all(r"\mathbf{" not in cell for cell in _line(t3, r"M2 dyn-512 $\to$ full").split("&")[1:5])
+    family = json.loads((RESULTS_DIR / "plan_a/revision_r2/r2_revision_truth.json").read_text())
+    c006 = family["C006_10draw_cross_arch_subgroups"]["CAMELYON16"]["abmil"]
+    mean10 = _line(t3, "M1 cap-512 (10-draw Mean")
+    assert r"C16$^\dagger$" in mean10
+    assert r"$\mathbf{-20.82}$" in mean10 and r"$\mathbf{-37.78}$" in mean10 and r"$\mathbf{-10.41}$" in mean10
+    assert r"^\S" not in "".join(mean10.split("&")[1:5]) and "contrasts" in c006
 
-    # Table 4: 8 cols, 2-layer ECE DiD 3/3 bolded, Dyn+Platt vs Full+Platt BAcc unbolded, DSMIL TOST
-    t4 = _read_with_note("t_main_4_m2_calibration.tex")
-    assert r"\mathbf{+0.0359}" in t4 and r"\mathbf{+0.0372}" in t4 and r"\mathbf{+0.0456}" in t4
-    assert r"\mathbf{-1.59}" not in t4 and r"\mathbf{-2.79}" not in t4
+    # Table 4: bold needs both tests, a circle marks bootstrap-only cells, Panel B lists all ten settings
+    t4 = _read("t_main_4_m2_calibration")
+    for did in ("+0.0359", "+0.0372", "+0.0456", "+0.0541", "+0.2338", "+0.3642"):
+        assert rf"$\mathbf{{{did}}}$" in t4
+    for raw in ("+0.0429", "+0.0595", "+0.0705", "-9.41", "-12.34"):
+        assert rf"${raw}$$^\circ$" in t4 and rf"\mathbf{{{raw}}}" not in t4
     assert "$-1.59$" in t4 and "$-2.79$" in t4 and "$-0.24$" in t4
     assert r"TOST $\pm1.28$ / $\pm3.23$" in t4
-    assert "6/7" in t4 and "7/10" in t4 and "C16 M2" in t4
+    assert len(re.findall(r"& [0-4]/4 better \\", t4)) == 10 and t4.count("C16 M2") >= 3
     # L2-Platt tallies quoted in the manuscript and the submission files
     mod = _load_generate_tables()
     assert mod.platt_improvement_counts() == {"bacc": 8, "nll": 7, "ece": 7, "brier": 8, "brier4": 7, "all4": 6}
@@ -249,7 +257,7 @@ def test_medima_key_numbers_match_authoritative_jsons() -> None:
     assert [matched[k] for k in ("nll", "brier", "ece", "bacc")] == [20, 20, 17, 16]
 
     # Table 5: Localized parenthesized Holm-bolded deltas + C16 policy-matched exploratory dagger unbolded
-    t5 = _read_with_note("t_main_5_mitigation_boundary.tex")
+    t5 = _read("t_main_5_mitigation_boundary")
     assert r"94.17 ($\mathbf{-2.56}$)" in t5
     assert r"73.24 ($\mathbf{-17.78}$)" in t5
     assert r"65.68 ($\mathbf{-16.62}$)" in t5
@@ -258,50 +266,85 @@ def test_medima_key_numbers_match_authoritative_jsons() -> None:
     assert r"\mathbf{-19.08}" not in t5
     assert r"\mathbf{-7.69}" in t5 and r"\mathbf{-1.39}" in t5
 
-    # Table S1: physical formula & code inspection
-    ts1 = _read_with_note("t_supp_01_repo_audit.tex")
+    # Table S1: physical formulas, slide-height-dependent TRIDENT rule, code inspection
+    ts1 = _read("t_supp_01_repo_audit")
     assert "1.55" in ts1 and "6.55" in ts1 and "code inspection" in ts1
+    assert "2,000" in ts1 and "H^2/4000" in ts1.replace(" ", "") and "0.004--0.43" in ts1
 
-    # Table S3: ultra-long 3 high-grade note, 57.2 / 88.1 kept%, 944/954 byte-identical note, hybrid CP
-    ts3 = _read_with_note("t_supp_03_panda_biopsy_full.tex")
-    assert "only 3 high-grade" in ts3
-    assert "57.2 / 88.1" in ts3 and "944/954" in ts3
+    # Table S3: keep conditions, ultra-long note, 57.2 / 88.1 kept%, 944/954 byte-identical note, hybrid CP
+    ts3 = _read("t_supp_03_panda_biopsy_full")
+    assert "only 3 high-grade" in ts3 and "57.2 / 88.1" in ts3 and "944/954" in ts3
     assert "hybrid pooled-control Clopper--Pearson" in ts3
 
-    # Table S5: identity rows removed, Panel E baselines + Center 4 23.18% drift
-    ts5 = _read_with_note("t_supp_05_hypergeometric_fit.tex")
-    assert "Noisy-OR mean neg." not in ts5
-    assert "$-3.0097$" in ts5 and "$-2.6689$" in ts5 and "$0.9045$" in ts5
-    assert "$0.7958$" in ts5 and "23.18\\%" in ts5 and "0.66\\%" in ts5
+    # Table S4 / S9 notes hold the values the main text cites
+    assert "0.942" in _read("t_supp_04_c16_native_and_9rules")
 
-    # Table S8: Panel A includes Spec & BAcc p_Holm + Panel B 1L/2L DiD rows
-    ts8 = _read_with_note("t_supp_08_c17_unified_ckpt.tex")
+    # Table S5: reduced-constant models, logit-link baselines, Center 4 drift
+    ts5 = _read("t_supp_05_hypergeometric_fit", "t_supp_05b_hits_and_baselines")
+    assert "Noisy-OR mean neg." not in ts5 and "conditional extrapolation" not in ts5.lower()
+    for value in ("$-3.0097$", "$-2.6689$", "$0.9045$", "$0.7958$", "$0.9558$", "$0.9485$", "$0.8882$", "0.533", "23.18\\%", "0.66\\%"):
+        assert value in ts5, value
+
+    # Table S8: two independent runs, then M2-vs-full and DiD contrasts with seed-level tests and NLL
+    ts8 = _read("t_supp_08_c17_unified_ckpt", "t_supp_08b_c17_contrasts")
+    assert "two independent training runs" in ts8 and "at least 46 of its 50 checkpoints" in ts8
     assert r"\mathbf{-2.17}" in ts8 and r"\mathbf{-10.76}" in ts8
-    assert "DiD (1-layer 95\\% CI)" in ts8 and "DiD (2-layer 95\\% CI)" in ts8 and "DiD seed SD (sign)" in ts8
-    assert r"\mathbf{-3.10}" in ts8  # Overall Sens. DiD ABMIL Holm-significant
+    assert "1-layer CI" in ts8 and "2-layer CI" in ts8 and "Seed SD (sign)" in ts8
+    assert r"\mathbf{-3.10}" in ts8  # Overall Sens. DiD ABMIL significant in both tests
+    assert sum(r" & NLL & " in line for line in ts8.splitlines()) >= 3
 
-    # Table S9: Full Raw -> Full+Platt controls + logit-based TS AUROC invariance + 2L CIs + DSMIL TOST
-    ts9 = _read_with_note("t_supp_09_m2_calib_full.tex")
-    assert "Full Raw" in ts9 and "Full + L2-Platt" in ts9
-    assert "$+0.0153$" in ts9 and "$+0.0040$" in ts9
+    # Table S9: C16 full-bag controls, logit-based AUROC, both tests in Panel C, all 24 fitted settings
+    ts9 = _read("t_supp_09_m2_calib_full", "t_supp_09b_symmetric_and_24_settings")
+    assert ts9.count("Full-bag training, Raw & ") == 6 and ts9.count("Full-bag training, L2-Platt & ") == 3
     assert "$98.21$" not in ts9 and "$98.56$" not in ts9
-    assert "Sens: $0.05$ / $0.19$" in ts9 and "0.022" in ts9
-    assert r"\pm 1.28" in ts9 and r"\pm 3.23" in ts9
+    assert "$-12.93$ / $-12.17$" in ts9 and r"\pm 1.28" in ts9 and r"\pm 3.23" in ts9
+    assert "16/24 & 12/24 & 20/24 & 17/24 & 20/24" in ts9
+    controls = json.loads((RESULTS_DIR / "plan_a/m2_calibration/summary.json").read_text())["calibration_benchmark"]["CAMELYON16"]
+    assert all(f"{controls[f'{arch}__Ref_full_fullval']['methods']['raw'][m]:.4f}" in ts9 for arch in ("abmil", "transmil", "dsmil") for m in ("brier", "ece", "nll"))
 
-    # Table S16: clean academic naming + Patho-Bench UNI2-h inception note + C17 provenance footnote
-    ts16 = _read_with_note("t_supp_16_c16_harmonization.tex")
+    # Tables S10-S12: readout changes in BAcc/Spec, top-k specificity and ECE, absolute operating points
+    ts10 = _read("t_supp_10_dsmil_official")
+    assert "0/18" in ts10 and "$+1.13$" in ts10 and "$+2.10$" in ts10 and "7/9" in ts10
+    ts11 = _read("t_supp_11_arch_frontend_and_xsel")
+    assert "attention top-128" in ts11 and "highest attention" in ts11
+    ts12 = _read("t_supp_12_pathobench_multidraw_recal", "t_supp_12b_threshold_transfer")
+    assert r"91.73 / 85.90 / 83.78\%" in ts12 and "shift of the full-bag reference" in ts12
+
+    # Table S13: masked subsets are named; Table S14: capped bags, Union-Rand. intervals, pre-registered family
+    ts13 = _read("t_supp_13_c16_stage_and_counterfactual")
+    assert "$n{=}128$" in ts13 and "$n{=}368$" in ts13 and "($95.26$, 500 slides)" in ts13
+    ts14 = _read("t_supp_14_equal_stratified_and_union")
+    assert "PANDA ABMIL (multi-view + CVaR + EMA, 5 seeds)" in ts14 and r"$\le$512 patches" in ts14
+    prereg = json.loads((RESULTS_DIR / "confirmatory_frozen_alpha/confirmatory_holm_bootstrap.json").read_text())
+    for c in prereg["panda"]["contrasts"] + prereg["camelyon16"]["contrasts"]:
+        line = _line(ts14, f"{c['id']} & ")
+        delta = f"{100 * c['delta']:+.2f}"
+        assert (rf"$\mathbf{{{delta}}}$" if c["significant_holm_0.05"] else f"${delta}$") in line, c["id"]
+        assert f"[${100 * c['ci_95'][0]:+.2f}$, ${100 * c['ci_95'][1]:+.2f}$]" in line, c["id"]
+
+    # Table S15: every C16 and C17 training arm, floor/ceiling counts
+    ts15 = _read("t_supp_15_timing_and_epochs")
+    assert "36 of the 80 unified selections" in ts15 and "13 of 25 full-bag TransMIL" in ts15
+    assert all(_line(ts15, arm) for arm in ("DSMIL dynamic 512 & 6", "TransMIL dynamic 512 & 7", "Static 128 & 8", "TransMIL full bag & unified"))
+
+    # Table S16: Patho-Bench UNI2-h inception note + C17 provenance footnote
+    ts16 = _read("t_supp_16_c16_harmonization")
     assert "C17 checkpoint provenance" in ts16 and "$-19.08$" in ts16
     assert "Unified from inception" in ts16
     assert "$-11.43$" in ts16 and "$-20.82$" in ts16
 
-    # Table S17, S18 & S19: hyperparameters, honest Holm classification, and unified per-center M2
-    ts17 = _read_with_note("t_supp_17_hyperparameters.tex")
-    assert r"src/bagshift/\{panda/model.py, strong\_mil.py, instance\_masking.py\}" in ts17
+    # Tables S17-S19: hyperparameters and objectives, Holm registry, unified per-center M2
+    ts17 = _read("t_supp_17_hyperparameters")
     assert "1,536" in ts17 and "2,560" in ts17 and "0.99" in ts17 and "17, 101, 911, 2027, 3407" in ts17
-    ts18 = _read_with_note("t_supp_18_holm_families.tex")
-    assert "2-layer seed$\\times$cluster" in ts18 and "Exploratory" in ts18 and "Post-hoc" in ts18
-    assert sum(line.count("&") > 0 for line in ts18.splitlines()) == 20  # main text and supplement cite 20 families
-    ts19 = _read_with_note("t_supp_19_c17_m2_per_center.tex")
+    assert r"L_{\text{full}} + \alpha\,\mathrm{mean}(L_{\text{keep}}, L_{\text{rand}}, L_{\text{win}})" in ts17
+    assert r"\mathrm{CVaR}_{25\%} + 0.2\,L_{\text{EMA}}" in ts17
+    ts18 = _read("t_supp_18_holm_families")
+    families = [row.split(" & ") for _, row in _data_rows((TABLES_DIR / "t_supp_18_holm_families.tex").read_text(encoding="utf-8"), None)][1:]
+    assert len(families) == 21  # main text and supplement cite 21 families
+    status = [f[-1].removesuffix(r" \\") for f in families]
+    assert status.count("Pre-registered") == 1 and "Locked-protocol replication" in families[status.index("Pre-registered")][1]
+    assert sum(x.startswith("Exploratory") for x in status) == 14 and "14 are exploratory" in ts18
+    ts19 = _read("t_supp_19_c17_m2_per_center")
     assert "52.79" in ts19 and "21.72" in ts19 and "Center~4" in ts19
     assert "$+1.82$" in ts19 and "$+4.76$" not in ts19
 

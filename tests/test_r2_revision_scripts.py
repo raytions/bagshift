@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import importlib.util
+import json
 from pathlib import Path
 
 import numpy as np
@@ -103,3 +104,87 @@ def test_no_hardcoded_personal_paths_in_r2_scripts() -> None:
         text = p.read_text(encoding="utf-8")
         for pat in forbidden_patterns:
             assert re.search(pat, text) is None, f"Found forbidden path pattern {pat!r} in {p}"
+
+
+@pytest.mark.parametrize(
+    ("rel_path", "expected"),
+    [
+        ("scripts/plan_a/run_r2_c17_theory_unified_r6.py", {"--out-json": "plan_a/revision_r2/r2_c17_theory_unified_r6.json"}),
+        (
+            "scripts/plan_a/run_r2_m2_2x2_and_symmetric_calib.py",
+            {
+                "--out-json": "plan_a/revision_r2/r2_m2_2x2_and_symmetric_calib.json",
+                "--pred-dir": "plan_a/m2_calibration/predictions",
+            },
+        ),
+        (
+            "scripts/analysis/run_hierarchical_m2_calibration.py",
+            {
+                "--out-json": "plan_a/revision_truth/hierarchical_m2_bootstrap.json",
+                "--pred-dir": "plan_a/m2_calibration/predictions",
+            },
+        ),
+    ],
+)
+def test_scoring_pipelines_follow_the_artifact_root(rel_path: str, expected: dict, tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.setenv("BAGSHIFT_ARTIFACT_ROOT", str(tmp_path))
+    monkeypatch.setattr("sys.argv", [rel_path])
+    args = vars(_load_script(Path(rel_path).stem, rel_path).parse_args())
+    expected = {**expected, "--ckpt-dir": "plan_a/theory_and_debt/checkpoints"}
+    assert {k: args[k[2:].replace("-", "_")] for k in expected} == {k: tmp_path / v for k, v in expected.items()}
+
+
+@pytest.mark.parametrize(
+    "rel_path",
+    [
+        "scripts/analysis/run_hypergeometric_baselines_and_ooc_diag.py",
+        "scripts/analysis/compute_closure_derived_stats.py",
+        "scripts/analysis/compute_supplementary_diagnostics.py",
+        "scripts/plan_a/build_r2_revision_truth.py",
+    ],
+)
+def test_summary_pipelines_follow_the_artifact_root(rel_path: str, tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.setenv("BAGSHIFT_ARTIFACT_ROOT", str(tmp_path))
+    monkeypatch.setattr("sys.argv", [rel_path])
+    module = _load_script(Path(rel_path).stem, rel_path)
+    assert module.RES == tmp_path
+    with pytest.raises(FileNotFoundError, match=str(tmp_path)):
+        module.main()
+
+
+def test_draw_aggregation_matches_closure_summary() -> None:
+    results = ROOT / "reproduce/results"
+    draws = json.loads((results / "draw_aggregation_summary.json").read_text())["CAMELYON16_UNI2"]
+    closure = json.loads((results / "plan_a/revision_truth/closure_derived_stats.json").read_text())
+    unified = closure["c16_10draw_sens_harmonization"]["unified_ep5_19"]
+    for metric in ("sens", "small_sens", "bacc"):
+        assert draws["full"][metric] == unified[f"full_{metric}"]
+        assert draws["mean"][metric] == unified[f"mean10_{metric}"]
+        assert draws["mean"][f"d_{metric}"] == unified[f"d_{metric}"]
+
+
+def test_supplementary_diagnostics_helpers(tmp_path: Path) -> None:
+    mod = _load_script("compute_supplementary_diagnostics", "scripts/analysis/compute_supplementary_diagnostics.py")
+
+    # Resumed run: epoch 12 is logged twice and its last record counts; the tie over epochs 15-19 goes to the earliest.
+    records = [(e, 0.5 + 0.01 * e) for e in range(12)] + [(12, 0.99)] + [(e, 0.5 + 0.01 * min(e, 15)) for e in range(12, 20)]
+    path = tmp_path / "history.jsonl"
+    path.write_text("\n".join(json.dumps({"epoch": e, "val_ema": {"auroc": a}}) for e, a in records), encoding="utf-8")
+    history = mod.read_history(path)
+    assert history[12] == pytest.approx(0.62) and mod.initial_rule_epoch(history) == 15
+    path.write_text(json.dumps({"epoch": 0, "val_ema": {"auroc": 0.5}}), encoding="utf-8")
+    with pytest.raises(ValueError, match="expected epochs 0-19"):
+        mod.read_history(path)
+
+    # A slide that crosses 0.5 in 5 of 10 draws: two distinct draws hit with 1 - C(5,2)/C(10,2), not 1 - 0.5**2.
+    draws = pd.DataFrame({
+        "eval_policy": "cap512", "train_arm": "full", "label": 0, "seed": 17, "slide_id": "s1",
+        "draw": range(10), "probability": [0.9] * 5 + [0.1] * 5,
+    })
+    res = mod.split_draw_max_fpr(draws)
+    assert res["n_splits"] == 252
+    assert res["K2"]["observed_on_held_out_draws_pct"] == pytest.approx(100 * (1 - 10 / 45))
+    assert res["K2"]["predicted_from_same_draws_pct"] == pytest.approx(75.0)
+
+    # Two bins of two slides, whatever the input order: |0.15 - 0| and |0.75 - 0.5|, each with weight 1/2.
+    assert mod.equal_mass_ece(np.array([0.9, 0.1, 0.6, 0.2]), np.array([1, 0, 0, 0]), n_bins=2) == pytest.approx(0.2)

@@ -1,4 +1,8 @@
-\multicolumn{6}{l}{\emph{Panel A: RTX~3090 per-slide latency (MIL in ms; UNI2-h encoding in s; median / p95) and peak VRAM (MB)}} \\
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llrrrl@{}}
+\toprule
+\multicolumn{6}{@{}l@{}}{\makebox[0pt][l]{\parbox[t]{\textwidth}{\raggedright\emph{Panel A: RTX~3090 per-slide latency (UNI2-h encoding in s, all other rows in ms) and peak VRAM}}}} \\
+Stage & Operation & Median & p95 & VRAM (MB) & Note \\
+\midrule
 Pre-enc.\ (UNI2-h) & WSI read/decode ($b{=}512$ / $4{,}856$, s) & 27.91 / 54.57 & 43.27 / 79.88 & --- & OpenSlide CPU I/O \\
 Pre-enc.\ (UNI2-h) & CPU transform ($b{=}512$ / $4{,}856$, s) & 0.77 / 6.83 & 0.79 / 13.66 & --- & 256$\to$224 resize \\
 Pre-enc.\ (UNI2-h) & GPU forward bf16 ($b{=}512$ / $4{,}856$, s) & 3.46 / 31.68 & 3.49 / 31.80 & 3803 & 5,583$\times$ full ABMIL H2D \\
@@ -13,21 +17,44 @@ Post-enc.\ (GPU) & Capped ABMIL 1-draw ($b{=}512$ / $128$) & 1.33 / 0.92 & 1.73 
 Post-enc.\ (GPU) & 10-draw random ABMIL ($b{=}512$) & 15.9 & 20.3 & --- & 2.8$\times$ full H2D \\
 Post-enc.\ (GPU) & Attention top-$k$ selector ($b{=}512$) & 1.21 & 2.39 & --- & Needs full encoded bag \\
 Post-enc.\ (GPU) & Feature k-center ($b{=}128$ / $512$) & 12.3 / 47.3 & 20.6 / 81.2 & --- & 8.3$\times$ slower than full \\
+\end{tabular*}\par\vspace{3pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+\multicolumn{7}{@{}l@{}}{\makebox[0pt][l]{\parbox[t]{\textwidth}{\raggedright\emph{Panel B: selected checkpoint epoch on CAMELYON16 under the unified rule (in parentheses: initial rule, where available)}}}} \\
+Training arm & Seed 3407 & Seed 2027 & Seed 17 & Seed 101 & Seed 911 & Median \\
 \midrule
-\multicolumn{6}{l}{\emph{Panel B: Selected checkpoint epochs (unified validation-selection rule: ep.\ 5--19, max val.\ AUROC $\to$ min val.\ loss)}} \\
-C16 Arm & \multicolumn{1}{r}{Seed 3407} & \multicolumn{1}{r}{Seed 2027} & \multicolumn{1}{r}{Seed 17} & \multicolumn{1}{r}{Seed 101} & \multicolumn{1}{r}{Seed 911} \\
+UNI2-h full & 19 (1) & 18 (1) & 13 (1) & 17 (1) & 19 (2) & 18 (1) \\
+Dynamic 512 & 16 (2) & 14 (2) & 19 (3) & 19 (1) & 18 (2) & 18 (2) \\
+Dynamic 2,048 & 16 & 14 & 14 & 19 & 19 & 16 \\
+Matched & 17 (1) & 19 (1) & 17 (2) & 16 (2) & 19 (2) & 17 (2) \\
+MHIM & 19 (0) & 19 (0) & 19 (0) & 9 (0) & 14 (0) & 19 (0) \\
+MIL-Dropout & 19 (1) & 19 (1) & 19 (2) & 18 (1) & 15 (2) & 19 (1) \\
+Static 128 & 8 (8) & 9 (9) & 11 (11) & 5 (5) & 7 (7) & 8 (8) \\
+Static 512 & 13 (13) & 14 (14) & 19 (18) & 16 (16) & 16 (16) & 16 (16) \\
+Virchow2 full & 19 (2) & 19 (2) & 19 (1) & 19 (2) & 19 (2) & 19 (2) \\
+Virchow2 matched & 15 (1) & 19 (1) & 18 (1) & 18 (2) & 19 (2) & 18 (1) \\
+Virchow2 dynamic 2,048 & 19 (1) & 19 (1) & 19 (2) & 19 (2) & 18 (1) & 19 (1) \\
+CLAM-SB & 18 & 18 & 19 & 19 & 16 & 18 \\
+DSMIL & 18 & 19 & 19 & 19 & 18 & 19 \\
+TransMIL & 19 & 19 & 17 & 19 & 19 & 19 \\
+DSMIL dynamic 512 & 6 & 7 & 11 & 8 & 6 & 7 \\
+TransMIL dynamic 512 & 7 & 12 & 13 & 10 & 19 & 12 \\
+\end{tabular*}\par\vspace{3pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llrrrrrr@{}}
+\toprule
+\multicolumn{8}{@{}l@{}}{\makebox[0pt][l]{\parbox[t]{\textwidth}{\raggedright\emph{Panel C: selected checkpoint epoch on CAMELYON17; each cell lists the five leave-one-center-out models (test Centers 0, 1, 2, 3, 4)}}}} \\
+Training arm & Rule & Seed 3407 & Seed 2027 & Seed 17 & Seed 101 & Seed 911 & Median \\
 \midrule
-UNI2-h full & \multicolumn{1}{r}{19} & \multicolumn{1}{r}{18} & \multicolumn{1}{r}{13} & \multicolumn{1}{r}{17} & \multicolumn{1}{r}{19} \\
-Dynamic 512 & \multicolumn{1}{r}{16} & \multicolumn{1}{r}{14} & \multicolumn{1}{r}{19} & \multicolumn{1}{r}{19} & \multicolumn{1}{r}{18} \\
-Dynamic 2,048 & \multicolumn{1}{r}{16} & \multicolumn{1}{r}{14} & \multicolumn{1}{r}{14} & \multicolumn{1}{r}{19} & \multicolumn{1}{r}{19} \\
-Matched & \multicolumn{1}{r}{17} & \multicolumn{1}{r}{19} & \multicolumn{1}{r}{17} & \multicolumn{1}{r}{16} & \multicolumn{1}{r}{19} \\
-MHIM & \multicolumn{1}{r}{19} & \multicolumn{1}{r}{19} & \multicolumn{1}{r}{19} & \multicolumn{1}{r}{9} & \multicolumn{1}{r}{14} \\
-MIL-Dropout & \multicolumn{1}{r}{19} & \multicolumn{1}{r}{19} & \multicolumn{1}{r}{19} & \multicolumn{1}{r}{18} & \multicolumn{1}{r}{15} \\
-Static 128 & \multicolumn{1}{r}{8} & \multicolumn{1}{r}{9} & \multicolumn{1}{r}{11} & \multicolumn{1}{r}{5} & \multicolumn{1}{r}{7} \\
-Static 512 & \multicolumn{1}{r}{13} & \multicolumn{1}{r}{14} & \multicolumn{1}{r}{19} & \multicolumn{1}{r}{16} & \multicolumn{1}{r}{16} \\
-Virchow2 full & \multicolumn{1}{r}{19} & \multicolumn{1}{r}{19} & \multicolumn{1}{r}{19} & \multicolumn{1}{r}{19} & \multicolumn{1}{r}{19} \\
-Virchow2 matched & \multicolumn{1}{r}{15} & \multicolumn{1}{r}{19} & \multicolumn{1}{r}{18} & \multicolumn{1}{r}{18} & \multicolumn{1}{r}{19} \\
-Virchow2 dynamic 2,048 & \multicolumn{1}{r}{19} & \multicolumn{1}{r}{19} & \multicolumn{1}{r}{19} & \multicolumn{1}{r}{19} & \multicolumn{1}{r}{18} \\
-CLAM-SB & \multicolumn{1}{r}{18} & \multicolumn{1}{r}{18} & \multicolumn{1}{r}{19} & \multicolumn{1}{r}{19} & \multicolumn{1}{r}{16} \\
-DSMIL & \multicolumn{1}{r}{18} & \multicolumn{1}{r}{19} & \multicolumn{1}{r}{19} & \multicolumn{1}{r}{19} & \multicolumn{1}{r}{18} \\
-TransMIL & \multicolumn{1}{r}{19} & \multicolumn{1}{r}{19} & \multicolumn{1}{r}{17} & \multicolumn{1}{r}{19} & \multicolumn{1}{r}{19} \\
+ABMIL full bag & unified & 19, 19, 10, 11, 16 & 5, 6, 17, 14, 18 & 14, 16, 14, 17, 13 & 15, 14, 19, 11, 12 & 6, 11, 7, 11, 16 & 14 \\
+ABMIL dynamic 512 & unified & 10, 6, 19, 12, 5 & 11, 11, 9, 17, 17 & 6, 7, 15, 16, 19 & 7, 19, 13, 14, 18 & 14, 8, 14, 12, 13 & 13 \\
+TransMIL full bag & unified & 5, 6, 19, 5, 6 & 15, 5, 6, 6, 5 & 5, 5, 9, 5, 5 & 7, 5, 5, 5, 5 & 9, 12, 7, 17, 5 & 5 \\
+TransMIL dynamic 512 & unified & 14, 5, 13, 10, 5 & 9, 9, 7, 7, 17 & 16, 5, 9, 5, 8 & 7, 12, 10, 12, 5 & 18, 16, 5, 11, 7 & 9 \\
+DSMIL full bag & unified & 15, 6, 14, 9, 11 & 7, 9, 8, 8, 9 & 16, 5, 5, 5, 19 & 19, 16, 6, 7, 13 & 6, 6, 14, 5, 15 & 9 \\
+DSMIL dynamic 512 & unified & 8, 17, 6, 13, 18 & 14, 14, 9, 18, 19 & 12, 9, 5, 18, 10 & 16, 19, 13, 13, 13 & 9, 9, 14, 13, 8 & 13 \\
+\midrule
+ABMIL full bag & initial & 12, 18, 14, 9, 17 & 3, 15, 18, 13, 14 & 18, 8, 5, 11, 19 & 19, 19, 19, 18, 17 & 16, 13, 15, 16, 12 & 15 \\
+ABMIL dynamic 512 & initial & 14, 13, 16, 13, 19 & 14, 4, 19, 16, 18 & 9, 7, 16, 9, 18 & 18, 18, 14, 10, 17 & 8, 19, 18, 9, 19 & 16 \\
+ABMIL dynamic 2,048 & initial & 12, 10, 19, 12, 17 & 3, 12, 10, 7, 14 & 6, 11, 19, 15, 16 & 7, 10, 10, 10, 10 & 17, 12, 17, 11, 16 & 12 \\
+ABMIL policy-matched & initial & 13, 15, 9, 15, 18 & 19, 10, 13, 15, 15 & 14, 10, 18, 17, 19 & 15, 10, 19, 18, 18 & 9, 4, 18, 18, 18 & 15 \\
+\bottomrule
+\end{tabular*}\par\vspace{3pt}

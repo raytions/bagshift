@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Aggregate unified Round-6 theory, 2x2 DiD, symmetric L2-Platt, and audit summaries into one canonical JSON.
 
+Paths start at ``$BAGSHIFT_ARTIFACT_ROOT`` (default ``artifacts/results``).
+
 Reads:
   - artifacts/results/plan_a/revision_r2/r2_c17_theory_unified_r6.json (Unified R6 C17 theory)
   - artifacts/results/plan_a/revision_r2/r2_m2_2x2_and_symmetric_calib.json (3-arch 2x2 DiD & symmetric L2-Platt)
@@ -20,10 +22,12 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+RES = Path(os.environ.get("BAGSHIFT_ARTIFACT_ROOT", ROOT / "artifacts/results"))
 
 
 def _load(path: Path) -> dict:
@@ -463,20 +467,20 @@ def main() -> None:
     parser.add_argument(
         "--out-dir",
         type=Path,
-        default=ROOT / "artifacts/results/plan_a/revision_r2",
+        default=RES / "plan_a/revision_r2",
     )
     args = parser.parse_args()
 
     out_dir: Path = args.out_dir
     theory_c17_r2 = _load(out_dir / "r2_c17_theory_unified_r6.json")
     m2_r2 = _load(out_dir / "r2_m2_2x2_and_symmetric_calib.json")
-    spotcheck = _load(ROOT / "artifacts/results/plan_a/revision_t1t2/panda_native_clam_spotcheck.json")
-    panda_summary = _load(ROOT / "artifacts/results/plan_a/panda_frontend/summary.json")
-    theory_e3 = _load(ROOT / "artifacts/results/plan_a/theory_and_debt/hypergeometric_theory.json")
-    dsmil_check = _load(ROOT / "artifacts/results/plan_a/theory_and_debt/dsmil_inference_check.json")
-    res82 = _load(ROOT / "artifacts/results/plan_a/theory_and_debt/c16_residual_82_breakdown.json")
-    align_c17 = _load(ROOT / "artifacts/results/plan_a/revision_t1t2/c17_unified_r6_full_alignment.json")
-    round6_cf = _load(ROOT / "artifacts/results/round6/lesion_counterfactual_controls/summary.json")
+    spotcheck = _load(RES / "plan_a/revision_t1t2/panda_native_clam_spotcheck.json")
+    panda_summary = _load(RES / "plan_a/panda_frontend/summary.json")
+    theory_e3 = _load(RES / "plan_a/theory_and_debt/hypergeometric_theory.json")
+    dsmil_check = _load(RES / "plan_a/theory_and_debt/dsmil_inference_check.json")
+    res82 = _load(RES / "plan_a/theory_and_debt/c16_residual_82_breakdown.json")
+    align_c17 = _load(RES / "plan_a/revision_t1t2/c17_unified_r6_full_alignment.json")
+    round6_cf = _load(RES / "round6/lesion_counterfactual_controls/summary.json")
 
     truth = {
         "schema_version": "v1.1.0",

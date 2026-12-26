@@ -31,9 +31,15 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     p_run.add_argument("--config", type=Path, default=None, help="Optional YAML audit configuration.")
     p_run.add_argument("--features-dir", type=Path, default=None, help="Directory of <slide_id>.h5 or .pt feature bags.")
-    p_run.add_argument("--metadata", type=Path, default=None, help="Metadata CSV with slide_id, label, split, [group_id], [subgroup].")
+    p_run.add_argument("--metadata", type=Path, default=None, help="Metadata CSV with slide_id, label, [split], [group_id | patient_id | patient], [subgroup].")
     p_run.add_argument("--checkpoint", type=Path, default=None, help="Frozen PyTorch MIL checkpoint (.pt/.pth).")
     p_run.add_argument("--predictor", type=str, default=None, help="Custom predictor callable 'module.path:fn'.")
+    p_run.add_argument(
+        "--output-type",
+        choices=["prob", "logit"],
+        default=None,
+        help="What the model returns; required when it returns a single number per slide.",
+    )
     p_run.add_argument("--out", type=Path, default=None, help="Output directory for audit_report.{json,md} and predictions.csv.")
     p_run.add_argument(
         "--policies",
@@ -103,9 +109,11 @@ def _print_env_human(report: dict) -> None:
         print(f"  - {key}: {json.dumps(info)}")
 
 
-def _print_strict_empty(report: dict) -> None:
-    item = report["deployment_checklist"][0]
-    print(f"[{item['status'].upper()}] {item['check']}: {item['detail']}")
+def _print_findings(report: dict) -> None:
+    for item in report["deployment_checklist"]:
+        print(f"[{item['status'].upper()}] {item['check']}: {item['detail']}")
+    for warning in report["warnings"]:
+        print(f"[WARN] {warning}")
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -134,7 +142,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             f"Wrote {args.out / 'audit_report.json'} and {args.out / 'audit_report.md'} "
             f"({report['metadata']['n_test_slides']} slides, {len(report['policy_results'])} policies)."
         )
-        _print_strict_empty(report)
+        _print_findings(report)
         return 0
 
     if args.command == "run":
@@ -152,6 +160,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 "seed": args.seed,
                 "device": args.device,
                 "level0_span": args.level0_span,
+                "output_type": args.output_type,
             }
             report = run_audit_from_config(args.config, overrides=overrides)
             out_dir = Path(args.out) if args.out is not None else Path(report["metadata"]["out_dir"])
@@ -182,13 +191,14 @@ def main(argv: Sequence[str] | None = None) -> int:
                 seed=args.seed if args.seed is not None else 3407,
                 device=args.device or "cpu",
                 level0_span=args.level0_span,
+                output_type=args.output_type,
             )
             out_dir = args.out
         print(
             f"Audit complete ({report['metadata']['n_test_slides']} test slides, "
             f"{len(report['policy_results'])} policies). Output: {out_dir}"
         )
-        _print_strict_empty(report)
+        _print_findings(report)
         return 0
 
     parser.error(f"Unknown command: {args.command}")

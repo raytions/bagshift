@@ -1,0 +1,61 @@
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llrrrrrrrr@{}}
+\toprule
+\multicolumn{10}{@{}l@{}}{\makebox[0pt][l]{\parbox[t]{\textwidth}{\raggedright\emph{Panel C (exploratory): 10-draw Mean vs.\ Max of cap-512 at equal specificity ($\Delta$ is Max minus Mean, 95\% CI below)}}}} \\
+ & & \multicolumn{2}{c}{BAcc} & \multicolumn{2}{c}{Sens.} & \multicolumn{2}{c}{Spec.} & \multicolumn{2}{c}{Max $-$ Mean} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}\cmidrule(lr){9-10}
+Cohort / Arch. & Operating rule & Mean & Max & Mean & Max & Mean & Max & $\Delta$BAcc & $\Delta$Small \\
+\midrule
+C16 ABMIL & val.\ Spec$\ge$95\% & $96.20$ & $97.58$ & $92.65$ & $95.92$ & $99.75$ & $99.25$ & \begin{tabular}[c]{@{}r@{}}$+1.38$\\[-1.5pt]{\fontsize{6.1}{7}\selectfont [$+0.07$, $+3.02$]}\end{tabular} & \begin{tabular}[c]{@{}r@{}}$+5.93$\\[-1.5pt]{\fontsize{6.1}{7}\selectfont [$+1.54$, $+11.30$]}\end{tabular} \\
+ & matched test Spec$\ge$95\% & $96.48$ & $96.48$ & $97.96$ & $97.96$ & $95.00$ & $95.00$ & \begin{tabular}[c]{@{}r@{}}$0.00$\\[-1.5pt]{\fontsize{6.1}{7}\selectfont [$-0.88$, $+1.00$]}\end{tabular} & \begin{tabular}[c]{@{}r@{}}$0.00$\\[-1.5pt]{\fontsize{6.1}{7}\selectfont [$0.00$, $0.00$]}\end{tabular} \\
+C17 ABMIL & val.\ Spec$\ge$95\% & $89.46$ & $92.02$ & $87.19$ & $89.76$ & $91.73$ & $94.28$ & \begin{tabular}[c]{@{}r@{}}$+2.56$\\[-1.5pt]{\fontsize{6.1}{7}\selectfont [$+1.30$, $+4.02$]}\end{tabular} & \begin{tabular}[c]{@{}r@{}}$+6.16$\\[-1.5pt]{\fontsize{6.1}{7}\selectfont [$+1.42$, $+11.52$]}\end{tabular} \\
+ & matched test Spec$\ge$95\% & $90.84$ & $92.55$ & $86.08$ & $89.52$ & $95.59$ & $95.59$ & \begin{tabular}[c]{@{}r@{}}$+1.72$\\[-1.5pt]{\fontsize{6.1}{7}\selectfont [$+0.41$, $+3.38$]}\end{tabular} & \begin{tabular}[c]{@{}r@{}}$+9.02$\\[-1.5pt]{\fontsize{6.1}{7}\selectfont [$+3.56$, $+15.13$]}\end{tabular} \\
+C17 TransMIL & val.\ Spec$\ge$95\% & $87.64$ & $89.42$ & $89.37$ & $90.10$ & $85.90$ & $88.73$ & \begin{tabular}[c]{@{}r@{}}$+1.78$\\[-1.5pt]{\fontsize{6.1}{7}\selectfont [$+1.07$, $+2.59$]}\end{tabular} & \begin{tabular}[c]{@{}r@{}}$+1.68$\\[-1.5pt]{\fontsize{6.1}{7}\selectfont [$-0.44$, $+4.47$]}\end{tabular} \\
+ & matched test Spec$\ge$95\% & $90.47$ & $92.38$ & $85.35$ & $89.18$ & $95.59$ & $95.59$ & \begin{tabular}[c]{@{}r@{}}$+1.92$\\[-1.5pt]{\fontsize{6.1}{7}\selectfont [$+1.04$, $+2.98$]}\end{tabular} & \begin{tabular}[c]{@{}r@{}}$+8.84$\\[-1.5pt]{\fontsize{6.1}{7}\selectfont [$+5.89$, $+12.36$]}\end{tabular} \\
+C17 DSMIL & val.\ Spec$\ge$95\% & $86.74$ & $87.70$ & $89.70$ & $90.32$ & $83.78$ & $85.07$ & \begin{tabular}[c]{@{}r@{}}$+0.96$\\[-1.5pt]{\fontsize{6.1}{7}\selectfont [$+0.44$, $+1.53$]}\end{tabular} & \begin{tabular}[c]{@{}r@{}}$+1.49$\\[-1.5pt]{\fontsize{6.1}{7}\selectfont [$-0.31$, $+3.33$]}\end{tabular} \\
+ & matched test Spec$\ge$95\% & $91.80$ & $93.14$ & $88.00$ & $90.69$ & $95.59$ & $95.59$ & \begin{tabular}[c]{@{}r@{}}$+1.34$\\[-1.5pt]{\fontsize{6.1}{7}\selectfont [$+0.29$, $+2.60$]}\end{tabular} & \begin{tabular}[c]{@{}r@{}}$+6.71$\\[-1.5pt]{\fontsize{6.1}{7}\selectfont [$+2.56$, $+10.74$]}\end{tabular} \\
+\end{tabular*}\par\vspace{3pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llrrrrrrrrrrr@{}}
+\toprule
+\multicolumn{13}{@{}l@{}}{\makebox[0pt][l]{\parbox[t]{\textwidth}{\raggedright\emph{Panel D: where the val.\ Spec$\ge$95\% cut-off falls between adjacent validation negatives (ABMIL; $\Delta$ vs.\ full bag under the same rule)}}}} \\
+ & & \multicolumn{3}{c}{Full bag} & \multicolumn{6}{c}{Cap-512, 10-draw Mean} & \multicolumn{2}{c}{Cap-512, 1 draw} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-11}\cmidrule(lr){12-13}
+Cohort & Cut-off & BAcc & Sens. & Spec. & BAcc & $\Delta$BAcc & $\Delta$Sens. & $\Delta$Spec. & $\Delta$Small & Gap removed & BAcc & $\Delta$BAcc \\
+\midrule
+C16 & Midpoint of negatives (used) & $98.16$ & $96.33$ & $100.00$ & $96.20$ & $-1.96$ & $-3.67$ & $-0.25$ & $-6.67$ & $82\%$ & $88.34$ & $-9.82$ \\
+ & Lower end of interval & $95.26$ & $98.78$ & $91.75$ & $96.24$ & $+0.98$ & $-2.04$ & $+4.00$ & $-3.70$ & $90\%$ & $87.80$ & $-7.47$ \\
+ & Midpoint to next score & $98.16$ & $96.33$ & $100.00$ & $96.48$ & $-1.68$ & $-2.86$ & $-0.50$ & $-5.19$ & $86\%$ & $88.11$ & $-10.06$ \\
+ & Upper end of interval & $97.55$ & $95.10$ & $100.00$ & $92.12$ & $-5.43$ & $-10.61$ & $-0.25$ & $-19.26$ & $49\%$ & $88.47$ & $-9.08$ \\
+\midrule
+C17 & Midpoint of negatives (used) & $92.57$ & $91.14$ & $93.99$ & $89.46$ & $-3.11$ & $-3.95$ & $-2.27$ & $-8.84$ & $73\%$ & $83.21$ & $-9.36$ \\
+ & Lower end of interval & $91.03$ & $91.53$ & $90.54$ & $89.24$ & $-1.80$ & $-2.82$ & $-0.78$ & $-6.22$ & $81\%$ & $83.15$ & $-7.88$ \\
+ & Midpoint to next score & $92.47$ & $91.14$ & $93.79$ & $89.43$ & $-3.03$ & $-3.38$ & $-2.68$ & $-7.21$ & $77\%$ & $83.21$ & $-9.25$ \\
+ & Upper end of interval & $93.17$ & $90.64$ & $95.70$ & $89.55$ & $-3.62$ & $-4.23$ & $-3.01$ & $-9.89$ & $71\%$ & $83.26$ & $-9.91$ \\
+\end{tabular*}\par\vspace{3pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llrrrrrrrrr@{}}
+\toprule
+\multicolumn{11}{@{}l@{}}{\makebox[0pt][l]{\parbox[t]{\textwidth}{\raggedright\emph{Panel E: absolute operating points of three architectures at $\tau{=}0.5$ and after re-fitting $\tau$ on validation slides (val.\ Spec$\ge$95\%, midpoint rule)}}}} \\
+ & & \multicolumn{4}{c}{$\tau{=}0.5$} & \multicolumn{4}{c}{val.\ Spec$\ge$95\%} & Change of \\
+\cmidrule(lr){3-6}\cmidrule(lr){7-10}
+Cohort / Arch. & Inference & BAcc & Sens. & Spec. & Small & BAcc & Sens. & Spec. & Small & BAcc [95\% CI] \\
+\midrule
+C16 ABMIL & Full bag & $97.55$ & $95.10$ & $100.00$ & $91.11$ & $98.16$ & $96.33$ & $100.00$ & $93.33$ & $+0.61$ {\fontsize{6.1}{7}\selectfont [$0.00$, $+1.63$]} \\
+ & Cap-512, 1 draw & $88.99$ & $78.12$ & $99.85$ & $60.30$ & $88.34$ & $86.94$ & $89.75$ & $76.30$ & $-0.64$ {\fontsize{6.1}{7}\selectfont [$-3.85$, $+2.78$]} \\
+ & Cap-512, 10-draw Mean & $87.14$ & $74.29$ & $100.00$ & $53.33$ & $96.20$ & $92.65$ & $99.75$ & $86.67$ & $+9.06$ {\fontsize{6.1}{7}\selectfont [$+4.69$, $+13.83$]} \\
+C16 TransMIL & Full bag & $96.73$ & $93.47$ & $100.00$ & $88.15$ & $97.63$ & $95.51$ & $99.75$ & $91.85$ & $+0.90$ {\fontsize{6.1}{7}\selectfont [$-0.12$, $+2.45$]} \\
+ & Cap-512, 1 draw & $87.29$ & $74.57$ & $100.00$ & $54.00$ & $88.92$ & $81.22$ & $96.62$ & $65.93$ & $+1.64$ {\fontsize{6.1}{7}\selectfont [$-0.01$, $+3.44$]} \\
+ & Cap-512, 10-draw Mean & $86.12$ & $72.24$ & $100.00$ & $49.63$ & $94.77$ & $94.29$ & $95.25$ & $89.63$ & $+8.65$ {\fontsize{6.1}{7}\selectfont [$+3.54$, $+14.16$]} \\
+C16 DSMIL & Full bag & $96.94$ & $93.88$ & $100.00$ & $88.89$ & $95.28$ & $97.55$ & $93.00$ & $95.56$ & $-1.66$ {\fontsize{6.1}{7}\selectfont [$-4.68$, $+1.38$]} \\
+ & Cap-512, 1 draw & $87.45$ & $74.90$ & $100.00$ & $54.44$ & $87.86$ & $85.10$ & $90.62$ & $72.96$ & $+0.41$ {\fontsize{6.1}{7}\selectfont [$-3.26$, $+4.30$]} \\
+ & Cap-512, 10-draw Mean & $86.53$ & $73.06$ & $100.00$ & $51.11$ & $95.87$ & $96.73$ & $95.00$ & $94.07$ & $+9.34$ {\fontsize{6.1}{7}\selectfont [$+3.83$, $+15.31$]} \\
+\midrule
+C17 ABMIL & Full bag & $91.84$ & $91.06$ & $92.63$ & $82.87$ & $92.57$ & $91.14$ & $93.99$ & $82.36$ & $+0.72$ {\fontsize{6.1}{7}\selectfont [$+0.11$, $+1.30$]} \\
+ & Cap-512, 1 draw & $86.06$ & $77.48$ & $94.63$ & $56.30$ & $83.21$ & $79.17$ & $87.25$ & $59.10$ & $-2.85$ {\fontsize{6.1}{7}\selectfont [$-3.66$, $-2.05$]} \\
+ & Cap-512, 10-draw Mean & $86.00$ & $76.38$ & $95.61$ & $53.73$ & $89.46$ & $87.19$ & $91.73$ & $73.52$ & $+3.46$ {\fontsize{6.1}{7}\selectfont [$+1.53$, $+5.82$]} \\
+C17 TransMIL & Full bag & $93.52$ & $91.06$ & $95.97$ & $83.11$ & $89.96$ & $91.63$ & $88.30$ & $84.48$ & $-3.55$ {\fontsize{6.1}{7}\selectfont [$-4.37$, $-2.70$]} \\
+ & Cap-512, 1 draw & $86.81$ & $76.76$ & $96.87$ & $54.91$ & $81.50$ & $80.82$ & $82.18$ & $62.80$ & $-5.31$ {\fontsize{6.1}{7}\selectfont [$-6.21$, $-4.31$]} \\
+ & Cap-512, 10-draw Mean & $86.81$ & $75.66$ & $97.96$ & $51.99$ & $87.64$ & $89.37$ & $85.90$ & $79.56$ & $+0.83$ {\fontsize{6.1}{7}\selectfont [$-1.47$, $+3.55$]} \\
+C17 DSMIL & Full bag & $92.39$ & $91.49$ & $93.29$ & $83.55$ & $88.84$ & $92.45$ & $85.23$ & $85.89$ & $-3.55$ {\fontsize{6.1}{7}\selectfont [$-4.27$, $-2.78$]} \\
+ & Cap-512, 1 draw & $86.52$ & $75.81$ & $97.24$ & $53.51$ & $79.06$ & $80.67$ & $77.46$ & $64.49$ & $-7.46$ {\fontsize{6.1}{7}\selectfont [$-8.91$, $-5.83$]} \\
+ & Cap-512, 10-draw Mean & $86.45$ & $74.87$ & $98.03$ & $50.91$ & $86.74$ & $89.70$ & $83.78$ & $80.18$ & $+0.29$ {\fontsize{6.1}{7}\selectfont [$-2.05$, $+3.38$]} \\
+\bottomrule
+\end{tabular*}\par\vspace{3pt}

@@ -1,17 +1,46 @@
-\multicolumn{8}{l}{\emph{Panel A: Model architectures (verified from \texttt{src/bagshift/\{panda/model.py, strong\_mil.py, instance\_masking.py\}})}} \\
-Architecture & Input dim & Hidden / Emb. & Pooling / Heads & Dropout & Special / Masking & Loss function & AMP \\
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}>{\raggedright\arraybackslash}p{48pt}>{\raggedright\arraybackslash}p{48pt}>{\raggedright\arraybackslash}p{54pt}>{\raggedright\arraybackslash}p{92pt}>{\raggedright\arraybackslash}p{27pt}>{\raggedright\arraybackslash}p{78pt}>{\raggedright\arraybackslash}p{64pt}l@{}}
+\toprule
+\multicolumn{8}{@{}l@{}}{\makebox[0pt][l]{\parbox[t]{\textwidth}{\raggedright\emph{Panel A: model architectures (from \texttt{panda/model.py}, \texttt{strong\_mil.py}, and \texttt{instance\_masking.py} in \texttt{src/bagshift/})}}}} \\
+Architecture & Input dim. & Hidden / Emb. & Pooling / Heads & Dropout & Special / Masking & Loss function & AMP \\
 \midrule
-ABMIL (\texttt{PandaMIL}) & 1,536 (UNI2-h); 2,560 (V2) & 256 / 128 (LN+GELU) & Gated attn.\ ($d_a{=}128$) & 0.10 & EMA teacher ($\gamma{=}0.99$) & Inv.-sqrt class-wt.\ CE & fp16 \\
-TransMIL & 1,536 (UNI2-h) & 512 / 128 (ReLU) & 2-layer Nystr\"om (8h, 256 lm) + PPEG & 0.10 & Square-grid repeat pad & Inv.-sqrt CE ($w_{\mathrm{bag}}{=}1.0$) & fp32 \\
-DSMIL & 1,536 (UNI2-h) & 512 / 128 (LN+ReLU) & Crit.-inst.\ max + cross-attn.\ ($d_q{=}128$) & 0.00 & \texttt{bag\_only} prim.\ (dual audited) & $0.5$ bag CE $+ 0.5$ max-inst.\ CE & fp16 \\
-CLAM-SB (128p) & 1,536 (UNI2-h) & 512 / 128 (ReLU) & Gated attn.\ ($d_a{=}256$) & 0.25 & Inst.\ cluster ($k_{\mathrm{sample}}{=}8$) & $0.7$ bag CE $+ 0.3$ inst.\ CE & fp16 \\
-MHIM-MIL (ctrl.) & 1,536 (UNI2-h) & 256 / 128 (ABMIL) & EMA-teacher hard mask & 0.10 & $f_{\mathrm{hi}}{=}0.10$, $f_{\mathrm{mask}}{=}0.50$, warm-init & CE $+ 0.5$ cosine distil. & fp16 \\
-MIL-Dropout (ctrl.) & 1,536 (UNI2-h) & 256 / 128 (ABMIL) & Projector hook feature drop & 0.10 & $\text{topk}{=}3$, $G{=}4$, rescale $N/(N{-}d)$ & Inv.-sqrt class-wt.\ CE & fp16 \\
-\midrule\addlinespace[3pt]
-\multicolumn{8}{l}{\emph{Panel B: Cohort training protocols (verified from \texttt{configs/\{camelyon16,camelyon17,frontend\_shift,panda,nsclc\}/*.yaml})}} \\
-Cohort & Split (Tr/Val/Te) & Optimizer (lr / wd) & Batch / Clip & Epochs / Sched. & Cap \& Resampling & Val.\ Selection Rule & Seeds \\
+ABMIL (\texttt{PandaMIL}) & 1,536 (UNI2-h); 2,560 (Virchow2) & 256 / 128 (LN+GELU) & Gated attention ($d_a{=}128$) & 0.10 & EMA teacher ($\gamma{=}0.99$) & Inv.-sqrt class-weighted CE & fp16 \\
+\addlinespace[2pt]
+TransMIL & 1,536 (UNI2-h) & 512 / 128 (ReLU) & 2-layer Nystr\"om attention (8 heads, 256 landmarks) + PPEG & 0.10 & Square-grid repeat padding & Inv.-sqrt class-weighted CE ($w_{\mathrm{bag}}{=}1.0$) & fp32 \\
+\addlinespace[2pt]
+DSMIL & 1,536 (UNI2-h) & 512 / 128 (LN+ReLU) & Critical-instance max + cross-attention ($d_q{=}128$) & 0.00 & \texttt{bag\_only} primary (dual stream audited) & $0.5$ bag CE $+$ $0.5$ max-instance CE & fp16 \\
+\addlinespace[2pt]
+CLAM-SB (128p) & 1,536 (UNI2-h) & 512 / 128 (ReLU) & Gated attention ($d_a{=}256$) & 0.25 & Instance clustering ($k_{\mathrm{sample}}{=}8$) & $0.7$ bag CE $+$ $0.3$ instance CE & fp16 \\
+\addlinespace[2pt]
+MHIM-MIL (control) & 1,536 (UNI2-h) & 256 / 128 (ABMIL) & EMA-teacher hard masking & 0.10 & $f_{\mathrm{hi}}{=}0.10$, $f_{\mathrm{mask}}{=}0.50$, warm start & CE $+$ $0.5$ cosine distillation & fp16 \\
+\addlinespace[2pt]
+MIL-Dropout (control) & 1,536 (UNI2-h) & 256 / 128 (ABMIL) & Projector-hook feature dropout & 0.10 & $\text{top-}k{=}3$, $G{=}4$, rescale $N/(N{-}d)$ & Inv.-sqrt class-weighted CE & fp16 \\
+\end{tabular*}\par\vspace{3pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}>{\raggedright\arraybackslash}p{56pt}>{\raggedright\arraybackslash}p{62pt}>{\raggedright\arraybackslash}p{44pt}>{\raggedright\arraybackslash}p{58pt}>{\raggedright\arraybackslash}p{38pt}>{\raggedright\arraybackslash}p{80pt}>{\raggedright\arraybackslash}p{56pt}l@{}}
+\toprule
+\multicolumn{8}{@{}l@{}}{\makebox[0pt][l]{\parbox[t]{\textwidth}{\raggedright\emph{Panel B: cohort training protocols (from the YAML files in \texttt{configs/})}}}} \\
+Cohort & Split (train / val / test) & AdamW lr / wd & Batch / Grad.\ clip & Epochs & Cap and resampling & Validation selection & Seeds \\
 \midrule
-CAMELYON16 (UNI2-h / V2) & 216 / 54 / 129 slides & AdamW ($10^{-4}$ / $10^{-4}$) & 1 slide / 5.0 & 20 / const. & Full (100k); \texttt{dyn-512/2048} WOR/ep. & Unified val.-sel.\ (ep.\ 5--19) & 5 fixed$^*$ \\
-CAMELYON17 5-Center LOCO & 5 folds ($\sim$320/80/100) & AdamW ($10^{-4}$ / $10^{-4}$) & 1 slide / 5.0 & 20 / const. & Full (100k); \texttt{dyn-512} WOR/ep. & Unified (ep.\ 5--19); init.\ PB/hist. & 5 fixed$^*$ \\
-PANDA Biopsies (UNI2-h) & 7,647 / 954 / 954 & AdamW ($10^{-4}$ / $10^{-4}$) & 8 (ABMIL/TM) / 16; 5.0 & 8 / const. & \texttt{Ref$\le$512} train (EMA 0.99); full eval & Max val.\ QWK (ep.\ 0--7) & 5 (3 strong) \\
-TCGA$\to$CPTAC NSCLC & 842/101/99 $\to$ 1,129 & AdamW ($10^{-4}$ / $10^{-4}$) & 16 (8 TransMIL) / 5.0 & 20 / const. & \texttt{Ref$\le$512} train (EMA 0.99); full eval & Max val.\ AUROC (ep.\ 0--19) & 3 fixed$^\dagger$ \\
+CAMELYON16 (UNI2-h / Virchow2) & 216 / 54 / 129 slides & $10^{-4}$ / $10^{-4}$ & 1 slide / 5.0 & 20, const.\ lr & Full (100k); \texttt{dyn-512/2048} WOR per epoch & Unified (ep.\ 5--19) & 5$^*$ \\
+\addlinespace[2pt]
+CAMELYON17 5-center LOCO & 5 folds ($\sim$320 / 80 / 100) & $10^{-4}$ / $10^{-4}$ & 1 slide / 5.0 & 20, const.\ lr & Full (100k); \texttt{dyn-512} WOR per epoch & Unified (ep.\ 5--19); initial for Patho-Bench and matched arms & 5$^*$ \\
+\addlinespace[2pt]
+PANDA biopsies (UNI2-h) & 7,647 / 954 / 954 & $10^{-4}$ / $10^{-4}$ & 8 (ABMIL, TransMIL) or 16 / 5.0 & 8, const.\ lr & \texttt{Ref$\le$512} training (EMA 0.99); full-bag evaluation & Max val.\ QWK (ep.\ 0--7) & 5$^*$; 3$^\dagger$ \\
+\addlinespace[2pt]
+TCGA$\to$CPTAC NSCLC & 842 / 101 / 99 $\to$ 1,129 & $10^{-4}$ / $10^{-4}$ & 16 (8 TransMIL) / 5.0 & 20, const.\ lr & \texttt{Ref$\le$512} training (EMA 0.99); full-bag evaluation & Max val.\ AUROC (ep.\ 0--19) & 3$^\dagger$ \\
+\end{tabular*}\par\vspace{3pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}>{\raggedright\arraybackslash}p{94pt}>{\raggedright\arraybackslash}p{152pt}>{\raggedright\arraybackslash}p{204pt}@{}}
+\toprule
+\multicolumn{3}{@{}l@{}}{\makebox[0pt][l]{\parbox[t]{\textwidth}{\raggedright\emph{Panel C: training objectives ($L_{\text{full}}$ is the class-weighted loss on the reference bag; the other terms use restricted views of the same slide)}}}} \\
+Training arm (used in) & Loss & Definition \\
+\midrule
+Reference only (default) & $L_{\text{full}}$ & Reference bag: at most 512 patches on PANDA and CPTAC, uncapped on C16 and C17. \\
+\addlinespace[2pt]
+Policy-matched (Tables~5B, S14C, S15, S16; Fig.~S3) & $L_{\text{full}} + \alpha\,\mathrm{mean}(L_{\text{keep}}, L_{\text{rand}}, L_{\text{win}})$ & $L_{\text{keep}}$: random 50--100\% of the patches; $L_{\text{rand}}$: 128 random patches; $L_{\text{win}}$: one localized 128-patch window. $\alpha{=}1$ was chosen on PANDA validation slides from $\{0.25, 0.5, 1, 1.5, 2\}$ after the test curve over $\alpha$ had been seen, then kept for C16 and C17. \\
+\addlinespace[2pt]
+Matched + within-case max.\ (Table~S14C) & $L_{\text{full}} + 0.5\,\mathrm{mean}(L_{\text{keep}}, L_{\text{rand}}, L_{\text{win}}) + 0.5\,\max(L_{\text{keep}}, L_{\text{rand}}, L_{\text{win}})$ & The maximum is taken per slide over the same three views. \\
+\addlinespace[2pt]
+Multi-view + CVaR + EMA (PANDA ABMIL in Table~S14B, Fig.~S4) & $L_{\text{full}} + 0.5\,\mathrm{mean}(L_{\text{keep}}, L_{\text{rand}}, L_{\text{win}}) + 0.5\,\mathrm{CVaR}_{25\%} + 0.2\,L_{\text{EMA}}$ & CVaR: mean of the largest 25\% of the provider-by-view excess losses over the full bag; $L_{\text{EMA}}$: KL divergence of the restricted views from the full-bag prediction of an EMA teacher (decay 0.99). \\
+\addlinespace[2pt]
+Dynamic cap $b$ (\texttt{dyn-512}, \texttt{dyn-2048}; M2) & $L_{\text{full}}$ on at most $b$ random patches & New random subset in every epoch; checkpoints are selected on full validation bags. \\
+\bottomrule
+\end{tabular*}\par\vspace{3pt}

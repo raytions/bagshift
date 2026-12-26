@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Compute derived closure statistics from existing saved predictions (zero retraining).
 
-Outputs ``artifacts/results/plan_a/revision_truth/closure_derived_stats.json`` covering:
+Reads and writes below ``$BAGSHIFT_ARTIFACT_ROOT`` (default ``artifacts/results``); README.md lists the inputs.
+Outputs ``plan_a/revision_truth/closure_derived_stats.json`` covering:
   1. Equal-specificity 10-draw Mean vs. Max comparison (C16 UNI2-h & C17 LOCO 3 archs),
      evaluated under both zero-leakage validation Spec>=95% thresholding and matched
      test-specificity (>=95%) operating points with paired bootstrap 95% CIs.
@@ -15,6 +16,7 @@ Outputs ``artifacts/results/plan_a/revision_truth/closure_derived_stats.json`` c
 from __future__ import annotations
 
 import json
+import os
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -28,7 +30,7 @@ sys.path.insert(0, str(ROOT / "scripts/analysis"))
 from analyze_threshold_recalibration import fit_spec_threshold, weighted_op_metrics  # noqa: E402
 from summarize_frontend_shift_unified import bootstrap_weights, ci, cohort_rng  # noqa: E402
 
-RES = ROOT / "artifacts/results"
+RES = Path(os.environ.get("BAGSHIFT_ARTIFACT_ROOT", ROOT / "artifacts/results"))
 OUT = RES / "plan_a/revision_truth/closure_derived_stats.json"
 
 
@@ -296,7 +298,7 @@ def compute_c16_10draw_sens_harmonization() -> dict:
         old_out[f"d_{m}"] = ci(m_mean[m] - m_full[m], valid)
 
     # Unified rule (ep 5-19) directly from draw_aggregation_summary.json
-    da = json.loads((ROOT / "paper/medima/analysis/draw_aggregation_summary.json").read_text())["CAMELYON16_UNI2"]
+    da = json.loads((RES / "draw_aggregation_summary.json").read_text())["CAMELYON16_UNI2"]
     new_out = {
         "full_sens": da["full"]["sens"],
         "mean10_sens": da["mean"]["sens"],

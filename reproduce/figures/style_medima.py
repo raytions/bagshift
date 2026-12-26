@@ -102,7 +102,7 @@ def configure() -> None:
         "lines.markersize": MS,
         "lines.markeredgewidth": 0.85,
         "errorbar.capsize": 0,
-        "savefig.dpi": 300,
+        "savefig.dpi": 600,  # raster parts of the PDF; the page prints figures about 15% larger
     })
 
 

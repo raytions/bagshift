@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+import re
+import sys
 
 import h5py
 import numpy as np
@@ -12,6 +14,7 @@ import pytest
 import torch
 import yaml
 
+import bagshift
 from bagshift.audit.cli import main as audit_cli_main
 from bagshift.audit.metrics import (
     binary_auroc,
@@ -32,7 +35,7 @@ from bagshift.audit.policies import (
     select_cleanup_indices,
     select_policy_indices,
 )
-from bagshift.audit.runner import load_slide_bag
+from bagshift.audit.runner import load_predictor, load_slide_bag
 from bagshift.config import expand_env_vars, resolve_path
 from bagshift.panda.model import PandaMIL
 
@@ -200,6 +203,7 @@ def test_strictly_empty_bag_warns_and_never_passes(tmp_path: Path, capsys):
     assert (rows["clam100"]["strict_empty_bags"], rows["clam100"]["strict_empty_rate"]) == (4, 1.0)
     assert rows["clam100"]["empty_bag_fallback"] == "largest_component"
     assert (rows["s8"]["strict_empty_bags"], rows["s8"]["empty_bag_fallback"]) == (0, None)
+    assert (rows["clam100"]["mean_retention"], rows["s8"]["mean_retention"]) == (0.0, 1.0)  # a fallback bag retains nothing
     preds = pd.read_csv(out_dir / "predictions.csv")
     flagged = preds[preds["strict_empty"]]
     assert set(flagged["policy"]) == {"clam100"} and not flagged["control"].any()
@@ -347,6 +351,15 @@ def test_cli_run_end_to_end_h5_and_erand(tmp_path: Path):
     assert erand_by_pol["k1"]["erand"] < -0.2
     assert erand_by_pol["k1"]["p_holm"] is not None
 
+    # The miss-risk formula covers uniform draws only: k1 and t90 delete every lesion patch here and must not read "low"
+    risk = {}
+    for r in report["hypergeometric_risk"]:
+        risk.setdefault(r["policy"], set()).add(r["risk_level"])
+    for rule in ("clam100", "s8", "k1", "k2", "t90", "localized_16", "stratified_16", "kcenter_16"):
+        assert risk[rule] == {"n/a (not a uniform draw)"}
+    assert risk["cap_16"] <= {"low", "moderate", "high"}
+    assert re.search(r"\| `k1` \| 36 \| — \| N/A \| N/A \| `n/a \(not a uniform draw\)` \|", report_md.read_text(encoding="utf-8"))
+
     # Verify multi-draw aggregations present for cap_16
     cap_modes = {r["mode"] for r in report["multidraw_results"] if r["policy"] == "cap_16"}
     assert {"single_draw", "mean", "max", "noisy_or"}.issubset(cap_modes)
@@ -419,6 +432,8 @@ def test_cli_summarize_binary_and_grading(tmp_path: Path):
     bin_report = json.loads((bin_out / "audit_report.json").read_text(encoding="utf-8"))
     assert bin_report["metadata"]["task"] == "binary"
     assert len(bin_report["hypergeometric_risk"]) > 0
+    checks = {item["check"]: item["detail"] for item in bin_report["deployment_checklist"]}
+    assert "multi-draw averaging restores ranking but not small-lesion recall" in checks["Small-lesion hypergeometric miss risk"]
 
     # 2. Grading JSON summarize (ISUP 0..5 QWK + BAcc)
     grade_rows = []
@@ -443,7 +458,147 @@ def test_cli_summarize_binary_and_grading(tmp_path: Path):
     assert loc_row["significant_holm_0_05"] is True
 
 
-def test_cli_check_env(tmp_path: Path, capsys):
+def _toy_cohort(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, predictor: str) -> list[str]:
+    """Ten 100-patch slides plus ``my_model.py`` in the current directory; returns the shared ``run`` arguments."""
+    (tmp_path / "features").mkdir()
+    for i in range(10):
+        with h5py.File(tmp_path / "features" / f"s{i}.h5", "w") as h5:
+            h5["features"] = np.full((100, 8), 0.9 if i % 2 else -0.1, dtype=np.float32)
+            h5["coords"] = _grid(10, 10)
+            h5.attrs["level0_span"] = 256
+    (tmp_path / "my_model.py").write_text(f"def predict_slide(features):\n    return {predictor}\n", encoding="utf-8")
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(sys, "path", [p for p in sys.path if p not in ("", str(tmp_path))])
+    monkeypatch.delitem(sys.modules, "my_model", raising=False)
+    return [
+        "run", "--features-dir", "features", "--metadata", "meta.csv", "--predictor", "my_model:predict_slide",
+        "--policies", "k1", "--draws", "1", "--bootstrap", "20", "--out", "out",
+    ]
+
+
+def _toy_metadata(**columns) -> pd.DataFrame:
+    return pd.DataFrame({"slide_id": [f"s{i}" for i in range(10)], "label": [i % 2 for i in range(10)], **columns})
+
+
+def test_slides_empty_before_the_audit_are_counted(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys):
+    command = _toy_cohort(tmp_path, monkeypatch, "{'logits': features[:, 0].mean()}")
+    with h5py.File("features/no_patches.h5", "w") as h5:
+        h5["features"] = np.empty((0, 8), dtype=np.float32)
+        h5["coords"] = np.empty((0, 2), dtype=np.int64)
+    extra = pd.DataFrame({"slide_id": ["no_patches", "no_file"], "label": [1, 0]})
+    pd.concat([_toy_metadata(), extra]).to_csv("meta.csv", index=False)
+
+    assert audit_cli_main(command) == 0
+    summarize = ["summarize", "--predictions", "out/predictions.csv", "--out", "again", "--bootstrap", "20"]
+    outputs = [capsys.readouterr().out]
+    assert "1 slides have no feature file" in outputs[0] and "1 slides have zero patches" in outputs[0]
+    assert audit_cli_main(summarize) == 0  # the saved predictions keep the count
+    outputs += [capsys.readouterr().out, Path("out/audit_report.md").read_text(encoding="utf-8")]
+    for text in outputs:
+        assert "[WARN]" in text and "2 slides were empty before the audit" in text
+        assert "[PASS]" not in text
+    assert "lower bound on the raw-slide rate" in outputs[-1]
+    meta = json.loads(Path("again/audit_report.json").read_text(encoding="utf-8"))["metadata"]
+    assert (meta["n_test_slides"], meta["empty_before_audit"]) == (10, ["no_file", "no_patches"])
+
+    # A rule without a row for the slides it emptied stops with instructions instead of a bare "missing slides"
+    preds = pd.read_csv("out/predictions.csv")
+    preds[~((preds["policy"] == "k1") & (preds["slide_id"] == "s3"))].to_csv("out/predictions.csv", index=False)
+    with pytest.raises(ValueError, match=r"'k1' has no score for 1 of 10 slides .*first: 's3'.*strict_empty=True"):
+        audit_cli_main(summarize)
+
+
+def test_checklist_warns_when_recall_collapses_at_perfect_auroc(tmp_path: Path):
+    def checklist(n_val_negatives: int) -> dict[str, dict]:
+        rows = []
+        for i in range(60 + n_val_negatives):
+            split, label = ("test", i % 2) if i < 40 else ("val", int(i < 60))
+            base = {"slide_id": f"s{i}", "label": label, "split": split, "strict_empty": False}
+            rows.append({**base, "policy": "full", "draw": 0, "probability": 0.55 if label else 0.45})
+            rows.append({**base, "policy": "squeezed", "draw": 0, "probability": 0.49 if label else 0.05})
+            for d in range(3):  # each draw hits the lesion of a third of the positives
+                hit = label and i // 2 % 3 == d
+                rows.append({**base, "policy": "cap_64", "draw": d, "probability": 0.95 if hit else 0.2 if label else 0.1})
+        pd.DataFrame(rows).to_csv(tmp_path / "preds.csv", index=False)
+        assert audit_cli_main([
+            "summarize", "--predictions", str(tmp_path / "preds.csv"), "--out", str(tmp_path), "--bootstrap", "50",
+        ]) == 0
+        report = json.loads((tmp_path / "audit_report.json").read_text(encoding="utf-8"))
+        squeezed = next(r for r in report["policy_results"] if r["policy"] == "squeezed")
+        assert (squeezed["metrics"]["auroc"], squeezed["delta_sens"], squeezed["delta_sens_ci_95"]) == (1.0, -1.0, [-1.0, -1.0])
+        return {item["check"]: item for item in report["deployment_checklist"]}
+
+    items = checklist(n_val_negatives=20)
+    assert items["Paired front-end degradation"]["detail"] == "No significant AUROC drop detected (does not establish equivalence)."
+    assert [items[c]["status"] for c in ("Strict-empty bags", "Paired front-end degradation", "Validation threshold transfer")] == ["pass"] * 3
+    operating = items["Operating point at tau=0.5"]
+    assert operating["status"] == "warn"
+    assert "squeezed (Sens -100.00 [-100.00, -100.00])" in operating["detail"]
+    assert "cap_64 3-draw mean (Sens -100.00" in operating["detail"]
+    assert "Realized test specificity of the Spec>=95% cut-offs: 100.00%" in items["Validation threshold transfer"]["detail"]
+
+    for few in (19, 0):
+        transfer = checklist(n_val_negatives=few)["Validation threshold transfer"]
+        assert transfer["status"] == "warn" and f"({few} negative)" in transfer["detail"]
+
+
+def test_single_number_models_need_an_output_type(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    command = _toy_cohort(tmp_path, monkeypatch, "float(features[:, 0].mean())")
+    _toy_metadata().to_csv("meta.csv", index=False)
+    with pytest.raises(ValueError, match="Pass --output-type prob or --output-type logit"):
+        audit_cli_main(command)
+    with pytest.raises(ValueError, match=r"--output-type prob, but the model returned -0.1"):
+        audit_cli_main([*command, "--output-type", "prob"])
+    assert audit_cli_main([*command, "--output-type", "logit"]) == 0
+    preds = pd.read_csv("out/predictions.csv")
+    expected = {0: 1 / (1 + np.exp(0.1)), 1: 1 / (1 + np.exp(-0.9))}  # 0.9 is a logit, not a probability
+    np.testing.assert_allclose(preds["probability"], preds["label"].map(expected), atol=1e-6)
+
+    bag = torch.zeros(3, 8)
+    assert load_predictor(predictor_spec=lambda _: {"logits": 0.9}, output_type="prob")(bag)[1] == pytest.approx(expected[1])
+    np.testing.assert_allclose(load_predictor(predictor_spec=lambda _: [0.3, 0.7])(bag), [0.3, 0.7], atol=1e-6)
+    np.testing.assert_allclose(
+        load_predictor(predictor_spec=lambda _: [0.3, 0.7], output_type="logit")(bag)[1], 1 / (1 + np.exp(-0.4)), atol=1e-6
+    )
+
+    class FeaturesOnly(torch.nn.Module):
+        def forward(self, bag: torch.Tensor) -> torch.Tensor:
+            return bag.mean(dim=1)[:, :2]
+
+    torch.jit.script(FeaturesOnly()).save("features_only.pt")
+    np.testing.assert_allclose(load_predictor(checkpoint="features_only.pt")(bag), [0.5, 0.5])
+
+
+def test_wrong_cohorts_and_repeated_rows_are_reported(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys):
+    command = _toy_cohort(tmp_path, monkeypatch, "{'logits': features[:, 0].mean()}")
+    _toy_metadata(split=["val"] * 4 + ["external"] * 6).to_csv("meta.csv", index=False)
+    with pytest.raises(ValueError, match=r"no split='test' rows \(found: external, val\)"):
+        audit_cli_main(command)
+
+    patients = ["a", "a", "b", "b", "c", "c", "d", "d", None, "e"]
+    _toy_metadata(split=["test"] * 8 + ["test", "train"], patient_id=patients).to_csv("meta.csv", index=False)
+    assert audit_cli_main(command) == 0
+    out = capsys.readouterr().out
+    assert "[WARN] Dropped 1 rows whose split is neither 'val' nor 'test': train (1)." in out
+    assert "[WARN] 1 of 9 test slides have no group_id (first: s8)" in out
+    assert json.loads(Path("out/audit_report.json").read_text(encoding="utf-8"))["metadata"]["n_groups"] == 5
+
+    preds = pd.read_csv("out/predictions.csv")
+    summarize = ["summarize", "--predictions", "preds.csv", "--out", "out", "--bootstrap", "20"]
+    pd.concat([preds, preds.assign(draw=1)]).drop(columns="draw").to_csv("preds.csv", index=False)
+    with pytest.raises(ValueError, match=r"repeat the same \(policy, control, seed, draw, slide_id\)"):
+        audit_cli_main(summarize)
+    preds.assign(split="val").to_csv("preds.csv", index=False)
+    with pytest.raises(ValueError, match=r"no split='test' rows \(found: val\)"):
+        audit_cli_main(summarize)
+
+
+def test_versions_agree():
+    pyproject = (Path(__file__).resolve().parents[1] / "pyproject.toml").read_text(encoding="utf-8")
+    assert re.search(r'^version = "(.+)"$', pyproject, re.MULTILINE).group(1) == bagshift.__version__
+
+
+def test_cli_check_env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys):
     feat_dir, meta_path, _ = _make_synthetic_audit_fixture(tmp_path, use_pt=False)
     rc = audit_cli_main([
         "check-env", "--features-dir", str(feat_dir), "--metadata", str(meta_path), "--json"
@@ -453,3 +608,7 @@ def test_cli_check_env(tmp_path: Path, capsys):
     assert payload["ok"] is True
     assert payload["paths"]["features_dir"]["h5_files"] == 28
     assert payload["paths"]["metadata_csv"]["missing_feature_files"] == 0
+
+    monkeypatch.setenv("BAGSHIFT_DATA_ROOT", str(tmp_path / "missing"))
+    assert audit_cli_main(["check-env"]) == 1
+    assert "ISSUES DETECTED" in capsys.readouterr().out

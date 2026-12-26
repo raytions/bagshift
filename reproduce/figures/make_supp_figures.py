@@ -2,7 +2,7 @@
 
 Outputs (PDF + 300 dpi PNG in reproduce/output/figures/):
   - figS1_fraction_curves.{pdf,png}: Fraction curves across PANDA, CPTAC (near ceiling), CAMELYON16;
-    shared top legend >= 6.5 pt, clean Panel c bottom limit.
+    fractions of a reference bag capped at 512 patches in Panels a-b (3 seeds) and of the full bag in Panel c.
   - figS2_selectors_slide.{pdf,png}: Four 128-patch selectors on CAMELYON16 test_065 with high-contrast
     missed-tumor outlines (bright amber/yellow dashed vs solid black kept) and explicit legend bar.
   - figS3_c17_centers.{pdf,png}: Compact 2x5 CAMELYON17 LOCO per-center AUROC & BAcc (no 70% blank page).
@@ -46,7 +46,8 @@ def make_figS1() -> None:
         task = frac[ds]["task_a"]
         is_c16 = ds == "camelyon16"
         full_v = geo["full"]["auc"] if is_c16 else 100.0 * task["full"][metric]["mean"]
-        ax.axhline(full_v, color=S.MUTED, lw=0.85, ls="--", label="Full bag" if letter == "a" else None)
+        ax.axhline(full_v, color=S.MUTED, lw=0.95, ls="-." if is_c16 else "--",
+                   label={"a": "a, b: reference (≤512 patches)", "c": "c: full bag"}.get(letter))
 
         for pol, scale, col, mk, lbl in (
             ("dispersed", 0.94, S.BLUE, "o", "Dispersed"),
@@ -74,8 +75,8 @@ def make_figS1() -> None:
         ax.set_ylabel(ylab)
         S.panel_label(ax, letter, title, x_pt=-14, y_pt=5)
 
-    handles, labels = axes[0].get_legend_handles_labels()
-    fig.legend(handles, labels, loc="upper center", ncol=3, frameon=False, fontsize=7.4,
+    handles, labels = (x + y for x, y in zip(axes[0].get_legend_handles_labels(), axes[2].get_legend_handles_labels()))
+    fig.legend(handles, labels, loc="upper center", ncol=4, frameon=False, fontsize=7.4,
                bbox_to_anchor=(0.53, 0.99), handletextpad=0.35, columnspacing=1.5)
     fig.supxlabel("Sampled fraction of bag (%)", fontsize=7.9, y=0.04)
     S.save_figure(fig, "figS1_fraction_curves")
@@ -167,7 +168,7 @@ def make_figS3() -> None:
     metrics = [("auroc", "AUROC (×100)"), ("balanced_accuracy", "BAcc (×100)")]
 
     fig, axes = plt.subplots(2, 5, figsize=(S.MEDIMA_DOUBLE, 2.75), sharey="row", sharex=True)
-    fig.subplots_adjust(left=0.085, right=0.992, bottom=0.17, top=0.83, wspace=0.12, hspace=0.22)
+    fig.subplots_adjust(left=0.085, right=0.992, bottom=0.17, top=0.83, wspace=0.12, hspace=0.34)
     for r, (metric, ylab) in enumerate(metrics):
         for c in range(5):
             ax = axes[r, c]
@@ -203,7 +204,10 @@ def make_figS3() -> None:
 
 
 def make_figS4() -> None:
-    """Clean 2-panel PANDA aggregation-order & union coverage figure."""
+    """Clean 2-panel PANDA aggregation-order & union coverage figure (attention_v2: multi-view + CVaR + EMA training).
+
+    The reference is the bag capped at 512 patches; error bars are +/- 1 SD over 5 seeds.
+    """
     group = S.load_json(S.RESULTS / "union_before_mil/union_before_mil_summary.json")["groups"]["attention_v2"]
     ks = [1, 2, 5, 10, 20]
 
@@ -225,13 +229,13 @@ def make_figS4() -> None:
 
     series = [
         ("ensemble_spatial", "Localized, pred. avg.", S.RED, "s", "-"),
-        ("union_spatial", "Localized, patch union", S.GREEN, "^", "-"),
+        ("union_spatial", "Localized, patch union", S.SKY, "X", "-"),
         ("ensemble_budget", "Dispersed, pred. avg.", S.BLUE, "o", "-"),
-        ("cardinality_random", "Random (union size)", S.CHARCOAL, "D", ":"),
+        ("cardinality_random", "Random (union size)", S.MUTED, "*", ":"),
     ]
     for key, label, col, mk, ls in series:
         m, sd = signed_delta(key)
-        ax1.errorbar(ks, m, yerr=sd, color=col, marker=mk, ms=4.2, lw=1.25, elinewidth=S.ELW,
+        ax1.errorbar(ks, m, yerr=sd, color=col, marker=mk, ms={"*": 7.0, "X": 5.2}.get(mk, 4.2), lw=1.25, elinewidth=S.ELW,
                      mec="white", mew=0.4, label=label, ls=ls)
     ax1.axhline(0, color=S.MUTED, lw=0.65)
     ax1.set_ylim(-17.5, 1.8)
@@ -241,11 +245,11 @@ def make_figS4() -> None:
     ax1.set_xticklabels([str(k) for k in ks])
     ax1.minorticks_off()
     ax1.set_xlabel("Number of views K")
-    ax1.set_ylabel("ΔQWK vs. Ref. (×100)")
+    ax1.set_ylabel("ΔQWK vs. ≤512 ref. (×100)")
     ax1.legend(loc="lower right", ncol=2, fontsize=7.0, columnspacing=0.75, handlelength=1.25)
-    S.panel_label(ax1, "a", "Union before MIL vs. prediction average", x_pt=-14, y_pt=5)
+    S.panel_label(ax1, "a", "PANDA ABMIL (multi-view/CVaR/EMA): union vs. average", x_pt=-14, y_pt=5)
 
-    ax2.errorbar(ks, cov.mean(0), yerr=cov.std(0, ddof=1), color=S.GREEN, marker="^", ms=4.3,
+    ax2.errorbar(ks, cov.mean(0), yerr=cov.std(0, ddof=1), color=S.SKY, marker="X", ms=5.2,
                  lw=1.25, elinewidth=S.ELW, mec="white", mew=0.4)
     ax2.set_xscale("log")
     ax2.set_xticks(ks)
@@ -254,7 +258,7 @@ def make_figS4() -> None:
     ax2.set_ylim(0, 106)
     ax2.set_yticks([0, 25, 50, 75, 100])
     ax2.set_xlabel("Number of views K")
-    ax2.set_ylabel("Bag coverage (%)")
+    ax2.set_ylabel("Coverage of ≤512 ref. (%)")
     S.panel_label(ax2, "b", "Localized union coverage", x_pt=-14, y_pt=5)
 
     S.save_figure(fig, "figS4_union_before_mil")

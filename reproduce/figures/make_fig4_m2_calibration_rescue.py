@@ -2,11 +2,13 @@
 
 Panel a: C17 LOCO M2 delta across ABMIL (Unified), TransMIL, DSMIL (bag_only & dual_avg_logits):
          AUROC stays flat/positive (+1.00) while Specificity drops (-1.8 to -13.6).
+         Labels follow Table 4A: bold if both tests pass Holm, a circle if only the two-layer bootstrap does.
 Panel b: Full-bag cross-regime logit gap (Dyn512@Full - Full@Full; top) versus smaller
          within-model expansion logit shift (Dyn512@Full - Dyn512@512; bottom) across
-         Unified ABMIL, TransMIL, and DSMIL (loaded from closure_derived_stats.json).
+         Unified ABMIL, TransMIL, and DSMIL (loaded from closure_derived_stats.json), on one vertical scale.
 Panel c: Validation-fitted calibration (Raw / TS / L2-Platt / BS-Cal) on C17 M2 (3 archs)
          and k-center 512 (2 archs): TS worsens ECE while L2-Platt improves drifted regimes.
+         Vertical ticks: uncalibrated full-bag ECE of the same architecture.
 """
 from __future__ import annotations
 
@@ -15,12 +17,28 @@ from pathlib import Path
 
 import matplotlib.pyplot as plt
 import numpy as np
+from scipy import stats
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import style_medima as S  # noqa: E402
 
+sys.path.insert(0, str(S.ROOT / "src"))
+from bagshift.stats import holm_bonferroni  # noqa: E402
+
 S.configure()
+
+
+def two_test_marks(metric: str) -> dict[str, tuple[str, str]]:
+    """Font weight and suffix of the M2 Raw vs. full-bag labels (three-architecture Holm family of Table 4A)."""
+    hier = S.load_json(S.PA / "revision_truth/hierarchical_m2_bootstrap.json")["camelyon17_three_arch"]["architectures"]
+    cells = {a.removesuffix("_unified"): b["m2_raw_vs_full_raw"][metric] for a, b in hier.items()}
+    p_seed = holm_bonferroni([stats.ttest_1samp(list(c["per_seed_values"].values()), 0.0).pvalue for c in cells.values()])
+    marks = {}
+    for (arch, c), p in zip(cells.items(), p_seed):
+        boot = c["p_holm_2layer"] < 0.05
+        marks[arch] = ("bold" if boot and p < 0.05 else "normal", "°" if boot and p >= 0.05 else "")
+    return marks
 
 
 def main() -> None:
@@ -50,15 +68,17 @@ def main() -> None:
     ax_a.bar(x, d_bacc, width=bw, color=S.AMBER, label="ΔBAcc", zorder=2)
     ax_a.bar(x + bw, d_spec, width=bw, color=S.RED, label="ΔSpec.", zorder=2)
 
-    for i in range(len(archs)):
-        auc_txt = f"{d_auc[i]:+.1f}".replace("-", "\u2212")
-        spec_txt = f"{d_spec[i]:.1f}".replace("-", "\u2212")
+    marks = {m: two_test_marks(m) for m in ("auroc", "spec")}
+    for i, arch in enumerate(archs):
+        (auc_weight, auc_mark), (spec_weight, spec_mark) = (marks[m].get(arch, ("normal", "")) for m in ("auroc", "spec"))
+        auc_txt = f"{d_auc[i]:+.1f}".replace("-", "\u2212") + auc_mark
+        spec_txt = f"{d_spec[i]:.1f}".replace("-", "\u2212") + spec_mark
         # Place near-zero negative ΔAUROC labels cleanly above the zero axis to avoid touching ΔBAcc bar
         y_auc = max(d_auc[i], 0.0) + 0.35
         ax_a.text(x[i] - bw, y_auc, auc_txt, ha="center", va="bottom",
-                  fontsize=7.0, color=S.BLUE, fontweight="bold")
+                  fontsize=7.0, color=S.BLUE, fontweight=auc_weight)
         ax_a.text(x[i] + bw, d_spec[i] - 0.45, spec_txt, ha="center", va="top",
-                  fontsize=7.0, color=S.RED, fontweight="bold")
+                  fontsize=7.0, color=S.RED, fontweight=spec_weight)
 
     ax_a.set_ylim(-17.2, 3.8)
     ax_a.set_yticks([0, -4, -8, -12, -16])
@@ -69,7 +89,8 @@ def main() -> None:
     S.panel_label(ax_a, "a", "C17 LOCO M2 (Dyn−Full)", x_pt=-14, y_pt=5)
 
     # --- Panel b (split top: cross-regime gap Dyn@Full - Full@Full; bottom: within-model expansion Dyn@Full - Dyn@512) ---
-    ax_b1 = fig.add_axes([0.415, 0.57, 0.232, 0.32])
+    # Equal heights and limits: the two halves share one vertical scale.
+    ax_b1 = fig.add_axes([0.415, 0.58, 0.232, 0.31])
     S.add_grid(ax_b1, axis="y")
     a3 = ["abmil", "transmil", "dsmil"]
     a3_lbls = ["ABMIL", "TransMIL", "DSMIL"]
@@ -82,29 +103,29 @@ def main() -> None:
     ax_b1.bar(x3 + w3 / 2, pos_dz, width=w3, color=S.BLUE, label="Pos. Δz", zorder=2)
     for i in range(3):
         ax_b1.text(x3[i] - w3 / 2, neg_dz[i] + 0.22, f"+{neg_dz[i]:.2f}", ha="center", va="bottom",
-                   fontsize=6.8, color=S.RED, fontweight="bold")
-    ax_b1.set_ylim(-2.6, 7.1)
-    ax_b1.set_yticks([-2, 0, 2, 4, 6])
+                   fontsize=6.8, color=S.RED)
     ax_b1.set_xticks(x3)
     ax_b1.set_xticklabels(a3_lbls, fontsize=7.0)
     ax_b1.set_ylabel("Cross-regime Δz")
-    ax_b1.legend(loc="upper left", fontsize=6.6, handlelength=1.0, labelspacing=0.14)
     S.panel_label(ax_b1, "b", "Cross-regime vs. expansion Δz", x_pt=-14, y_pt=5)
 
-    ax_b2 = fig.add_axes([0.415, 0.17, 0.232, 0.30])
+    ax_b2 = fig.add_axes([0.415, 0.17, 0.232, 0.31])
     S.add_grid(ax_b2, axis="y")
     neg_exp = [logit_dec[a]["neg"]["within_model_dyn_expansion_drift"] for a in a3]
     pos_exp = [logit_dec[a]["pos"]["within_model_dyn_expansion_drift"] for a in a3]
     ax_b2.axhline(0, color=S.CHARCOAL, lw=0.65)
-    ax_b2.bar(x3 - w3 / 2, neg_exp, width=w3, color=S.RED, zorder=2)
-    ax_b2.bar(x3 + w3 / 2, pos_exp, width=w3, color=S.BLUE, zorder=2)
+    ax_b2.bar(x3 - w3 / 2, neg_exp, width=w3, color=S.RED, label="Neg. Δz", zorder=2)
+    ax_b2.bar(x3 + w3 / 2, pos_exp, width=w3, color=S.BLUE, label="Pos. Δz", zorder=2)
     for i in range(3):
-        ax_b2.text(x3[i] - w3 / 2 - 0.05, neg_exp[i] + 0.14, f"+{neg_exp[i]:.2f}", ha="center", va="bottom",
-                   fontsize=6.5, color=S.RED, fontweight="bold")
-        ax_b2.text(x3[i] + w3 / 2 + 0.03, pos_exp[i] + 0.14, f"+{pos_exp[i]:.2f}", ha="center", va="bottom",
-                   fontsize=6.5, color=S.BLUE)
-    ax_b2.set_ylim(-0.35, 3.45)
-    ax_b2.set_yticks([0, 1, 2, 3])
+        # Two labels do not fit side by side above the bars, so the negative-slide values sit below the axis.
+        ax_b2.text(x3[i] - w3 / 2, -0.3, f"+{neg_exp[i]:.2f}", ha="center", va="top", fontsize=6.8, color=S.RED)
+        ax_b2.text(x3[i] + w3 / 2, pos_exp[i] + 0.22, f"+{pos_exp[i]:.2f}", ha="center", va="bottom",
+                   fontsize=6.8, color=S.BLUE)
+    for ax in (ax_b1, ax_b2):
+        ax.set_xlim(-0.62, 2.6)
+        ax.set_ylim(-2.6, 7.1)
+        ax.set_yticks([-2, 0, 2, 4, 6])
+    ax_b2.legend(loc="upper left", fontsize=6.8, handlelength=1.0, labelspacing=0.14)
     ax_b2.set_xticks(x3)
     ax_b2.set_xticklabels(a3_lbls, fontsize=7.0)
     ax_b2.set_xlabel("Dyn@Full − Dyn@512 (within-model)")
@@ -143,17 +164,17 @@ def main() -> None:
             ax_c.plot(val, y0 + offsets[mk], marker=mkr, color=S.CHARCOAL if mk == "raw" else col,
                       mfc=col if mk != "raw" else "white", ms=4.5, ls="none",
                       label=mlbl if row_i == 0 else None, zorder=3)
-    full_dsmil_ece = m2["m2_cross_arch"]["CAMELYON17"]["dsmil"]["fixed_05"]["ece"]["full"]
-    ax_c.axvline(full_dsmil_ece, color=S.MUTED, ls=":", lw=0.85)
-    ax_c.text(full_dsmil_ece + 0.002, 4.46, "Full ref.", fontsize=6.9, color=S.MUTED, va="top", ha="left")
+        full_ece = float(m2_cross["CAMELYON17"][arch]["fixed_05"]["ece"]["full"])
+        ax_c.plot([full_ece, full_ece], [y0 - 0.38, y0 + 0.38], color=S.CHARCOAL, lw=1.1, zorder=2)
+    ax_c.plot([], [], marker="|", ms=8, mew=1.1, color=S.CHARCOAL, ls="none", label="Full bag")
 
     # Place M2 DSMIL L2-Platt callout in open whitespace on Row 1 (right of x=0.104)
     # with a thin green pointer to M2 DSMIL's L2-Platt diamond (0.0724, 1.94), leaving Raw (0.1405, 2.18) clear.
-    dsmil_platt_ece = float(cb["CAMELYON17"]["dsmil__M2_dyn512_fullval"]["methods"]["platt"]["ece"])
+    dsmil_platt = cb["CAMELYON17"]["dsmil__M2_dyn512_fullval"]["methods"]["platt"]
     ax_c.annotate(
-        "M2 DSMIL L2-Platt:\nBrier 0.0503\nBAcc 92.88%",
-        xy=(dsmil_platt_ece + 0.004, 1.90), xytext=(0.116, 1.05),
-        fontsize=6.5, fontweight="normal", color=S.GREEN, ha="left", va="center",
+        f"M2 DSMIL L2-Platt:\nBrier {dsmil_platt['brier']:.4f}\nBAcc {dsmil_platt['bacc']:.2f}%",
+        xy=(dsmil_platt["ece"] + 0.004, 1.90), xytext=(0.116, 1.05),
+        fontsize=6.5, fontweight="normal", color=S.CHARCOAL, ha="left", va="center",
         bbox=dict(boxstyle="round,pad=0.18", fc="#E8F5F0", ec=S.GREEN, lw=0.55),
         arrowprops=dict(arrowstyle="->", color=S.GREEN, lw=0.75, connectionstyle="arc3,rad=-0.18", shrinkA=1, shrinkB=2),
         zorder=4,

@@ -89,8 +89,8 @@ def main() -> None:
     heads = [
         "Frozen slide & bag",
         "Front-end rules",
-        "Frozen MIL",
-        "Audit & rescue",
+        "MIL predictor",
+        "Paired audit",
     ]
     for i, ((x, w), hd) in enumerate(zip(cols, heads), 1):
         stage_header(bg, x, BOT, w, SH, i, hd)
@@ -152,9 +152,9 @@ def main() -> None:
          fc=ACCENT_BG, ec=S.CHARCOAL, lw=0.65, size=7.2, weight="normal")
     metrics_rows = [
         ("Ranking:", "AUROC, QWK", "white"),
-        ("Fixed $\\tau$:", "BAcc, Sens, Small", "white"),
+        ("Fixed $\\tau$:", "BAcc, Sens, Spec,\nsmall-lesion Sens", "white"),
         ("Calib.:", "Brier, ECE, NLL", "white"),
-        ("Rescue:", "L2-Platt & CLI", CLI_BG),
+        ("Recal.:", "L2-Platt", CLI_BG),
     ]
     for k, (h_lbl, s_lbl, rfc) in enumerate(metrics_rows):
         yy = TOP - 1.15 - k * 0.36
@@ -162,20 +162,20 @@ def main() -> None:
         bg.text(x + 0.10, yy + 0.15, h_lbl, ha="left", va="center", fontsize=6.8,
                 fontweight="bold" if k == 3 else "normal",
                 color=S.GREEN if k == 3 else S.CHARCOAL, zorder=3)
-        bg.text(x + 0.54, yy + 0.15, s_lbl, ha="left", va="center", fontsize=6.7, color=S.CHARCOAL, zorder=3)
+        bg.text(x + 0.54, yy + 0.15, s_lbl, ha="left", va="center", fontsize=6.7, color=S.CHARCOAL, zorder=3, linespacing=1.05)
 
     # --- Bottom Intervention & Audit Band (arrows accurately target true workflow stage!) ---
     bg.text(0.03, 0.36, "Deployment\ncontrols", ha="left", va="center", fontsize=7.5, fontweight="bold", color=S.CHARCOAL)
     cards = [
-        ("Specimen-aware\ncleanup floor", 0.90, 1.28, 1.85),        # -> Col 2 (Front-end rules)
+        ("Area threshold\nper specimen type", 0.90, 1.28, 1.85),        # -> Col 2 (Front-end rules)
         ("Full-bag inference\n(5.7 ms ABMIL)", 2.28, 1.32, 3.05),  # -> Col 2 (Bag caps)
-        ("L2-Platt calib.\n(val-fitted, $az+\\beta_0$)", 3.70, 1.32, 5.20),  # -> Col 4 (Audit & rescue)
-        ("bagshift-audit CLI\n(paired QA gate)", 5.12, 1.33, 5.88),   # -> Col 4 (Audit & rescue)
+        ("L2-Platt calib.\n(val-fitted, $az+\\beta_0$)", 3.70, 1.32, 5.20),  # -> Col 4 (Paired audit)
+        ("bagshift-audit CLI\n(paired audit)", 5.12, 1.33, 5.88),   # -> Col 4 (Paired audit)
     ]
     for idx, (txt, bx, bw, tx) in enumerate(cards):
         rbox(bg, bx, 0.06, bw, 0.54, txt, fc=CLI_BG, ec=S.CHARCOAL, lw=0.6, size=7.2)
         if idx == 2:
-            # Clean angled connector from L2-Platt card top-right into Col 4 bottom-left (Audit & rescue)
+            # Clean angled connector from L2-Platt card top-right into Col 4 bottom-left (Paired audit)
             arr(bg, bx + bw * 0.85, 0.61, tx, BOT - 0.01, color=S.CHARCOAL, lw=0.75, ls=(0, (3, 2)))
         else:
             ax_x = min(max(tx, bx + 0.15), bx + bw - 0.15)

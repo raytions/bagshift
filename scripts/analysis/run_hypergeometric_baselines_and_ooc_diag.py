@@ -23,6 +23,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import os
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -31,6 +32,7 @@ from typing import Any
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
+RES = Path(os.environ.get("BAGSHIFT_ARTIFACT_ROOT", ROOT / "artifacts/results"))
 sys.path.insert(0, str(ROOT / "src"))
 
 from bagshift.theory import goodness_of_fit  # noqa: E402
@@ -150,14 +152,14 @@ def build_diagnostics(
     y17_loco_auroc = np.array([float(r["empirical_loco_5center"]["mean_auroc"]) for r in g17], dtype=np.float64)
     # Compute C17 median bag size from slide_score_fits / test splits if available, else 4,878 (check exact from val/test predictions)
     c17_n_med = 4916.0
-    c17_pred_sample = ROOT / "artifacts/results/plan_a/m2_calibration/predictions/camelyon17_loco0_test_predictions.csv.gz"
+    c17_pred_sample = RES / "plan_a/m2_calibration/predictions/camelyon17_loco0_test_predictions.csv.gz"
     if c17_pred_sample.exists():
         import pandas as pd
 
         sizes = []
         for c in range(5):
             df_c = pd.read_csv(
-                ROOT / f"artifacts/results/plan_a/m2_calibration/predictions/camelyon17_loco{c}_test_predictions.csv.gz",
+                RES / f"plan_a/m2_calibration/predictions/camelyon17_loco{c}_test_predictions.csv.gz",
                 usecols=["slide_id", "reference_count"],
             ).drop_duplicates("slide_id")
             sizes.append(df_c["reference_count"].to_numpy(dtype=np.float64))
@@ -316,17 +318,17 @@ def main() -> None:
     parser.add_argument(
         "--c16-theory-json",
         type=Path,
-        default=ROOT / "artifacts/results/plan_a/theory_and_debt/hypergeometric_theory.json",
+        default=RES / "plan_a/theory_and_debt/hypergeometric_theory.json",
     )
     parser.add_argument(
         "--c17-theory-json",
         type=Path,
-        default=ROOT / "artifacts/results/plan_a/revision_r2/r2_c17_theory_unified_r6.json",
+        default=RES / "plan_a/revision_r2/r2_c17_theory_unified_r6.json",
     )
     parser.add_argument(
         "--out-json",
         type=Path,
-        default=ROOT / "artifacts/results/plan_a/revision_truth/hypergeometric_diagnostics_and_baselines.json",
+        default=RES / "plan_a/revision_truth/hypergeometric_diagnostics_and_baselines.json",
     )
     args = parser.parse_args()
 

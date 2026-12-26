@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "bagshift"
-version = "1.1.0"
+version = "1.2.0"
 description = "Paired measurement of selection-policy shift in whole-slide MIL"
 requires-python = ">=3.10"
 dependencies = [

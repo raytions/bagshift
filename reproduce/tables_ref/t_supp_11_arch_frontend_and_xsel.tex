@@ -1,16 +1,24 @@
-\multicolumn{9}{l}{\emph{Panel A: Cross-architecture front-end summary (TransMIL / DSMIL, unified val.-sel.; $\Delta$AUROC vs.\ full)}} \\
-C16 TransMIL & $98.37$ & $+0.61$ & $-10.63$ & $-4.83$ & $-1.72$ & $-0.04$ & $+0.87$ & $+0.80$ \\
-C16 DSMIL & $99.76$ & $+0.01$ & $-6.83$ & $\mathbf{-6.31}$ & $-3.01$ & $-1.30$ & $-0.04$ & $-0.02$ \\
-C17 TransMIL & $95.42$ & $+0.32$ & $\mathbf{-7.89}$ & $\mathbf{-7.51}$ & $\mathbf{-4.59}$ & $\mathbf{-2.23}$ & $-0.64$ & $-1.64$ \\
-C17 DSMIL & $95.84$ & $-0.17$ & $\mathbf{-8.26}$ & $\mathbf{-8.51}$ & $\mathbf{-4.95}$ & $\mathbf{-3.18}$ & $+0.02$ & $-2.10$ \\
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llrrrrrrrr@{}}
+\toprule
+\multicolumn{10}{@{}l@{}}{\makebox[0pt][l]{\parbox[t]{\textwidth}{\raggedright\emph{Panel A: front-end policies (AUROC, $\Delta$ vs.\ full bag; unified validation selection)}}}} \\
+Cohort & Architecture & Full bag & CLAM100 & K1 & Cap-512 & Cap-1,000 & Cap-2,048 & $k$-center 512 & Cap-512, 10-draw \\
 \midrule
-\multicolumn{9}{l}{\emph{Panel B: 128-patch cross-architecture selector matrix (C17 on unified validation-selection checkpoints)}} \\
-PANDA QWK (Ref$\le$512, 4-arch) & ABMIL & $93.56$ & $92.28$ & $\mathbf{-16.23}$ & $+0.04$ & $\mathbf{-1.21}$ & $\mathbf{+1.17}$ & --- \\
+C16 & TransMIL & $98.37$ & $+0.61$ & $-10.63$ & $-4.83$ & $-1.72$ & $-0.04$ & $+0.87$ & $+0.80$ \\
+C16 & DSMIL & $99.76$ & $+0.01$ & $-6.83$ & $\mathbf{-6.31}$ & $-3.01$ & $-1.30$ & $-0.04$ & $-0.02$ \\
+C17 & TransMIL & $95.42$ & $+0.32$ & $\mathbf{-7.89}$ & $\mathbf{-7.51}$ & $\mathbf{-4.59}$ & $\mathbf{-2.23}$ & $-0.64$ & $-1.64$ \\
+C17 & DSMIL & $95.84$ & $-0.17$ & $\mathbf{-8.26}$ & $\mathbf{-8.51}$ & $\mathbf{-4.95}$ & $\mathbf{-3.18}$ & $+0.02$ & $-2.10$ \\
+\end{tabular*}\par\vspace{3pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llrrrrrrr@{}}
+\toprule
+\multicolumn{9}{@{}l@{}}{\makebox[0pt][l]{\parbox[t]{\textwidth}{\raggedright\emph{Panel B: 128-patch selectors ($\Delta$ vs.\ 128 dispersed patches; C17 parentheses: centers with the same sign, centers with Holm significance)}}}} \\
+Task and metric & Architecture & Full / Ref. & Dispersed & Localized & Stratified & $k$-center & Top-$k$ & Top-$k$ (self) \\
+\midrule
+PANDA QWK (Ref$\le$512) & ABMIL & $93.56$ & $92.28$ & $\mathbf{-16.23}$ & $+0.04$ & $\mathbf{-1.21}$ & $\mathbf{+1.17}$ & --- \\
  & CLAM-SB & $93.67$ & $92.62$ & $\mathbf{-15.72}$ & $+0.11$ & $\mathbf{-1.75}$ & $+0.72$ & $+0.82$ \\
  & DSMIL & $94.01$ & $92.70$ & $\mathbf{-16.43}$ & $+0.17$ & $-0.90$ & $+0.41$ & $\mathbf{+0.93}$ \\
  & TransMIL & $93.60$ & $91.89$ & $\mathbf{-15.47}$ & $+0.19$ & $\mathbf{-1.90}$ & $-0.15$ & --- \\
 \midrule
-CPTAC BAcc (Ref$\le$512, 4-arch) & ABMIL & $89.73$ & $89.59$ & $-0.61$ & $+0.10$ & $\mathbf{-1.58}$ & $\mathbf{-2.76}$ & --- \\
+CPTAC BAcc (Ref$\le$512) & ABMIL & $89.73$ & $89.59$ & $-0.61$ & $+0.10$ & $\mathbf{-1.58}$ & $\mathbf{-2.76}$ & --- \\
  & CLAM-SB & $88.61$ & $88.55$ & $-0.52$ & $+0.11$ & $-1.11$ & $\mathbf{-2.78}$ & $-0.48$ \\
  & DSMIL & $90.53$ & $90.17$ & $\mathbf{-1.02}$ & $-0.03$ & $-0.75$ & $\mathbf{-2.64}$ & $+0.52$ \\
  & TransMIL & $89.97$ & $89.67$ & $-0.46$ & $-0.02$ & $\mathbf{-2.22}$ & $\mathbf{-4.84}$ & --- \\
@@ -20,7 +28,19 @@ C16 AUROC & ABMIL & $99.84$ & $91.02$ & $\mathbf{-17.78}$ & $+0.24$ & $\mathbf{+
  & DSMIL & $99.76$ & $88.57$ & $\mathbf{-17.01}$ & $+0.35$ & $\mathbf{+11.07}$ & $\mathbf{+10.89}$ & $\mathbf{+10.06}$ \\
  & TransMIL & $98.37$ & $85.27$ & $\mathbf{-20.44}$ & $+0.28$ & $\mathbf{+13.97}$ & $\mathbf{+13.71}$ & --- \\
 \midrule
-C17 AUROC & ABMIL (Unified val.-sel.) & $95.26$ & $82.31$ & $\mathbf{-16.62}$ {\tiny(5/5, 5/5)} & $+0.26$ {\tiny(2/5, 0/5)} & $\mathbf{+12.70}$ {\tiny(5/5, 2/5)} & $\mathbf{+13.61}$ {\tiny(5/5, 2/5)} & --- \\
- & ABMIL (Initial rule) & $95.33$ & $82.21$ & $\mathbf{-16.97}$ {\tiny(5/5, 5/5)} & $+0.19$ {\tiny(3/5, 0/5)} & $\mathbf{+13.30}$ {\tiny(5/5, 2/5)} & $\mathbf{+14.02}$ {\tiny(5/5, 2/5)} & --- \\
- & DSMIL (Unified val.-sel.) & $95.84$ & $81.89$ & $\mathbf{-15.83}$ {\tiny(5/5, 5/5)} & $+0.65$ {\tiny(4/5, 0/5)} & $\mathbf{+13.06}$ {\tiny(5/5, 2/5)} & $\mathbf{+14.33}$ {\tiny(5/5, 1/5)} & $\mathbf{+8.75}$ {\tiny(4/5, 1/5)} \\
- & TransMIL (Unified val.-sel.) & $95.42$ & $82.66$ & $\mathbf{-17.26}$ {\tiny(5/5, 5/5)} & $+0.34$ {\tiny(3/5, 0/5)} & $\mathbf{+11.87}$ {\tiny(5/5, 3/5)} & $\mathbf{+13.64}$ {\tiny(5/5, 3/5)} & --- \\
+C17 AUROC & ABMIL & $95.26$ & $82.31$ & $\mathbf{-16.62}$ {\fontsize{6.1}{7}\selectfont (5/5, 5/5)} & $+0.26$ {\fontsize{6.1}{7}\selectfont (2/5, 0/5)} & $\mathbf{+12.70}$ {\fontsize{6.1}{7}\selectfont (5/5, 2/5)} & $\mathbf{+13.61}$ {\fontsize{6.1}{7}\selectfont (5/5, 2/5)} & --- \\
+ & ABMIL (initial rule) & $95.33$ & $82.21$ & $\mathbf{-16.97}$ {\fontsize{6.1}{7}\selectfont (5/5, 5/5)} & $+0.19$ {\fontsize{6.1}{7}\selectfont (3/5, 0/5)} & $\mathbf{+13.30}$ {\fontsize{6.1}{7}\selectfont (5/5, 2/5)} & $\mathbf{+14.02}$ {\fontsize{6.1}{7}\selectfont (5/5, 2/5)} & --- \\
+ & DSMIL & $95.84$ & $81.89$ & $\mathbf{-15.83}$ {\fontsize{6.1}{7}\selectfont (5/5, 5/5)} & $+0.65$ {\fontsize{6.1}{7}\selectfont (4/5, 0/5)} & $\mathbf{+13.06}$ {\fontsize{6.1}{7}\selectfont (5/5, 2/5)} & $\mathbf{+14.33}$ {\fontsize{6.1}{7}\selectfont (5/5, 1/5)} & $\mathbf{+8.75}$ {\fontsize{6.1}{7}\selectfont (4/5, 1/5)} \\
+ & TransMIL & $95.42$ & $82.66$ & $\mathbf{-17.26}$ {\fontsize{6.1}{7}\selectfont (5/5, 5/5)} & $+0.34$ {\fontsize{6.1}{7}\selectfont (3/5, 0/5)} & $\mathbf{+11.87}$ {\fontsize{6.1}{7}\selectfont (5/5, 3/5)} & $\mathbf{+13.64}$ {\fontsize{6.1}{7}\selectfont (5/5, 3/5)} & --- \\
+\end{tabular*}\par\vspace{3pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llrrrrrr@{}}
+\toprule
+\multicolumn{8}{@{}l@{}}{\makebox[0pt][l]{\parbox[t]{\textwidth}{\raggedright\emph{Panel C: C17, full bag $\to$ attention top-128 of the same models ($\tau{=}0.5$; descriptive, not tested against the full bag)}}}} \\
+Architecture & Selector & AUROC & BAcc & Sens. & Spec. & ECE & Brier \\
+\midrule
+ABMIL & Top-$k$ & $95.26\to95.92$ & $91.84\to85.26$ & $91.06\to94.40$ & $92.63\to76.12$ & $0.0651\to0.1571$ & $0.0701\to0.1472$ \\
+TransMIL & Top-$k$ & $95.42\to96.31$ & $93.52\to87.02$ & $91.06\to93.97$ & $95.97\to80.06$ & $0.0585\to0.1466$ & $0.0542\to0.1210$ \\
+DSMIL & Top-$k$ & $95.84\to96.21$ & $92.39\to90.01$ & $91.49\to92.90$ & $93.29\to87.12$ & $0.0700\to0.1039$ & $0.0633\to0.0881$ \\
+ & Top-$k$ (self) & $95.84\to90.64$ & $92.39\to86.20$ & $91.49\to85.68$ & $93.29\to86.72$ & $0.0700\to0.1311$ & $0.0633\to0.1144$ \\
+\bottomrule
+\end{tabular*}\par\vspace{3pt}

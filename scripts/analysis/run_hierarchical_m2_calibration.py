@@ -916,6 +916,7 @@ def evaluate_l2_platt_vs_raw_config(
 def parse_args() -> argparse.Namespace:
     default_data_root = Path(os.environ.get("BAGSHIFT_DATA_ROOT", "./data"))
     default_artifact_root = Path(os.environ.get("BAGSHIFT_ARTIFACT_ROOT", str(ROOT / "artifacts")))
+    results_root = Path(os.environ.get("BAGSHIFT_ARTIFACT_ROOT", ROOT / "artifacts/results"))
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--c17-root", type=Path, default=default_data_root / "CAMELYON17/features_bagshift")
     parser.add_argument(
@@ -926,12 +927,12 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--pred-dir",
         type=Path,
-        default=ROOT / "artifacts/results/plan_a/m2_calibration/predictions",
+        default=results_root / "plan_a/m2_calibration/predictions",
     )
     parser.add_argument(
         "--out-json",
         type=Path,
-        default=ROOT / "artifacts/results/plan_a/revision_truth/hierarchical_m2_bootstrap.json",
+        default=results_root / "plan_a/revision_truth/hierarchical_m2_bootstrap.json",
     )
     parser.add_argument("--n-boot", type=int, default=DEFAULT_N_BOOT)
     parser.add_argument("--boot-seed", type=int, default=DEFAULT_BOOT_SEED)

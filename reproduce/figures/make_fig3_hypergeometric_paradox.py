@@ -1,12 +1,12 @@
 """Figure 3: Hypergeometric theory of multi-draw operating-point collapse & WOR counterfactual.
 
 Panel a: Corollary 1 & 2 empirical vs. analytical curves across K=1..20 (b=128 & b=512):
-         top sub-axis = C16 AUROC recovery (r=0.994), bottom sub-axis = sub-threshold
-         sensitivity collapse to 0% (C16 12.9%->0%, C17 10.3%->0%).
-Panel b: Corollary 3 empirical vs. analytical FPR avalanche on C17 LOCO (b=512):
-         Max FPR (R^2=0.933) and Noisy-OR FPR (3.6%->20.5%->44.1% vs 2.6%->21.3%->44.0%, R^2=0.998).
-Panel c: Equal-cardinality WOR lesion counterfactual curve (C16 & C17 LOCO) with zero label
-         collisions and callout of C16 0%+1-ring floor (38/48 slides <0.1 yet AUROC 80.62).
+         top sub-axis = C16 AUROC recovery (r=0.990), bottom sub-axis = sub-threshold
+         sensitivity at b=128 (C16 12.9%->0.0%, C17 11.2%->1.5%).
+Panel b: Empirical FPR inflation on C17 LOCO (b=512) for Max and Noisy-OR against a conditional
+         aggregation check on the same 20 draws and against fold-isolated out-of-center predictions.
+Panel c: Equal-cardinality WOR lesion counterfactual curve (C16 & C17 LOCO); dotted line = chance AUROC.
+Colors: C16 blue (b=512) and sky (b=128), C17 orange, in all panels that show both cohorts.
 """
 from __future__ import annotations
 
@@ -30,7 +30,6 @@ def main() -> None:
     c17_s5 = c17_u["table_s5_hypergeometric_c17"]
     cf16 = S.load_json(S.R6 / "lesion_counterfactual_controls/summary.json")["without_replacement"]["CAMELYON16"]
     cf17 = c17_u["table_s13_counterfactual_c17"]["without_replacement"]
-    r82 = S.load_json(S.PA / "theory_and_debt/c16_residual_82_breakdown.json")
 
     ks = np.array([1, 2, 5, 10, 20], dtype=float)
 
@@ -53,7 +52,7 @@ def main() -> None:
 
     for rows, col, mk, lbl in (
         (c16_512, S.BLUE, "o", "C16 b=512"),
-        (c16_128, S.RED, "s", "C16 b=128"),
+        (c16_128, S.SKY, "o", "C16 b=128"),
     ):
         emp = [r["empirical_mean"]["auroc"] for r in rows]
         pred = [r["predicted"]["mean_auroc_dev_calibrated"] for r in rows]
@@ -68,12 +67,14 @@ def main() -> None:
     ax_a1.set_yticks([85, 90, 95, 100])
     ax_a1.set_ylabel("AUROC (×100)")
     ax_a1.legend(loc="lower right", fontsize=6.8, handlelength=1.15, labelspacing=0.14)
-    ax_a1.text(1.05, 100.8, "r = 0.990", fontsize=7.0, color=S.CHARCOAL, ha="left", va="top")
+    r_auroc = th["CAMELYON16"]["goodness_of_fit"]["mean_auroc_dev_calibrated"]["pearson_r"]
+    ax_a1.text(1.05, 100.8, f"r = {r_auroc:.3f}", fontsize=7.0, color=S.CHARCOAL, ha="left", va="top",
+               bbox=dict(fc="white", ec="none", pad=0.8))
     S.panel_label(ax_a1, "a", "Mean AUROC vs. sub-q* recall", x_pt=-16, y_pt=5)
 
     for rows, col, mk, lbl in (
-        (c16_128, S.RED, "s", "C16 b=128 (n=14)"),
-        (c17_128, S.PURPLE, "^", "C17 b=128 (n=26)"),
+        (c16_128, S.SKY, "o", "C16 b=128 (n=14)"),
+        (c17_128, S.RED, "s", "C17 b=128 (n=26)"),
     ):
         emp_sub = [r["empirical_mean"]["sub_qstar_sens"] for r in rows]
         ax_a2.plot(ks, emp_sub, color=col, marker=mk, ms=3.9, lw=1.25, label=lbl)
@@ -86,7 +87,8 @@ def main() -> None:
     ax_a2.set_xlabel("Number of draws K")
     ax_a2.set_ylabel("Sub-q* Sens. (%)")
     ax_a2.legend(loc="upper right", fontsize=6.8, handlelength=1.1, labelspacing=0.14)
-    ax_a2.text(19.5, -3.2, "0.0%", fontsize=7.0, fontweight="bold", color=S.RED, ha="right", va="bottom")
+    sub_c16 = c16_128[-1]["empirical_mean"]["sub_qstar_sens"]
+    ax_a2.text(19.5, -3.2, f"C16: {sub_c16:.1f}%", fontsize=7.0, color=S.CHARCOAL, ha="right", va="bottom")
 
     # --- Panel b: Multi-draw FPR avalanche (landscape aspect ~1.02) ---
     ax_b = fig.add_axes([0.398, 0.17, 0.268, 0.73])
@@ -99,10 +101,10 @@ def main() -> None:
     pred_max_cond = [r["regime_ii_conditional_k_extrapolation"]["max_fpr_heterogeneous_exact"] for r in c17_512_r2]
 
     ax_b.plot(ks, emp_nor, color=S.RED, marker="s", ms=3.9, lw=1.25, label="Noisy-OR emp.")
-    ax_b.plot(ks, pred_nor_cond, color=S.RED, ls="--", lw=1.0, alpha=0.85, label="OR cond. K-extrap.")
+    ax_b.plot(ks, pred_nor_cond, color=S.RED, ls="--", lw=1.0, alpha=0.85, label="OR cond. check")
     ax_b.plot(ks, pred_nor_ooc, color=S.AMBER, ls=":", marker="^", ms=3.2, lw=1.05, label="OR fold-iso. OOC")
     ax_b.plot(ks, emp_max, color=S.BLUE, marker="o", ms=3.9, lw=1.25, label="Max emp.")
-    ax_b.plot(ks, pred_max_cond, color=S.BLUE, ls="--", lw=1.0, alpha=0.85, label="Max cond. K-extrap.")
+    ax_b.plot(ks, pred_max_cond, color=S.BLUE, ls="--", lw=1.0, alpha=0.85, label="Max cond. check")
 
     r2_nor_k2 = c17_r2["regime_ii_conditional_k_extrapolation"]["noisy_or_fpr_meanfield"]["k_ge_2_16"]["r2"]
     r2_max_k2 = c17_r2["regime_ii_conditional_k_extrapolation"]["max_fpr_heterogeneous"]["k_ge_2_16"]["r2"]
@@ -110,7 +112,7 @@ def main() -> None:
     r_nor_ooc = c17_r2["regime_i_fold_isolated_out_of_center"]["weighted_318_vs_pooled_empirical"]["noisy_or_fpr_meanfield"]["all_20"]["pearson_r"]
     ax_b.text(19.5, emp_nor[-1] + 2.0, f"{emp_nor[-1]:.1f}%", ha="right", va="bottom", fontsize=7.0, fontweight="bold", color=S.RED)
     ax_b.text(19.5, emp_max[-1] + 2.0, f"{emp_max[-1]:.1f}%", ha="right", va="bottom", fontsize=7.0, fontweight="bold", color=S.BLUE)
-    ax_b.text(1.02, 36.5, f"Cond. (K≥2):\nOR R²={r2_nor_k2:.3f}, Max {r2_max_k2:.3f}", fontsize=6.4, color=S.CHARCOAL, ha="left", va="top", linespacing=1.15)
+    ax_b.text(1.02, 36.5, f"Cond. check (K≥2):\nOR R²={r2_nor_k2:.3f}, Max {r2_max_k2:.3f}", fontsize=6.4, color=S.CHARCOAL, ha="left", va="top", linespacing=1.15)
     ax_b.text(1.02, 24.5, f"Fold-iso. OOC:\nOR R²={r2_nor_ooc:.4f}\n(r={r_nor_ooc:.3f})", fontsize=6.4, color="#9A6000", ha="left", va="top", linespacing=1.15)
 
     ax_b.set_xscale("log")
@@ -145,18 +147,12 @@ def main() -> None:
     ax_c.plot(x_cf, y_mic, color=S.GREEN, marker="^", ms=3.6, lw=1.1, ls=":", label="C16 Micro-Sens.")
 
     ax_c.axhline(50, color=S.MUTED, ls=":", lw=0.6)
-    ax_c.annotate("85.9", xy=(0, c16_l["0%"]["auroc"]["estimate"]), xytext=(6, -3),
+    ax_c.text(104.5, 51, "chance", fontsize=6.8, color=S.MUTED, ha="right", va="bottom")
+    ax_c.annotate(f"{c16_l['0%']['auroc']['estimate']:.2f}", xy=(0, c16_l["0%"]["auroc"]["estimate"]), xytext=(6, -3),
                   textcoords="offset points", fontsize=7.0, fontweight="bold", color=S.BLUE)
-    ax_c.annotate("56.7", xy=(0, c17_l["0%"]["loco_mean_auroc"]["estimate"]), xytext=(10, 27),
+    ax_c.annotate(f"{c17_l['0%']['loco_mean_auroc']['estimate']:.2f}", xy=(0, c17_l["0%"]["loco_mean_auroc"]["estimate"]), xytext=(10, 27),
                   textcoords="data", fontsize=6.8, fontweight="bold", color=S.RED, ha="left", va="center",
                   arrowprops=dict(arrowstyle="->", color=S.RED, lw=0.75, shrinkA=1, shrinkB=3))
-    all48_auc = r82["ring_breakdown"]["ring_1"]["overall"]["estimate"]
-    sub_auc = r82["subthreshold_rank_decomposition"]["subthreshold_lt_01_only"]["auroc"]
-    ax_c.text(104.5, 47.0,
-              f"C16 0%+1-ring (all 48 pos: AUROC {all48_auc:.1f})\n"
-              f"38/48 pos $\\hat{{y}}<0.1$: subset AUROC {sub_auc:.1f}",
-              fontsize=5.4, color=S.CHARCOAL, ha="right", va="center", linespacing=1.18,
-              bbox=dict(boxstyle="round,pad=0.18", fc=S.ZEBRA, ec=S.CHARCOAL, lw=0.5))
 
     ax_c.set_xlim(-5, 106)
     ax_c.set_ylim(5, 105)

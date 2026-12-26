@@ -1,22 +1,22 @@
-Full bag (UNI2-h) & AUROC (abs.) & $99.19$ {\tiny[$98.22$, $99.88$]} & $99.84$ {\tiny[$99.43$, $100.00$]} & $+0.65$ & Stable \\
-Full bag (Virchow2) & AUROC (abs.) & $98.96$ {\tiny[$97.16$, $99.96$]} & $99.17$ {\tiny[$97.43$, $100.00$]} & $+0.21$ & Stable \\
-Localized vs Dispersed (128p, UNI2-h) & $\Delta$AUROC (loc $-$ disp) & $-19.72$ {\tiny[$-25.27$, $-14.47$]} & $-17.78$ {\tiny[$-23.24$, $-12.54$]} & $+1.94$ & Stable \\
-Localized vs Dispersed (128p, Virchow2) & $\Delta$AUROC (loc $-$ disp) & $-18.43$ {\tiny[$-22.91$, $-13.83$]} & $-17.34$ {\tiny[$-21.95$, $-12.84$]} & $+1.09$ & Stable \\
-Native CLAM100 (raw WSI, UNI2-h) & $\Delta$AUROC vs full & $-0.05$ {\tiny[$-0.15$, $+0.01$]} & $+0.01$ {\tiny[$0.00$, $+0.03$]} & $+0.06$ & Stable \\
-Grid CLAM100 (8-CC, UNI2-h) & $\Delta$AUROC vs full & $+0.05$ {\tiny[$-0.14$, $+0.26$]} & $+0.03$ {\tiny[$0.00$, $+0.11$]} & $-0.03$ & Stable \\
-Native K1 (raw WSI, UNI2-h) & $\Delta$AUROC vs full & $-8.09$ {\tiny[$-14.23$, $-3.16$]} & $-6.85$ {\tiny[$-12.38$, $-2.45$]} & $+1.24$ & Stable \\
-Grid K1 (8-CC, UNI2-h) & $\Delta$AUROC vs full & $-7.17$ {\tiny[$-13.32$, $-2.14$]} & $-6.49$ {\tiny[$-12.10$, $-2.17$]} & $+0.68$ & Stable \\
-M1 cap-512 (1-draw, UNI2-h) & $\Delta$AUROC vs full & $-6.04$ {\tiny[$-9.91$, $-2.76$]} & $-4.33$ {\tiny[$-7.32$, $-1.94$]} & $+1.71$ & Stable \\
-M1 cap-512 (10-draw Mean, UNI2-h) & $\Delta$AUROC vs full & $-0.18$ {\tiny[$-0.58$, $+0.13$]} & $-0.06$ {\tiny[$-0.18$, $+0.01$]} & $+0.12$ & Stable (AUROC; see Sens.) \\
-M1 cap-512 (10-draw Mean, UNI2-h) & $\Delta$Sens.\ vs full ($\tau{=}0.5$) & $-11.43$ {\tiny[$-18.37$, $-5.31$]} & $-20.82$ {\tiny[$-32.24$, $-10.61$]} & $-9.39$ & Same sign; $\sim$1.8$\times$ larger \\
-M1 cap-512 (10-draw Mean, UNI2-h) & $\Delta$Micro-Sens.\ vs full & $-20.74$ {\tiny[$-31.85$, $-10.40$]} & $-37.78$ {\tiny[$-55.38$, $-20.80$]} & $-17.04$ & Same sign; $\sim$1.8$\times$ larger \\
-Patho-Bench matched 2,048 (UNI2-h) & $\Delta$AUROC vs full & N/A$^*$ & $-2.18$ {\tiny[$-4.06$, $-0.72$]} & --- & Unified from inception$^*$ \\
-Patho-Bench matched 2,048 (Virchow2) & $\Delta$AUROC vs full & $-1.79$ {\tiny[$-3.94$, $-0.28$]} & $-2.33$ {\tiny[$-4.51$, $-0.65$]} & $-0.54$ & Stable \\
-M2 dyn-512 $\to$ full (UNI2-h) & $\Delta$AUROC vs full & $-0.13$ {\tiny[$-0.59$, $+0.21$]} & $-1.78$ {\tiny[$-4.37$, $-0.07$]} & $-1.65$ & Amplified (early-ep underfit) \\
-M2 dyn-512 $\to$ full (UNI2-h) & $\Delta$BAcc vs full & $+2.86$ {\tiny[$+1.02$, $+4.90$]} & $-1.72$ {\tiny[$-3.13$, $-0.53$]} & $-4.58$ & Flipped (early-ep underfit) \\
-Policy-matched vs Ref. (Localized-128, UNI2-h) & $\Delta$AUROC (matched $-$ ref) & $-1.12$ {\tiny[$-2.54$, $+0.28$]} & $-19.08$ {\tiny[$-28.16$, $-9.95$]} & $-17.96$ & Amplified (early-ep underfit) \\
-Policy-matched vs Ref. (Localized-128, Virchow2) & $\Delta$AUROC (matched $-$ ref) & $-2.94$ {\tiny[$-5.14$, $-0.70$]} & $-15.67$ {\tiny[$-23.45$, $-7.90$]} & $-12.73$ & Amplified (early-ep underfit) \\
-MHIM-MIL (Full bag, UNI2-h) & AUROC (abs.) & $99.69$ {\tiny[$99.06$, $100.00$]} & $98.67$ {\tiny[$96.87$, $99.99$]} & $-1.03$ & Stable \\
-MHIM-MIL (Localized vs Dispersed, 128p) & $\Delta$AUROC (loc $-$ disp) & $-18.92$ {\tiny[$-24.55$, $-13.62$]} & $-19.26$ {\tiny[$-24.60$, $-14.09$]} & $-0.34$ & Stable \\
-MIL-Dropout (Full bag, UNI2-h) & AUROC (abs.) & $99.06$ {\tiny[$97.78$, $99.89$]} & $99.43$ {\tiny[$98.33$, $100.00$]} & $+0.37$ & Stable \\
-MIL-Dropout (Localized vs Dispersed, 128p) & $\Delta$AUROC (loc $-$ disp) & $-20.84$ {\tiny[$-26.64$, $-15.34$]} & $-17.55$ {\tiny[$-22.73$, $-12.56$]} & $+3.29$ & Stable \\
+Full bag (UNI2-h) & AUROC (abs.) & $99.19$ {\fontsize{6.1}{7}\selectfont [$98.22$, $99.88$]} & $99.84$ {\fontsize{6.1}{7}\selectfont [$99.43$, $100.00$]} & $+0.65$ & Stable \\
+Full bag (Virchow2) & AUROC (abs.) & $98.96$ {\fontsize{6.1}{7}\selectfont [$97.16$, $99.96$]} & $99.17$ {\fontsize{6.1}{7}\selectfont [$97.43$, $100.00$]} & $+0.21$ & Stable \\
+Localized vs Dispersed (128p, UNI2-h) & $\Delta$AUROC (loc $-$ disp) & $-19.72$ {\fontsize{6.1}{7}\selectfont [$-25.27$, $-14.47$]} & $-17.78$ {\fontsize{6.1}{7}\selectfont [$-23.24$, $-12.54$]} & $+1.94$ & Stable \\
+Localized vs Dispersed (128p, Virchow2) & $\Delta$AUROC (loc $-$ disp) & $-18.43$ {\fontsize{6.1}{7}\selectfont [$-22.91$, $-13.83$]} & $-17.34$ {\fontsize{6.1}{7}\selectfont [$-21.95$, $-12.84$]} & $+1.09$ & Stable \\
+Native CLAM100 (raw WSI, UNI2-h) & $\Delta$AUROC vs full & $-0.05$ {\fontsize{6.1}{7}\selectfont [$-0.15$, $+0.01$]} & $+0.01$ {\fontsize{6.1}{7}\selectfont [$0.00$, $+0.03$]} & $+0.06$ & Stable \\
+Grid CLAM100 (8-CC, UNI2-h) & $\Delta$AUROC vs full & $+0.05$ {\fontsize{6.1}{7}\selectfont [$-0.14$, $+0.26$]} & $+0.03$ {\fontsize{6.1}{7}\selectfont [$0.00$, $+0.11$]} & $-0.03$ & Stable \\
+Native K1 (raw WSI, UNI2-h) & $\Delta$AUROC vs full & $-8.09$ {\fontsize{6.1}{7}\selectfont [$-14.23$, $-3.16$]} & $-6.85$ {\fontsize{6.1}{7}\selectfont [$-12.38$, $-2.45$]} & $+1.24$ & Stable \\
+Grid K1 (8-CC, UNI2-h) & $\Delta$AUROC vs full & $-7.17$ {\fontsize{6.1}{7}\selectfont [$-13.32$, $-2.14$]} & $-6.49$ {\fontsize{6.1}{7}\selectfont [$-12.10$, $-2.17$]} & $+0.68$ & Stable \\
+M1 cap-512 (1-draw, UNI2-h) & $\Delta$AUROC vs full & $-6.04$ {\fontsize{6.1}{7}\selectfont [$-9.91$, $-2.76$]} & $-4.33$ {\fontsize{6.1}{7}\selectfont [$-7.32$, $-1.94$]} & $+1.71$ & Stable \\
+M1 cap-512 (10-draw Mean, UNI2-h) & $\Delta$AUROC vs full & $-0.18$ {\fontsize{6.1}{7}\selectfont [$-0.58$, $+0.13$]} & $-0.06$ {\fontsize{6.1}{7}\selectfont [$-0.18$, $+0.01$]} & $+0.12$ & Stable (AUROC; see Sens.) \\
+M1 cap-512 (10-draw Mean, UNI2-h) & $\Delta$Sens.\ vs full ($\tau{=}0.5$) & $-11.43$ {\fontsize{6.1}{7}\selectfont [$-18.37$, $-5.31$]} & $-20.82$ {\fontsize{6.1}{7}\selectfont [$-32.24$, $-10.61$]} & $-9.39$ & Same sign; $\sim$1.8$\times$ larger \\
+M1 cap-512 (10-draw Mean, UNI2-h) & $\Delta$Micro-Sens.\ vs full & $-20.74$ {\fontsize{6.1}{7}\selectfont [$-31.85$, $-10.40$]} & $-37.78$ {\fontsize{6.1}{7}\selectfont [$-55.38$, $-20.80$]} & $-17.04$ & Same sign; $\sim$1.8$\times$ larger \\
+Patho-Bench matched 2,048 (UNI2-h) & $\Delta$AUROC vs full & N/A$^*$ & $-2.18$ {\fontsize{6.1}{7}\selectfont [$-4.06$, $-0.72$]} & --- & Unified from inception$^*$ \\
+Patho-Bench matched 2,048 (Virchow2) & $\Delta$AUROC vs full & $-1.79$ {\fontsize{6.1}{7}\selectfont [$-3.94$, $-0.28$]} & $-2.33$ {\fontsize{6.1}{7}\selectfont [$-4.51$, $-0.65$]} & $-0.54$ & Stable \\
+M2 dyn-512 $\to$ full (UNI2-h) & $\Delta$AUROC vs full & $-0.13$ {\fontsize{6.1}{7}\selectfont [$-0.59$, $+0.21$]} & $-1.78$ {\fontsize{6.1}{7}\selectfont [$-4.37$, $-0.07$]} & $-1.65$ & Amplified (early-ep underfit) \\
+M2 dyn-512 $\to$ full (UNI2-h) & $\Delta$BAcc vs full & $+2.86$ {\fontsize{6.1}{7}\selectfont [$+1.02$, $+4.90$]} & $-1.72$ {\fontsize{6.1}{7}\selectfont [$-3.13$, $-0.53$]} & $-4.58$ & Flipped (early-ep underfit) \\
+Policy-matched vs Ref. (Localized-128, UNI2-h) & $\Delta$AUROC (matched $-$ ref) & $-1.12$ {\fontsize{6.1}{7}\selectfont [$-2.54$, $+0.28$]} & $-19.08$ {\fontsize{6.1}{7}\selectfont [$-28.16$, $-9.95$]} & $-17.96$ & Amplified (early-ep underfit) \\
+Policy-matched vs Ref. (Localized-128, Virchow2) & $\Delta$AUROC (matched $-$ ref) & $-2.94$ {\fontsize{6.1}{7}\selectfont [$-5.14$, $-0.70$]} & $-15.67$ {\fontsize{6.1}{7}\selectfont [$-23.45$, $-7.90$]} & $-12.73$ & Amplified (early-ep underfit) \\
+MHIM-MIL (Full bag, UNI2-h) & AUROC (abs.) & $99.69$ {\fontsize{6.1}{7}\selectfont [$99.06$, $100.00$]} & $98.67$ {\fontsize{6.1}{7}\selectfont [$96.87$, $99.99$]} & $-1.03$ & Stable \\
+MHIM-MIL (Localized vs Dispersed, 128p) & $\Delta$AUROC (loc $-$ disp) & $-18.92$ {\fontsize{6.1}{7}\selectfont [$-24.55$, $-13.62$]} & $-19.26$ {\fontsize{6.1}{7}\selectfont [$-24.60$, $-14.09$]} & $-0.34$ & Stable \\
+MIL-Dropout (Full bag, UNI2-h) & AUROC (abs.) & $99.06$ {\fontsize{6.1}{7}\selectfont [$97.78$, $99.89$]} & $99.43$ {\fontsize{6.1}{7}\selectfont [$98.33$, $100.00$]} & $+0.37$ & Stable \\
+MIL-Dropout (Localized vs Dispersed, 128p) & $\Delta$AUROC (loc $-$ disp) & $-20.84$ {\fontsize{6.1}{7}\selectfont [$-26.64$, $-15.34$]} & $-17.55$ {\fontsize{6.1}{7}\selectfont [$-22.73$, $-12.56$]} & $+3.29$ & Stable \\
